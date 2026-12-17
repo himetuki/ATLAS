@@ -1,0 +1,27 @@
+{
+  "built_at": "2026-12-17T14:01:35.814Z",
+  "database": "db/ai_pricing.db",
+  "bytes": 34979840,
+  "tables": {
+    "api_offers": 10184,
+    "api_price_tiers": 1147,
+    "api_providers": 330,
+    "benchmark_configs": 361,
+    "benchmark_models": 70,
+    "calculator_lanes": 170,
+    "canonical_models": 1571,
+    "eval_profiles": 25,
+    "harness_axes": 8,
+    "harness_axis_scores": 200,
+    "harnesses": 25,
+    "meta": 8,
+    "model_scores": 545,
+    "plans": 184,
+    "raw_documents": 27,
+    "sources": 6,
+    "subscription_rows": 305,
+    "supplement_plans": 233,
+    "work_types": 9
+  },
+  "integrity": "checked"
+}

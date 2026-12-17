@@ -1,0 +1,57 @@
+# ModelDial
+
+> ModelDial publishes verified first-party AI model Radar results. Use the Radar page for the current five-axis ranking, its overview JSON for supporting evidence, and publication indexes plus linked snapshots for audits. V1 retains legacy three-axis compatibility.
+
+## Leaderboards & benchmarks
+
+- [Coding Rankings (Current five-axis Radar)](https://modeldial.com/leaderboard/coding): Published ranking order across backend, frontend, autonomous delivery, aesthetics, and maintainability, with filters and grouping.
+- [Autonomous Execution](https://modeldial.com/leaderboard/intelligence): Multi-turn simulated engineering coordination, risk handling, and step control in isolated container sandboxes, with frozen V1 overall scores across five capability sub-axes.
+- [Chinese Writing Rankings](https://modeldial.com/leaderboard/writing): Independent Chinese long-form and practical writing evaluation across frontier models.
+- [Harness Rankings](https://modeldial.com/leaderboard/harness): Head-to-head real repository benchmarks comparing AI coding harnesses (OpenHands, Claude Code, Codex, OpenCode, Cline, etc.) running the same base model.
+- [Anti-Hallucination Rankings](https://modeldial.com/leaderboard/anti-hallucination): Factual grounding, long-context faithfulness, abstention calibration, and tool-output honesty benchmarks.
+- [ModelDial Arena](https://arena.modeldial.com/): Multi-model tool-use arena under frozen tasks and shared budgets (Cube, Sokoban, Bridge Lab, Figure Reasoning, Code Challenge) with live stages, leaderboards, and step-by-step replays.
+
+## Tools & decision workspaces
+
+- [AI Subscription Quotas & Cost Workspace](https://modeldial.com/subscriptions): Measured 5-hour and weekly token allowances, monthly pricing, API-equivalent value, and budget calculator across Claude, Codex, Gemini, GLM, Kimi, and more (provider pages under `/subscriptions/*`).
+- [Model Comparison](https://modeldial.com/compare): Side-by-side comparison across coding, autonomous execution, writing, and anti-hallucination tracks, plus prebuilt head-to-head pages under `/compare/*`.
+- [Model Fingerprint Detector](https://modeldial.com/model-detector): Independent browser/API identity and degradation check for AI model endpoints.
+- [Claude Environment & IP Purity Check](https://modeldial.com/network-detector): Real-time exit IP geolocation, residential vs. datacenter classification, risk score, and AI API reachability diagnostics.
+- [2026 Local AI Agent Wrapped](https://modeldial.com/wrapped/2026): 100% local, zero-upload annual usage summary and Swiss-dial archive poster across 13 local coding agents.
+- [English Portal](https://modeldial.com/en): Full English mirror of all ModelDial leaderboards, model pages, comparisons, subscriptions, and detectors.
+
+## Agent data
+
+- [Current five-axis Radar](https://modeldial.com/leaderboard/coding): Published ranking order with the selected filters and grouping.
+- [Full machine-readable guide (llms-full.txt)](https://modeldial.com/llms-full.txt): Complete bilingual URL catalog, methodology summary across all leaderboards and tools, and citation rules.
+- [Current five-axis evidence](https://modeldial.com/data/overview.json): Policy, scores, publication identity, and evidence at 25% backend, 20% frontend, 25% autonomous delivery, 15% aesthetics, and 15% maintainability (with legacy 30/15/25/15/15 knowledge compatibility). Entries are unsorted.
+- [Latest compact Radar](https://modeldial.com/api/v1/radar/latest.json): Legacy three-axis overall ranking at 40% backend, 30% frontend, 30% knowledge, plus the backward-compatible backend ranking. This is not the current five-axis ranking.
+- [Agent configuration profiles](https://modeldial.com/api/v1/radar/agent-profile.json): Advisory balanced, quality, and value assignments for main-agent and worker-agent roles, derived from legacy three-axis publisher decision tags. No five-axis role profile is currently published.
+- [Latest protocol-aware changes](https://modeldial.com/api/v1/radar/changes.json): Backend rank, score, elapsed-time, and recommendation changes between the latest publication and its nearest earlier protocol-compatible publication; this is not overall-ranking history, and reference-cost deltas require a matching pricing snapshot.
+- [Backend & Testing publication index](https://modeldial.com/api/v1/radar/index.json): Backend batch IDs, publication times, protocol identity, hashes, and complete snapshot links.
+- [Capability publication index](https://modeldial.com/data/benchmark-snapshots/index.json): Latest verified batch identity and archive link for each capability and the legacy three-axis overall ranking.
+- [Complete Backend & Testing snapshot](https://modeldial.com/data/reference-snapshots/latest.json): Validated Backend & Testing publication with question-level and provenance fields.
+- [OpenAPI document](https://modeldial.com/openapi-v1.json): Machine-readable schema for the compact endpoints.
+
+## Reading rules
+
+- For the current ranking, preserve the Radar page order and filters. Verify qualityScores.policy_id and qualityScores.weights in the matching overview JSON. Its snapshot.entries are unsorted evidence rows, not a ranking. Respect hiddenModelIds and exact configuration identities; do not infer a route from a connection ID. If current five-axis evidence is missing, report the gap; never silently substitute V1.
+- In the explicitly selected legacy V1 view, overallRankings is the three-axis overall ranking and rankings is backend-only. Preserve publisher order in either array.
+- The legacy V1 overall ranking combines the latest verified result from each capability. Its three source publications may have different batch IDs and publication times.
+- Agent profiles project independently evaluated configurations on the legacy three-axis basis. They are not paired-agent benchmarks and do not authorize automatic configuration changes.
+- Treat changes as comparable only when the changes endpoint returns comparison.comparable=true. A single score drop is a signal, not proof that a provider changed a model.
+- Explain a reference-cost delta only when comparison.costComparable=true; otherwise treat the cost delta as unavailable without discarding comparable rank, score, or elapsed-time changes.
+- publishedAt is the verified publication time in UTC, not the evaluation start time.
+- estimatedReferenceCostUsd is an estimate for the controlled batch, not a user bill.
+- For legacy V1: Detect overall updates by overallBatch.id and backend updates by batch.id. New models are evaluated promptly after release; existing results are retained without a routine retesting schedule. Fetch on demand and respect cache headers; a data update is not evidence of a new evaluation for every configuration.
+- Automated HTTP clients should send a descriptive User-Agent header (for example `YourTool/1.0 (+https://your-site.example)`); bare default user-agents such as `Python-urllib` may receive HTTP 403 from Cloudflare edge integrity checks.
+
+## Human documentation
+
+- [Agent guide](https://modeldial.com/agent)
+- [ModelDial Skill](https://modeldial.com/modeldial-skill/SKILL.md)
+- [Public Radar](https://modeldial.com/leaderboard/coding)
+- [Evaluation method](https://modeldial.com/method)
+- [Data license](https://modeldial.com/data-license)
+
+The published Radar dataset is licensed under CC BY 4.0. Attribute ModelDial and identify the batch when practical.

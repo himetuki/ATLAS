@@ -1,0 +1,66 @@
+name: Build and deploy ATLAS
+
+# Assumes this repository root is ai-subscription-lab/.
+# If the repository root is its parent, move this file to <repo>/.github/workflows/pages.yml
+# and set working-directory: ai-subscription-lab for the build step and
+# path: ai-subscription-lab/site for upload-pages-artifact.
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # GitHub Actions cron uses UTC. 03:23 UTC = 11:23 Asia/Shanghai, daily.
+    - cron: '23 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Setup Python (lxml for ModelDial HTML sections)
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install lxml
+        run: python -m pip install --upgrade pip lxml
+
+      - name: Fetch, rebuild dataset/DB/HTML, verify
+        run: node scripts/refresh_all.mjs
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

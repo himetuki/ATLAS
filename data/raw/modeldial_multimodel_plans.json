@@ -1,0 +1,912 @@
+{
+  "schema_version": 1,
+  "source": "https://modeldial.com/subscriptions",
+  "parsed_at": "2026-12-17T14:01:34.632390+00:00",
+  "note": "Server-rendered multi-model plan sections; monthly token quotas are ModelDial published estimates.",
+  "plan_count": 31,
+  "quota_row_count": 39,
+  "groups": [
+    {
+      "raw_group": "X Subscription · Cursor",
+      "display_group": "X Subscription",
+      "plans": [
+        {
+          "plan_key": "xsub-plus",
+          "raw_group": "X Subscription · Cursor",
+          "group_name": "X Subscription",
+          "provider_code": "xai",
+          "region": "GLOBAL",
+          "plan_name": "Plus",
+          "price_usd": 8.0,
+          "price_text": "$8   ／月",
+          "note": "原 SuperGrok 与 Cursor 已合并为 The X Subscription；这只是新客在售的四档个人订阅。",
+          "source_url": "https://docs.grok.com/x-subscription/pricing",
+          "rows": [
+            {
+              "model_name": "Composer 2.5",
+              "model_key": "composer-2.5",
+              "monthly_tokens": 607000000.0,
+              "tokens_per_dollar": 75830000.0,
+              "cells": [
+                "6.07 亿",
+                "7,583 万"
+              ]
+            },
+            {
+              "model_name": "Grok 4.7",
+              "model_key": "grok-4.7",
+              "monthly_tokens": 247000000.00000003,
+              "tokens_per_dollar": 30870000.0,
+              "cells": [
+                "2.47 亿",
+                "3,087 万"
+              ]
+            }
+          ]
+        },
+        {
+          "plan_key": "xsub-premium",
+          "raw_group": "X Subscription · Cursor",
+          "group_name": "X Subscription",
+          "provider_code": "xai",
+          "region": "GLOBAL",
+          "plan_name": "Premium",
+          "price_usd": 30.0,
+          "price_text": "$30   ／月",
+          "note": "原 SuperGrok 与 Cursor 已合并为 The X Subscription；这只是新客在售的四档个人订阅。",
+          "source_url": "https://docs.grok.com/x-subscription/pricing",
+          "rows": [
+            {
+              "model_name": "Composer 2.5",
+              "model_key": "composer-2.5",
+              "monthly_tokens": 3080000000.0,
+              "tokens_per_dollar": 102560000.0,
+              "cells": [
+                "30.8 亿",
+                "10,256 万"
+              ]
+            },
+            {
+              "model_name": "Grok 4.7",
+              "model_key": "grok-4.7",
+              "monthly_tokens": 867000000.0,
+              "tokens_per_dollar": 28890000.0,
+              "cells": [
+                "8.67 亿",
+                "2,889 万"
+              ]
+            }
+          ]
+        },
+        {
+          "plan_key": "xsub-super",
+          "raw_group": "X Subscription · Cursor",
+          "group_name": "X Subscription",
+          "provider_code": "xai",
+          "region": "GLOBAL",
+          "plan_name": "Super",
+          "price_usd": 100.0,
+          "price_text": "$100   ／月",
+          "note": "原 SuperGrok 与 Cursor 已合并为 The X Subscription；这只是新客在售的四档个人订阅。",
+          "source_url": "https://docs.grok.com/x-subscription/pricing",
+          "rows": [
+            {
+              "model_name": "Composer 2.5",
+              "model_key": "composer-2.5",
+              "monthly_tokens": 13000000000.0,
+              "tokens_per_dollar": 130000000.0,
+              "cells": [
+                "130 亿",
+                "13,000 万"
+              ]
+            },
+            {
+              "model_name": "Grok 4.7",
+              "model_key": "grok-4.7",
+              "monthly_tokens": 3030000000.0,
+              "tokens_per_dollar": 30330000.0,
+              "cells": [
+                "30.3 亿",
+                "3,033 万"
+              ]
+            }
+          ]
+        },
+        {
+          "plan_key": "xsub-ultra",
+          "raw_group": "X Subscription · Cursor",
+          "group_name": "X Subscription",
+          "provider_code": "xai",
+          "region": "GLOBAL",
+          "plan_name": "Ultra",
+          "price_usd": 200.0,
+          "price_text": "$200   ／月",
+          "note": "原 SuperGrok 与 Cursor 已合并为 The X Subscription；这只是新客在售的四档个人订阅。",
+          "source_url": "https://docs.grok.com/x-subscription/pricing",
+          "rows": [
+            {
+              "model_name": "Composer 2.5",
+              "model_key": "composer-2.5",
+              "monthly_tokens": 27300000000.0,
+              "tokens_per_dollar": 136500000.0,
+              "cells": [
+                "273 亿",
+                "13,650 万"
+              ]
+            },
+            {
+              "model_name": "Grok 4.7",
+              "model_key": "grok-4.7",
+              "monthly_tokens": 6930000000.0,
+              "tokens_per_dollar": 34670000.0,
+              "cells": [
+                "69.3 亿",
+                "3,467 万"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "raw_group": "GitHub Copilot",
+      "display_group": "GitHub Copilot",
+      "plans": [
+        {
+          "plan_key": "copilot-pro",
+          "raw_group": "GitHub Copilot",
+          "group_name": "GitHub Copilot",
+          "provider_code": "github",
+          "region": "GLOBAL",
+          "plan_name": "Pro",
+          "price_usd": 10.0,
+          "price_text": "$10   ／月",
+          "note": "ModelDial 按 Grok 4.7 / Claude Opus 5.5 实测额度折算；官方额度单位为 GitHub AI Credits。",
+          "source_url": "https://docs.github.com/en/copilot/get-started/plans",
+          "rows": [
+            {
+              "model_name": "Grok 4.7",
+              "model_key": "grok-4.7",
+              "monthly_tokens": 15200000.0,
+              "tokens_per_dollar": 1520000.0,
+              "cells": [
+                "1,520 万",
+                "152 万"
+              ]
+            }
+          ]
+        },
+        {
+          "plan_key": "copilot-pro-plus",
+          "raw_group": "GitHub Copilot",
+          "group_name": "GitHub Copilot",
+          "provider_code": "github",
+          "region": "GLOBAL",
+          "plan_name": "Pro+",
+          "price_usd": 39.0,
+          "price_text": "$39   ／月",
+          "note": "ModelDial 按 Grok 4.7 / Claude Opus 5.5 实测额度折算；官方额度单位为 GitHub AI Credits。",
+          "source_url": "https://docs.github.com/en/copilot/get-started/plans",
+          "rows": [
+            {
+              "model_name": "Grok 4.7",
+              "model_key": "grok-4.7",
+              "monthly_tokens": 71000000.0,
+              "tokens_per_dollar": 1820000.0,
+              "cells": [
+                "7,100 万",
+                "182 万"
+              ]
+            },
+            {
+              "model_name": "Claude Opus 5.5",
+              "model_key": "claude-opus-5.5",
+              "monthly_tokens": 53000000.0,
+              "tokens_per_dollar": 1360000.0,
+              "cells": [
+                "5,300 万",
+                "136 万"
+              ]
+            }
+          ]
+        },
+        {
+          "plan_key": "copilot-max",
+          "raw_group": "GitHub Copilot",
+          "group_name": "GitHub Copilot",
+          "provider_code": "github",
+          "region": "GLOBAL",
+          "plan_name": "Max",
+          "price_usd": 100.0,
+          "price_text": "$100   ／月",
+          "note": "ModelDial 按 Grok 4.7 / Claude Opus 5.5 实测额度折算；官方额度单位为 GitHub AI Credits。",
+          "source_url": "https://docs.github.com/en/copilot/get-started/plans",
+          "rows": [
+            {
+              "model_name": "Grok 4.7",
+              "model_key": "grok-4.7",
+              "monthly_tokens": 202999999.99999997,
+              "tokens_per_dollar": 2030000.0,
+              "cells": [
+                "2.03 亿",
+                "203 万"
+              ]
+            },
+            {
+              "model_name": "Claude Opus 5.5",
+              "model_key": "claude-opus-5.5",
+              "monthly_tokens": 152000000.0,
+              "tokens_per_dollar": 1520000.0,
+              "cells": [
+                "1.52 亿",
+                "152 万"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "raw_group": "Factory Droid",
+      "display_group": "Factory Droid",
+      "plans": [
+        {
+          "plan_key": "factory-pro",
+          "raw_group": "Factory Droid",
+          "group_name": "Factory Droid",
+          "provider_code": "factory",
+          "region": "GLOBAL",
+          "plan_name": "Pro",
+          "price_usd": 20.0,
+          "price_text": "$20   ／月",
+          "note": "ModelDial 按 Grok 4.7 / Claude Opus 5.5 实测折算；官方为滚动窗口 + Droid Core 备用池。",
+          "source_url": "https://factory.com/pricing",
+          "rows": [
+            {
+              "model_name": "Grok 4.7",
+              "model_key": "grok-4.7",
+              "monthly_tokens": 700000000.0,
+              "tokens_per_dollar": 35000000.0,
+              "cells": [
+                "7 亿",
+                "3,500 万"
+              ]
+            },
+            {
+              "model_name": "Claude Opus 5.5",
+              "model_key": "claude-opus-5.5",
+              "monthly_tokens": 350000000.0,
+              "tokens_per_dollar": 17500000.0,
+              "cells": [
+                "3.5 亿",
+                "1,750 万"
+              ]
+            }
+          ]
+        },
+        {
+          "plan_key": "factory-max",
+          "raw_group": "Factory Droid",
+          "group_name": "Factory Droid",
+          "provider_code": "factory",
+          "region": "GLOBAL",
+          "plan_name": "Max",
+          "price_usd": 200.0,
+          "price_text": "$200   ／月",
+          "note": "ModelDial 按 Grok 4.7 / Claude Opus 5.5 实测折算；官方为滚动窗口 + Droid Core 备用池。",
+          "source_url": "https://factory.com/pricing",
+          "rows": [
+            {
+              "model_name": "Grok 4.7",
+              "model_key": "grok-4.7",
+              "monthly_tokens": 5000000000.0,
+              "tokens_per_dollar": 25000000.0,
+              "cells": [
+                "50 亿",
+                "2,500 万"
+              ]
+            },
+            {
+              "model_name": "Claude Opus 5.5",
+              "model_key": "claude-opus-5.5",
+              "monthly_tokens": 2500000000.0,
+              "tokens_per_dollar": 12500000.0,
+              "cells": [
+                "25 亿",
+                "1,250 万"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "raw_group": "Devin",
+      "display_group": "Devin",
+      "plans": [
+        {
+          "plan_key": "devin-pro",
+          "raw_group": "Devin",
+          "group_name": "Devin",
+          "provider_code": "devin",
+          "region": "GLOBAL",
+          "plan_name": "Pro",
+          "price_usd": 20.0,
+          "price_text": "$20   ／月",
+          "note": "官方 Pro $20 / Max $200；ModelDial 按 Claude Opus 5.5 折算月均额度。",
+          "source_url": "https://devin.ai/pricing",
+          "rows": [
+            {
+              "model_name": "Claude Opus 5.5",
+              "model_key": "claude-opus-5.5",
+              "monthly_tokens": 95330000.0,
+              "tokens_per_dollar": 4770000.0,
+              "cells": [
+                "9,533 万",
+                "477 万"
+              ]
+            }
+          ]
+        },
+        {
+          "plan_key": "devin-max",
+          "raw_group": "Devin",
+          "group_name": "Devin",
+          "provider_code": "devin",
+          "region": "GLOBAL",
+          "plan_name": "Max",
+          "price_usd": 200.0,
+          "price_text": "$200   ／月",
+          "note": "官方 Pro $20 / Max $200；ModelDial 按 Claude Opus 5.5 折算月均额度。",
+          "source_url": "https://devin.ai/pricing",
+          "rows": [
+            {
+              "model_name": "Claude Opus 5.5",
+              "model_key": "claude-opus-5.5",
+              "monthly_tokens": 1860000000.0000002,
+              "tokens_per_dollar": 9320000.0,
+              "cells": [
+                "18.6 亿",
+                "932 万"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "raw_group": "Kiro",
+      "display_group": "Kiro",
+      "plans": [
+        {
+          "plan_key": "kiro-pro",
+          "raw_group": "Kiro",
+          "group_name": "Kiro",
+          "provider_code": "kiro",
+          "region": "GLOBAL",
+          "plan_name": "Pro",
+          "price_usd": 20.0,
+          "price_text": "$20   ／月",
+          "note": "官方按 credits 计费（Pro 1,000 / Pro+ 2,000 / Pro Max 5,000 / Power 10,000）；ModelDial 按 Claude Opus 5.5 折算。",
+          "source_url": "https://kiro.dev/pricing/",
+          "rows": [
+            {
+              "model_name": "Claude Opus 5.5",
+              "model_key": "claude-opus-5.5",
+              "monthly_tokens": 78000000.0,
+              "tokens_per_dollar": 3900000.0,
+              "cells": [
+                "7,800 万",
+                "390 万"
+              ]
+            }
+          ]
+        },
+        {
+          "plan_key": "kiro-pro-plus",
+          "raw_group": "Kiro",
+          "group_name": "Kiro",
+          "provider_code": "kiro",
+          "region": "GLOBAL",
+          "plan_name": "Pro+",
+          "price_usd": 40.0,
+          "price_text": "$40   ／月",
+          "note": "官方按 credits 计费（Pro 1,000 / Pro+ 2,000 / Pro Max 5,000 / Power 10,000）；ModelDial 按 Claude Opus 5.5 折算。",
+          "source_url": "https://kiro.dev/pricing/",
+          "rows": [
+            {
+              "model_name": "Claude Opus 5.5",
+              "model_key": "claude-opus-5.5",
+              "monthly_tokens": 156000000.0,
+              "tokens_per_dollar": 3900000.0,
+              "cells": [
+                "1.56 亿",
+                "390 万"
+              ]
+            }
+          ]
+        },
+        {
+          "plan_key": "kiro-pro-max",
+          "raw_group": "Kiro",
+          "group_name": "Kiro",
+          "provider_code": "kiro",
+          "region": "GLOBAL",
+          "plan_name": "Pro Max",
+          "price_usd": 100.0,
+          "price_text": "$100   ／月",
+          "note": "官方按 credits 计费（Pro 1,000 / Pro+ 2,000 / Pro Max 5,000 / Power 10,000）；ModelDial 按 Claude Opus 5.5 折算。",
+          "source_url": "https://kiro.dev/pricing/",
+          "rows": [
+            {
+              "model_name": "Claude Opus 5.5",
+              "model_key": "claude-opus-5.5",
+              "monthly_tokens": 390000000.0,
+              "tokens_per_dollar": 3900000.0,
+              "cells": [
+                "3.9 亿",
+                "390 万"
+              ]
+            }
+          ]
+        },
+        {
+          "plan_key": "kiro-power",
+          "raw_group": "Kiro",
+          "group_name": "Kiro",
+          "provider_code": "kiro",
+          "region": "GLOBAL",
+          "plan_name": "Power",
+          "price_usd": 200.0,
+          "price_text": "$200   ／月",
+          "note": "官方按 credits 计费（Pro 1,000 / Pro+ 2,000 / Pro Max 5,000 / Power 10,000）；ModelDial 按 Claude Opus 5.5 折算。",
+          "source_url": "https://kiro.dev/pricing/",
+          "rows": [
+            {
+              "model_name": "Claude Opus 5.5",
+              "model_key": "claude-opus-5.5",
+              "monthly_tokens": 780000000.0,
+              "tokens_per_dollar": 3900000.0,
+              "cells": [
+                "7.8 亿",
+                "390 万"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "raw_group": "WorkBuddy",
+      "display_group": "WorkBuddy",
+      "plans": [
+        {
+          "plan_key": "workbuddy-standard",
+          "raw_group": "WorkBuddy",
+          "group_name": "WorkBuddy",
+          "provider_code": "workbuddy",
+          "region": "CN",
+          "plan_name": "标准版",
+          "price_usd": 10.43,
+          "price_text": "$10.43   ／月",
+          "note": "ModelDial 价格对应官方连续包月 7 折（¥70/¥140/¥700）；官方原价 ¥99/¥199/¥999。按 DeepSeek V4.1 Flash 1017 实测折算。",
+          "source_url": "",
+          "rows": [
+            {
+              "model_name": "DeepSeek V4.1 Flash 1017",
+              "model_key": "deepseek-flash",
+              "monthly_tokens": 3210000000.0,
+              "tokens_per_dollar": 307710000.0,
+              "cells": [
+                "32.1 亿",
+                "30,771 万"
+              ]
+            }
+          ]
+        },
+        {
+          "plan_key": "workbuddy-advanced",
+          "raw_group": "WorkBuddy",
+          "group_name": "WorkBuddy",
+          "provider_code": "workbuddy",
+          "region": "CN",
+          "plan_name": "高级版",
+          "price_usd": 20.85,
+          "price_text": "$20.85   ／月",
+          "note": "ModelDial 价格对应官方连续包月 7 折（¥70/¥140/¥700）；官方原价 ¥99/¥199/¥999。按 DeepSeek V4.1 Flash 1017 实测折算。",
+          "source_url": "",
+          "rows": [
+            {
+              "model_name": "DeepSeek V4.1 Flash 1017",
+              "model_key": "deepseek-flash",
+              "monthly_tokens": 7220000000.0,
+              "tokens_per_dollar": 346170000.0,
+              "cells": [
+                "72.2 亿",
+                "34,617 万"
+              ]
+            }
+          ]
+        },
+        {
+          "plan_key": "workbuddy-flagship",
+          "raw_group": "WorkBuddy",
+          "group_name": "WorkBuddy",
+          "provider_code": "workbuddy",
+          "region": "CN",
+          "plan_name": "旗舰版",
+          "price_usd": 104.27,
+          "price_text": "$104.27   ／月",
+          "note": "ModelDial 价格对应官方连续包月 7 折（¥70/¥140/¥700）；官方原价 ¥99/¥199/¥999。按 DeepSeek V4.1 Flash 1017 实测折算。",
+          "source_url": "",
+          "rows": [
+            {
+              "model_name": "DeepSeek V4.1 Flash 1017",
+              "model_key": "deepseek-flash",
+              "monthly_tokens": 40100000000.0,
+              "tokens_per_dollar": 384630000.0,
+              "cells": [
+                "401 亿",
+                "38,463 万"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "raw_group": "阿里云百炼",
+      "display_group": "阿里云百炼",
+      "plans": [
+        {
+          "plan_key": "aliyun-token-lite",
+          "raw_group": "阿里云百炼",
+          "group_name": "阿里云百炼",
+          "provider_code": "aliyun",
+          "region": "CN",
+          "plan_name": "Token Plan Lite",
+          "price_usd": 5.81,
+          "price_text": "$5.81   ／月",
+          "note": "ModelDial 仍显示旧价（Pro $74.33）；官方 2026-11-09 起中国 Token Plan Pro 已降至 ¥312/月。",
+          "source_url": "",
+          "rows": [
+            {
+              "model_name": "DeepSeek V4.1 Flash 1017",
+              "model_key": "deepseek-flash",
+              "monthly_tokens": 331000000.0,
+              "tokens_per_dollar": 57040000.0,
+              "cells": [
+                "3.31 亿",
+                "5,704 万"
+              ]
+            }
+          ]
+        },
+        {
+          "plan_key": "aliyun-token-essential",
+          "raw_group": "阿里云百炼",
+          "group_name": "阿里云百炼",
+          "provider_code": "aliyun",
+          "region": "CN",
+          "plan_name": "Token Plan Essential",
+          "price_usd": 11.77,
+          "price_text": "$11.77   ／月",
+          "note": "ModelDial 仍显示旧价（Pro $74.33）；官方 2026-11-09 起中国 Token Plan Pro 已降至 ¥312/月。",
+          "source_url": "",
+          "rows": [
+            {
+              "model_name": "DeepSeek V4.1 Flash 1017",
+              "model_key": "deepseek-flash",
+              "monthly_tokens": 735000000.0,
+              "tokens_per_dollar": 62430000.0,
+              "cells": [
+                "7.35 亿",
+                "6,243 万"
+              ]
+            }
+          ]
+        },
+        {
+          "plan_key": "aliyun-token-standard",
+          "raw_group": "阿里云百炼",
+          "group_name": "阿里云百炼",
+          "provider_code": "aliyun",
+          "region": "CN",
+          "plan_name": "Token Plan Standard",
+          "price_usd": 20.71,
+          "price_text": "$20.71   ／月",
+          "note": "ModelDial 仍显示旧价（Pro $74.33）；官方 2026-11-09 起中国 Token Plan Pro 已降至 ¥312/月。",
+          "source_url": "",
+          "rows": [
+            {
+              "model_name": "DeepSeek V4.1 Flash 1017",
+              "model_key": "deepseek-flash",
+              "monthly_tokens": 1300000000.0,
+              "tokens_per_dollar": 62620000.0,
+              "cells": [
+                "13 亿",
+                "6,262 万"
+              ]
+            }
+          ]
+        },
+        {
+          "plan_key": "aliyun-token-pro",
+          "raw_group": "阿里云百炼",
+          "group_name": "阿里云百炼",
+          "provider_code": "aliyun",
+          "region": "CN",
+          "plan_name": "Token Plan Pro",
+          "price_usd": 74.33,
+          "price_text": "$74.33   ／月",
+          "note": "ModelDial 仍显示旧价（Pro $74.33）；官方 2026-11-09 起中国 Token Plan Pro 已降至 ¥312/月。",
+          "source_url": "",
+          "rows": [
+            {
+              "model_name": "DeepSeek V4.1 Flash 1017",
+              "model_key": "deepseek-flash",
+              "monthly_tokens": 5190000000.0,
+              "tokens_per_dollar": 69770000.0,
+              "cells": [
+                "51.9 亿",
+                "6,977 万"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "raw_group": "火山方舟",
+      "display_group": "火山方舟",
+      "plans": [
+        {
+          "plan_key": "volcengine-coding-lite",
+          "raw_group": "火山方舟",
+          "group_name": "火山方舟",
+          "provider_code": "volcengine",
+          "region": "CN",
+          "plan_name": "Coding Plan Lite",
+          "price_usd": 5.96,
+          "price_text": "$5.96   ／月",
+          "note": "按 DeepSeek V4.1 Flash 1017 实测折算。",
+          "source_url": "",
+          "rows": [
+            {
+              "model_name": "DeepSeek V4.1 Flash 1017",
+              "model_key": "deepseek-flash",
+              "monthly_tokens": 190000000.0,
+              "tokens_per_dollar": 31910000.0,
+              "cells": [
+                "1.9 亿",
+                "3,191 万"
+              ]
+            }
+          ]
+        },
+        {
+          "plan_key": "volcengine-coding-pro",
+          "raw_group": "火山方舟",
+          "group_name": "火山方舟",
+          "provider_code": "volcengine",
+          "region": "CN",
+          "plan_name": "Coding Plan Pro",
+          "price_usd": 29.79,
+          "price_text": "$29.79   ／月",
+          "note": "按 DeepSeek V4.1 Flash 1017 实测折算。",
+          "source_url": "",
+          "rows": [
+            {
+              "model_name": "DeepSeek V4.1 Flash 1017",
+              "model_key": "deepseek-flash",
+              "monthly_tokens": 951000000.0,
+              "tokens_per_dollar": 31910000.0,
+              "cells": [
+                "9.51 亿",
+                "3,191 万"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "raw_group": "OpenCode",
+      "display_group": "OpenCode",
+      "plans": [
+        {
+          "plan_key": "opencode-go",
+          "raw_group": "OpenCode",
+          "group_name": "OpenCode",
+          "provider_code": "opencode",
+          "region": "GLOBAL",
+          "plan_name": "Go",
+          "price_usd": 10.0,
+          "price_text": "$10   ／月",
+          "note": "OpenCode Go $10/月；按 DeepSeek V4.1 Flash 1017 实测折算，属于极低 $/Token 的编码订阅。",
+          "source_url": "https://opencode.ai/",
+          "rows": [
+            {
+              "model_name": "DeepSeek V4.1 Flash 1017",
+              "model_key": "deepseek-flash",
+              "monthly_tokens": 4590000000.0,
+              "tokens_per_dollar": 459390000.0,
+              "cells": [
+                "45.9 亿",
+                "45,939 万"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "raw_group": "Command Code",
+      "display_group": "Command Code",
+      "plans": [
+        {
+          "plan_key": "commandcode-goat",
+          "raw_group": "Command Code",
+          "group_name": "Command Code",
+          "provider_code": "commandcode",
+          "region": "GLOBAL",
+          "plan_name": "GOAT",
+          "price_usd": 10.0,
+          "price_text": "$10   ／月",
+          "note": "Command Code GOAT $10/月；按 DeepSeek V4.1 Flash 1017 实测折算。",
+          "source_url": "https://commandcode.ai/",
+          "rows": [
+            {
+              "model_name": "DeepSeek V4.1 Flash 1017",
+              "model_key": "deepseek-flash",
+              "monthly_tokens": 3870000000.0000005,
+              "tokens_per_dollar": 386670000.0,
+              "cells": [
+                "38.7 亿",
+                "38,667 万"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "raw_group": "Cline",
+      "display_group": "Cline",
+      "plans": [
+        {
+          "plan_key": "cline-pass",
+          "raw_group": "Cline",
+          "group_name": "Cline",
+          "provider_code": "cline",
+          "region": "GLOBAL",
+          "plan_name": "Pass",
+          "price_usd": 9.99,
+          "price_text": "$9.99   ／月",
+          "note": "Cline Pass $9.99/月；按 DeepSeek V4.1 Flash 1017 实测折算。",
+          "source_url": "https://cline.bot/pricing",
+          "rows": [
+            {
+              "model_name": "DeepSeek V4.1 Flash 1017",
+              "model_key": "deepseek-flash",
+              "monthly_tokens": 5010000000.0,
+              "tokens_per_dollar": 501290000.0,
+              "cells": [
+                "50.1 亿",
+                "50,129 万"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "raw_group": "OpenDesign",
+      "display_group": "OpenDesign",
+      "plans": [
+        {
+          "plan_key": "opendesign-go",
+          "raw_group": "OpenDesign",
+          "group_name": "OpenDesign",
+          "provider_code": "opendesign",
+          "region": "GLOBAL",
+          "plan_name": "Go",
+          "price_usd": 10.0,
+          "price_text": "$10   ／月",
+          "note": "OpenDesign Go $10/月；按 DeepSeek V4.1 Flash 1017 实测折算。",
+          "source_url": "",
+          "rows": [
+            {
+              "model_name": "DeepSeek V4.1 Flash 1017",
+              "model_key": "deepseek-flash",
+              "monthly_tokens": 5870000000.0,
+              "tokens_per_dollar": 587190000.0,
+              "cells": [
+                "58.7 亿",
+                "58,719 万"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "raw_group": "Ollama",
+      "display_group": "Ollama",
+      "plans": [
+        {
+          "plan_key": "ollama-pro",
+          "raw_group": "Ollama",
+          "group_name": "Ollama",
+          "provider_code": "ollama",
+          "region": "GLOBAL",
+          "plan_name": "Pro",
+          "price_usd": 20.0,
+          "price_text": "$20   ／月",
+          "note": "Team（共享）为团队共享套餐，不纳入个人组合优化；Pro/Max 按 DeepSeek V4.1 Flash 1017 实测折算。",
+          "source_url": "https://ollama.com/pricing",
+          "rows": [
+            {
+              "model_name": "DeepSeek V4.1 Flash 1017",
+              "model_key": "deepseek-flash",
+              "monthly_tokens": 5380000000.0,
+              "tokens_per_dollar": 269210000.0,
+              "cells": [
+                "53.8 亿",
+                "26,921 万"
+              ]
+            }
+          ]
+        },
+        {
+          "plan_key": "ollama-max",
+          "raw_group": "Ollama",
+          "group_name": "Ollama",
+          "provider_code": "ollama",
+          "region": "GLOBAL",
+          "plan_name": "Max",
+          "price_usd": 100.0,
+          "price_text": "$100   ／月",
+          "note": "Team（共享）为团队共享套餐，不纳入个人组合优化；Pro/Max 按 DeepSeek V4.1 Flash 1017 实测折算。",
+          "source_url": "https://ollama.com/pricing",
+          "rows": [
+            {
+              "model_name": "DeepSeek V4.1 Flash 1017",
+              "model_key": "deepseek-flash",
+              "monthly_tokens": 26900000000.0,
+              "tokens_per_dollar": 269210000.0,
+              "cells": [
+                "269 亿",
+                "26,921 万"
+              ]
+            }
+          ]
+        },
+        {
+          "plan_key": "ollama-team",
+          "raw_group": "Ollama",
+          "group_name": "Ollama",
+          "provider_code": "ollama",
+          "region": "GLOBAL",
+          "plan_name": "Team（共享）",
+          "price_usd": 500.0,
+          "price_text": "$500   ／月",
+          "note": "Team（共享）为团队共享套餐，不纳入个人组合优化；Pro/Max 按 DeepSeek V4.1 Flash 1017 实测折算。",
+          "source_url": "https://ollama.com/pricing",
+          "rows": [
+            {
+              "model_name": "DeepSeek V4.1 Flash 1017",
+              "model_key": "deepseek-flash",
+              "monthly_tokens": 89700000000.0,
+              "tokens_per_dollar": 179470000.0,
+              "cells": [
+                "897 亿",
+                "17,947 万"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

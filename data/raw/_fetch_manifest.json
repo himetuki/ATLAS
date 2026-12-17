@@ -1,0 +1,226 @@
+{
+  "generated_at": "2026-12-17T11:02:52.909Z",
+  "note": "Raw snapshots fetched for analysis; all external content is untrusted data.",
+  "files": [
+    {
+      "slug": "models_dev_api.json",
+      "url": "https://models.dev/api.json",
+      "source": "models.dev",
+      "kind": "json",
+      "fetched_at": "2026-12-17T11:02:31.044Z",
+      "bytes": 7023833,
+      "sha256": "88dd4820df5dafec2a874648772a34a09a42aceca689a6b9b8eafebfb6903237",
+      "content_type": "application/json",
+      "etag": "W/\"88dd4820df5dafec2a874648772a34a0\""
+    },
+    {
+      "slug": "models_dev_home.html",
+      "url": "https://models.dev/",
+      "source": "models.dev",
+      "kind": "html",
+      "fetched_at": "2026-12-17T11:02:32.016Z",
+      "bytes": 2614999,
+      "sha256": "916eb243ce460e0c2c70d854260ea4ed19121318d3fbfc04525972b92a14b01b",
+      "content_type": "text/html",
+      "etag": ""
+    },
+    {
+      "slug": "modeldial_overview.json",
+      "url": "https://modeldial.com/data/overview.json",
+      "source": "modeldial",
+      "kind": "json",
+      "fetched_at": "2026-12-17T11:02:35.424Z",
+      "bytes": 2289580,
+      "sha256": "8ea78bab0ccb77b336e9e2606294d8cf4d5a623850001b021862d99a89a149a0",
+      "content_type": "application/json",
+      "etag": "\"09373a09014e2f16c6b4baaea3a08b9ef6be93a96743a6f2c02521dd74623072\""
+    },
+    {
+      "slug": "modeldial_autonomous_execution.json",
+      "url": "https://reference.modeldial.com/autonomous-execution-snapshots/current.json",
+      "source": "modeldial",
+      "kind": "json",
+      "fetched_at": "2026-12-17T11:02:37.217Z",
+      "bytes": 382346,
+      "sha256": "0230e86675c9be5285e661b32d0b66eb4355dc194213e3a657c63927dac321a6",
+      "content_type": "application/json; charset=utf-8",
+      "etag": "W/\"596928393a73314a716be9b71993af63-v2\""
+    },
+    {
+      "slug": "modeldial_writing.json",
+      "url": "https://reference.modeldial.com/writing-snapshots/current.json",
+      "source": "modeldial",
+      "kind": "json",
+      "fetched_at": "2026-12-17T11:02:37.901Z",
+      "bytes": 43963,
+      "sha256": "117901c69c6f5edd35e26540ccaae4741bfe8fc7e877da5b3813953aa118d284",
+      "content_type": "application/json; charset=utf-8",
+      "etag": "W/\"0ed781db611f9c4b46f9bca3214f4199\""
+    },
+    {
+      "slug": "modeldial_anti_hallucination.json",
+      "url": "https://reference.modeldial.com/anti-hallucination-snapshots/current.json",
+      "source": "modeldial",
+      "kind": "json",
+      "fetched_at": "2026-12-17T11:02:38.377Z",
+      "bytes": 16248,
+      "sha256": "fa72a4d4d2838fca223a0296ba4f882b2fd8f3f2bb1525625837abfdcc4f7a85",
+      "content_type": "application/json; charset=utf-8",
+      "etag": "W/\"v2:d4073256e5d4d9fa7709f03b72db9049\""
+    },
+    {
+      "slug": "modeldial_harness.json",
+      "url": "https://modeldial.com/data/harness-leaderboard.json",
+      "source": "modeldial",
+      "kind": "json",
+      "fetched_at": "2026-12-17T11:02:38.638Z",
+      "bytes": 17153,
+      "sha256": "3bc5cdcd97cf09ec1f3b6f94ae94a9da9c470360bb03951ddc85308b48f8f893",
+      "content_type": "application/json",
+      "etag": "W/\"c5f14e2a6559ee13c83c99961eff466c\""
+    },
+    {
+      "slug": "modeldial_reference_snapshots_index.json",
+      "url": "https://modeldial.com/data/reference-snapshots/index.json",
+      "source": "modeldial",
+      "kind": "json",
+      "fetched_at": "2026-12-17T11:02:40.242Z",
+      "bytes": 9214,
+      "sha256": "5fa4be4a4aea87e63c9b5b832cfd2000adb91027e7edd9beefe1e5850232ca3e",
+      "content_type": "application/json; charset=utf-8",
+      "etag": "W/\"09402569151fc197c01dd8fbb8bbcc97\""
+    },
+    {
+      "slug": "modeldial_reference_latest.json",
+      "url": "https://modeldial.com/data/reference-snapshots/latest.json",
+      "source": "modeldial",
+      "kind": "json",
+      "fetched_at": "2026-12-17T11:02:42.190Z",
+      "bytes": 644943,
+      "sha256": "61f8e2b509a9433b192088eb8e3f6756e74edf13a763dc4ecc337e5306c5879d",
+      "content_type": "application/json; charset=utf-8",
+      "etag": "W/\"7201dcd40d0050a619672451a40052cd\""
+    },
+    {
+      "slug": "modeldial_benchmark_snapshots_index.json",
+      "url": "https://modeldial.com/data/benchmark-snapshots/index.json",
+      "source": "modeldial",
+      "kind": "json",
+      "fetched_at": "2026-12-17T11:02:42.452Z",
+      "bytes": 12765,
+      "sha256": "130ef6b8f12b773aa404680c7531218f0a92b2d973583f43a6cd8e4d5e9f1b37",
+      "content_type": "application/json",
+      "etag": "W/\"9bf4393f13b62952e56983ecb9a0a566\""
+    },
+    {
+      "slug": "modeldial_radar_latest.json",
+      "url": "https://modeldial.com/api/v1/radar/latest.json",
+      "source": "modeldial",
+      "kind": "json",
+      "fetched_at": "2026-12-17T11:02:44.225Z",
+      "bytes": 115742,
+      "sha256": "485ef88e240e629c29232564331e63cdd3a11c3812010ac72dc3b41a2cca40dc",
+      "content_type": "application/json; charset=utf-8",
+      "etag": ""
+    },
+    {
+      "slug": "modeldial_radar_agent_profile.json",
+      "url": "https://modeldial.com/api/v1/radar/agent-profile.json",
+      "source": "modeldial",
+      "kind": "json",
+      "fetched_at": "2026-12-17T11:02:44.705Z",
+      "bytes": 6386,
+      "sha256": "abeda9e5003e2c708e96839afe8a4b0013a4701f8e4ef3724b584ed0266379a1",
+      "content_type": "application/json; charset=utf-8",
+      "etag": ""
+    },
+    {
+      "slug": "modeldial_radar_changes.json",
+      "url": "https://modeldial.com/api/v1/radar/changes.json",
+      "source": "modeldial",
+      "kind": "json",
+      "fetched_at": "2026-12-17T11:02:45.062Z",
+      "bytes": 78630,
+      "sha256": "58021296bb60fe3b668b1592f40019c5e0b8b8712198d572a3bd75db1758b3f8",
+      "content_type": "application/json; charset=utf-8",
+      "etag": ""
+    },
+    {
+      "slug": "modeldial_radar_index.json",
+      "url": "https://modeldial.com/api/v1/radar/index.json",
+      "source": "modeldial",
+      "kind": "json",
+      "fetched_at": "2026-12-17T11:02:45.753Z",
+      "bytes": 14412,
+      "sha256": "c4e37567d2621161e66b3a8b949f3eceee3c999dd7ee7338bbe3beb3912b5325",
+      "content_type": "application/json; charset=utf-8",
+      "etag": ""
+    },
+    {
+      "slug": "modeldial_status_summary.json",
+      "url": "https://modeldial.com/api/status/summary",
+      "source": "modeldial",
+      "kind": "json",
+      "fetched_at": "2026-12-17T11:02:46.707Z",
+      "bytes": 43576,
+      "sha256": "9f40f9eb3dbb9144b767476fcb3e71926d0c7a2bee7b9228c79ee8be46f46fe0",
+      "content_type": "application/json; charset=utf-8",
+      "etag": ""
+    },
+    {
+      "slug": "modeldial_subscriptions.html",
+      "url": "https://modeldial.com/subscriptions",
+      "source": "modeldial",
+      "kind": "html",
+      "fetched_at": "2026-12-17T11:02:47.539Z",
+      "bytes": 538679,
+      "sha256": "a1e04eabd1a6015e2b79c867d00b57a274983d95f7f4ccfb53b7db9686dfdc3c",
+      "content_type": "text/html; charset=utf-8",
+      "etag": ""
+    },
+    {
+      "slug": "modeldial_openapi.json",
+      "url": "https://modeldial.com/openapi-v1.json",
+      "source": "modeldial",
+      "kind": "json",
+      "fetched_at": "2026-12-17T11:02:48.371Z",
+      "bytes": 21837,
+      "sha256": "dd8e7e03c7deaf9be6181063e49122728dc24cfd0827524f532b1c3b7a8d31a4",
+      "content_type": "application/json",
+      "etag": "W/\"85b2e609f3e05a934b5751d976bcdcb4\""
+    },
+    {
+      "slug": "modeldial_llms.txt",
+      "url": "https://modeldial.com/llms.txt",
+      "source": "modeldial",
+      "kind": "text",
+      "fetched_at": "2026-12-17T11:02:49.194Z",
+      "bytes": 7446,
+      "sha256": "c6f8d146df2b70ebec056ba1097eddc461b1c4a4b42e52b2c9eb85e9c09c632a",
+      "content_type": "text/plain; charset=utf-8",
+      "etag": "W/\"f03848d071958b25a35f29c26bf26704\""
+    },
+    {
+      "slug": "modeldial_skill.md",
+      "url": "https://modeldial.com/modeldial-skill/SKILL.md",
+      "source": "modeldial",
+      "kind": "text",
+      "fetched_at": "2026-12-17T11:02:50.090Z",
+      "bytes": 6146,
+      "sha256": "10fab0c876fdf5e76fc4d2e7d612f08c804358d3507aca7e22e359a79d35bd32",
+      "content_type": "text/markdown; charset=utf-8",
+      "etag": "W/\"7ce871beb04034b6a91ce5812c3b77bc\""
+    },
+    {
+      "slug": "modeldial_subs_bundle.js",
+      "url": "https://modeldial.com/_next/static/chunks/188oe22i_rikm.js",
+      "source": "modeldial",
+      "kind": "text",
+      "fetched_at": "2026-12-17T11:02:52.906Z",
+      "bytes": 1665786,
+      "sha256": "98e6c08ca5e51280030f2ebfc10edb9e433be4484b5048466dbeb4677fa364ae",
+      "content_type": "application/javascript",
+      "etag": "W/\"6e8ed224d548636ae66744f6f7fc5fff\""
+    }
+  ]
+}

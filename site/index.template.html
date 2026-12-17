@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>ATLAS · AI 订阅组合实验室</title>
+<meta name="description" content="基于 ModelDial 实测与 models.dev API 价格，自动计算满足智能、额度、预算、模型与工作类型的 AI 订阅组合，支持多套餐混搭与同款多账号。">
+<style>/*__STYLES__*/</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#calc" data-view-link="calc" aria-label="ATLAS 首页">
+      <span class="brand-mark">A</span>
+      <span class="brand-text"><strong>ATLAS</strong><small>AI 订阅组合实验室</small></span>
+    </a>
+    <nav class="tabs" aria-label="主导航" id="mainTabs">
+      <a class="tab active" href="#calc" data-view="calc">组合计算器<span class="num">01</span></a>
+      <a class="tab" href="#plans" data-view="plans">套餐全景<span class="num">02</span></a>
+      <a class="tab" href="#api" data-view="api">API 价目<span class="num">03</span></a>
+      <a class="tab" href="#bench" data-view="bench">智能榜<span class="num">04</span></a>
+      <a class="tab" href="#data" data-view="data">数据与来源<span class="num">05</span></a>
+    </nav>
+    <div class="currency-switch" role="group" aria-label="计价币种（全站生效）">
+      <button type="button" data-cur="USD" class="active" aria-pressed="true">$ USD</button>
+      <button type="button" data-cur="CNY" aria-pressed="false">¥ CNY</button>
+    </div>
+    <button type="button" class="live-btn" id="liveBtn" data-live-refresh title="从 models.dev 与 ModelDial reference 拉取最新 API 价格/榜单；订阅数据需 Node 重建"><span class="live-label">在线更新</span><span class="live-ico">↻</span></button>
+    <div class="top-meta" title="数据采集日期：2026-12-17"><span class="live-dot"></span>DATA · 2026-12-17</div>
+  </div>
+</header>
+
+<main>
+  <!-- ============ 01 CALCULATOR ============ -->
+  <section class="view active" id="view-calc" aria-label="组合计算器">
+    <div class="wrap">
+      <div class="hero">
+        <div>
+          <div class="eyebrow">Subscription composer · 订阅组合计算</div>
+          <h1>把预算花在<br><span class="mark">刀刃</span>上。</h1>
+          <p class="hero-lead">不用再对着一堆套餐表心算。选好<b>工作类型</b>、<b>模型（可多选）</b>、<b>智能门槛</b>、<b>额度</b>、<b>预算</b>与<b>订阅时长</b>，从 72 个实测套餐和 23 个官方目录套餐里拼出达标组合——可以混搭不同厂商、同一个套餐多开几个账号、在单个套餐内按权重混用多种模型，也可以按厂商/套餐多选。哪个模型负责攻坚、哪些账号负责走量，一目了然。</p>
+          <div class="hero-tags">
+            <span class="hero-tag" id="heroTagPlans">72 实测 + 23 官方目录</span>
+            <span class="hero-tag" id="heroTagLanes">170 条套餐×模型额度</span>
+            <span class="hero-tag" id="heroTagTypes">9 类工作能力</span>
+            <span class="hero-tag">模型多选 · 单套餐内多模型</span>
+            <span class="hero-tag">全 USD / 全 CNY · 支持季付/年付时长</span>
+          </div>
+        </div>
+        <div class="hero-side">
+          <div class="stat-grid">
+            <div class="stat"><b id="heroPlanCount">72</b><span>实测套餐<br><span class="nowrap-line"><span id="heroGroupCount">22</span> 家 / 平台 · 另有 23 官方目录</span></span></div>
+            <div class="stat"><b id="heroLaneCount">170</b><span>套餐×模型<br>额度实测记录</span></div>
+            <div class="stat"><b id="heroWorkCount">9</b><span>工作类型<br>能力评分维度</span></div>
+            <div class="stat"><b id="heroModelCount">70</b><span>已测模型<br>多榜成绩</span></div>
+          </div>
+          <div class="hero-note">计算口径固定透明：智能取组合内最高分，额度按账号相加，预算按月费求和。所有额度为实测/估算值，不等同于官方承诺或账单。</div>
+        </div>
+      </div>
+
+      <div class="calc-layout">
+        <aside class="control-card" aria-label="计算参数">
+          <div class="panel-head"><h2>计算参数</h2><span>Inputs</span></div>
+
+          <div class="field">
+            <div class="field-label"><label for="workType">工作类型</label><span class="hint" id="scoreScaleHint">满分 100</span></div>
+            <select id="workType" class="input"></select>
+            <p class="help" id="workTypeDesc"></p>
+          </div>
+
+          <div class="field">
+            <div class="field-label"><span class="lab">模型范围（多选）</span><span class="hint">Models · multi-select</span></div>
+            <button type="button" id="modelPickerBtn" class="picker-btn"><span id="modelPickerSummary">全部模型</span><span class="caret">▾</span></button>
+            <p class="help" id="modelPickerHint"></p>
+            <p class="help" id="modelHint"></p>
+          </div>
+
+          <div class="field">
+            <div class="field-label"><span class="lab">套餐范围（多选）</span><span class="hint">Plans · multi-select</span></div>
+            <button type="button" id="planPickerBtn" class="picker-btn"><span id="planPickerSummary">全部可计算套餐</span><span class="caret">▾</span></button>
+            <p class="help" id="planPickerHint"></p>
+          </div>
+
+          <div class="field">
+            <div class="field-label"><label for="minScore">智能门槛</label><span class="hint">Min score · 0–100</span></div>
+            <div class="range-row">
+              <input type="range" id="minScore" min="0" max="100" step="0.5" value="65" aria-label="最低智能分">
+              <input type="number" id="minScoreNum" class="num-chip" min="0" max="100" step="0.5" value="65" aria-label="最低智能分数值">
+            </div>
+            <p class="help" id="scoreHint"></p>
+          </div>
+
+          <div class="field">
+            <div class="field-label"><span class="lab">每月额度要求</span><span class="hint" id="quotaHint">Quota</span></div>
+            <div class="seg" id="quotaMetricSeg" role="group" aria-label="额度计量方式">
+              <button type="button" class="active" data-metric="api_usd" id="quotaMetricApiBtn">API 等值 $/月</button>
+              <button type="button" data-metric="tokens">Token 亿/月</button>
+            </div>
+            <div class="quota-row">
+              <input type="number" id="quotaRequired" class="input" min="0" step="10" value="1500" aria-label="每月额度要求">
+              <span class="quota-suffix" id="quotaSuffix">USD / 月</span>
+            </div>
+            <p class="help" id="quotaHelp"></p>
+          </div>
+
+          <div class="field">
+            <div class="field-label"><span class="lab">推荐方式</span><span class="hint">Recommendation</span></div>
+            <div class="seg" id="recModeSeg" role="group" aria-label="推荐方式">
+              <button type="button" class="active" data-rec="plan">套餐组合</button>
+              <button type="button" data-rec="token">只按 Token 计算</button>
+            </div>
+            <p class="help" id="recModeHelp">默认：按套餐订阅费与额度/智能门槛筛选组合。</p>
+            <div id="useApiField" hidden style="margin-top:9px">
+              <label class="check-row"><input type="checkbox" id="useApi"><span><b>使用 API（按需付费）</b><small>未勾选：纯订阅推荐，Token 需求单独展示、不作为套餐筛选；勾选：Token 缺口按相应模型的 API 价补差、超出按 API 价折算，并把净成本计入排序与预算检查。</small></span></label>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-label"><label for="budget">每月预算上限</label><span class="hint" id="budgetHint">Budget · USD</span></div>
+            <div class="range-row">
+              <input type="range" id="budget" min="1" max="600" step="5" value="100" aria-label="每月预算">
+              <input type="number" id="budgetNum" class="num-chip" min="1" max="5000" step="1" value="100" aria-label="每月预算数值">
+            </div>
+            <p class="help" id="budgetHelp">按<b>实付月费（美元等值）</b>求和；人民币套餐按原生人民币价折算。</p>
+          </div>
+
+          <div class="field">
+            <div class="field-label"><label for="durationMonths">订阅时长</label><span class="hint">Duration</span></div>
+            <select id="durationMonths" class="input">
+              <option value="1" selected>1 个月（月付）</option>
+              <option value="3">3 个月（按季付最低价）</option>
+              <option value="6">6 个月（季付 / 月付取低）</option>
+              <option value="12">12 个月（按年付最低价）</option>
+              <option value="24">24 个月（2 次年付 / 月付取低）</option>
+            </select>
+            <p class="help">预算与额度要求仍按<b>每月</b>填写；结果顶部会汇总订阅期总额，并按官方可用的季付/年付价格取最低总价。</p>
+            <div id="fxField" hidden style="margin-top:10px">
+              <div class="field-label"><label for="fxRate">USD → CNY 汇率</label><span class="hint">可调</span></div>
+              <div class="range-row">
+                <span class="quota-suffix">1 USD =</span>
+                <input type="number" id="fxRate" class="num-chip" min="1" max="20" step="0.01" value="7.10" aria-label="美元兑人民币汇率">
+                <span class="quota-suffix">CNY</span>
+              </div>
+              <p class="help">仅用于全人民币换算（顶栏 ¥ CNY）；CN 原生人民币套餐直接使用官方人民币价。</p>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-label"><span class="lab">组合方式</span><span class="hint">Mix &amp; repeat</span></div>
+            <div class="mode-cards" role="radiogroup" aria-label="组合方式">
+              <label class="mode-card"><input type="radio" name="mode" value="any" checked><b>自由组合</b><small>多套餐混搭，同款套餐也可多开账号</small></label>
+              <label class="mode-card"><input type="radio" name="mode" value="repeat"><b>单一套餐 · 多账号</b><small>只买一种套餐，可买 1–N 份（不同账号）</small></label>
+              <label class="mode-card"><input type="radio" name="mode" value="single"><b>只买一份</b><small>只看单个套餐能否独立达标</small></label>
+              <label class="mode-card"><input type="radio" name="mode" value="mix"><b>单套餐内多模型</b><small>一个账号使用一个套餐内的多种模型，按权重分配；各模型用量单独统计</small></label>
+            </div>
+            <div class="mini-row">
+              <label for="maxAccounts">最多账号数</label>
+              <select id="maxAccounts" class="input">
+                <option value="1">1 个</option><option value="2">2 个</option><option value="3">3 个</option>
+                <option value="4" selected>4 个</option><option value="5">5 个</option><option value="6">6 个</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="check-row"><input type="checkbox" id="strictQuota"><span><b>仅统计达标模型的额度</b><small>默认关闭：未达智能门槛的套餐仍可承接简单、批量任务，其额度计入总数。打开后，只有自身评分 ≥ 门槛的模型才贡献额度。</small></span></label>
+          </div>
+
+          <div class="field">
+            <label class="check-row"><input type="checkbox" id="includeLegacy"><span><b>包含旧订阅 / 即将下线模型</b><small>把旧 SuperGrok 三档与 Kimi K3 / K3-256K 纳入计算（默认关闭，以最新在售、在役目录为准）。</small></span></label>
+          </div>
+
+          <div class="control-foot">
+            <button type="button" class="ghost-btn" id="resetBtn">恢复默认参数</button>
+            <span class="auto-note">参数变化自动重算</span>
+          </div>
+        </aside>
+
+        <div class="results-col">
+          <div class="result-top">
+            <h2>计算结果</h2>
+            <div class="result-summary" id="resultSummary" aria-live="polite">准备计算…</div>
+          </div>
+          <div id="bestSlot"></div>
+          <div id="insightSlot"></div>
+          <div id="tabsSlot"></div>
+          <div id="resultList" class="results-grid"></div>
+          <div id="emptySlot"></div>
+          <p class="section-foot"><b>怎么读：</b>“套餐×模型”是同一份套餐在某个模型下的月额度参考；同一套餐内不同模型不是可同时全额提取的独立钱包，混合模型会共用池子、限额与地区规则。本工具按“每个账号认领一个模型档位”的保守口径估算组合，<b>不是官方账单或收益承诺</b>。完整口径和证据见每个方案的“口径与来源”及“数据与来源”页。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 02 PLANS ============ -->
+  <section class="view" id="view-plans" aria-label="套餐全景">
+    <div class="wrap">
+      <div class="view-head">
+        <div>
+          <div class="eyebrow">Plan atlas · 套餐全景</div>
+          <h2><span id="planHeadlineCount">95</span> 个套餐，<br>实测与官方目录都摊开看。</h2>
+          <p><span id="planHeadlineSub">72 个实测套餐（内嵌数据 41 + 扩展 31）与 23 个官方目录套餐（Trae、Qoder、豆包工作、WorkBuddy 国际版、Cursor 旧版）。</span>月费、周期折扣、月均 Token、API 等值、优惠记录与官方最新价格都在这里；可按厂商、地区、优惠状态筛选。每张实测卡片可展开“套餐内模型用量与比较”，按本套餐内单个模型统计 API 等值、Token、当前工作类型得分与相对最高额度，比较只在套餐内模型之间进行。</p>
+        </div>
+        <div class="kpi-row" id="planKpis"></div>
+      </div>
+      <div id="supplementSlot"></div>
+      <div class="toolbar">
+        <div class="chip-row" id="planProviderFilters"></div>
+        <select id="planRegion" class="select mini" aria-label="按地区筛选">
+          <option value="all">全部地区</option>
+          <option value="GLOBAL">全球 / 美元</option>
+          <option value="CN">中国区 / 人民币</option>
+          <option value="INTL">国际区 / 美元</option>
+        </select>
+        <select id="planPromo" class="select mini" aria-label="按优惠状态筛选">
+          <option value="all">全部优惠状态</option>
+          <option value="has">有优惠</option>
+          <option value="none">未见新订阅优惠</option>
+          <option value="unknown">优惠待核实</option>
+        </select>
+        <div class="search-box"><input type="search" id="planSearch" placeholder="搜索套餐、厂商或模型…" aria-label="搜索套餐"></div>
+        <span class="toolbar-count" id="planCount"></span>
+      </div>
+      <div class="plan-grid" id="planGrid"></div>
+      <p class="section-foot">注：页面价格为数据源中的月费 / 美元等值或原生人民币价；官方目录的 Credits 额度仅按官方说明展示，不参与与 Token/API 等值的统一计算。旧 SuperGrok 三档与 Cursor 旧版套餐标记“旧订阅”，默认不参与组合优化；Kimi K3 / K3-256K 按官方下线公告默认不参与，可在计算器中勾选纳入。Claude 的 Ultra 档在原始记录中名为 “Max 20x · Oct 2026”，官方说明两者为同一档更名，不重复计费。数据库另存 184 个套餐组、305 条套餐×模型记录（含 31 个多模型平台扩展套餐、DeepSeek 1214 镜像 lane 与 23 个官方目录套餐）。</p>
+    </div>
+  </section>
+
+  <!-- ============ 03 API ============ -->
+  <section class="view" id="view-api" aria-label="API 价目">
+    <div class="wrap">
+      <div class="view-head">
+        <div>
+          <div class="eyebrow">API ledger · 模型 API 价目</div>
+          <h2>10,184 条 API 报价，<br>一个搜索框查完。</h2>
+          <p>来自 models.dev 的公开全量接口（2026-12-17 抓取）：330 家供应商、1,571 个规范模型、1,147 条阶梯/上下文档位价格。<span id="apiCurrencyNote">按当前全美元模式显示：原始 USD/1M tokens 报价。</span></p>
+        </div>
+        <div class="kpi-row" id="apiKpis"></div>
+      </div>
+      <div class="toolbar">
+        <div class="search-box"><input type="search" id="apiSearch" placeholder="搜模型 / 供应商，如 GPT-6.3、Claude、Gemini…" aria-label="搜索 API 报价"></div>
+        <select id="apiProvider" class="select mini" aria-label="按供应商筛选"></select>
+        <select id="apiSort" class="select mini" aria-label="排序方式">
+          <option value="input-asc">输入价：低 → 高</option>
+          <option value="output-asc">输出价：低 → 高</option>
+          <option value="context-desc">上下文：大 → 小</option>
+          <option value="name-asc">模型名称 A → Z</option>
+        </select>
+        <label class="chip" style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="apiFreeOnly" style="accent-color:var(--teal)"> 仅看免费</label>
+        <span class="toolbar-count" id="apiCount"></span>
+      </div>
+      <div class="table-wrap">
+        <div class="table-scroll">
+          <table class="data-table" aria-label="API 报价表">
+            <thead><tr>
+              <th>供应商</th><th>模型</th><th class="num" id="apiThInput">输入 $/1M</th><th class="num" id="apiThOutput">输出 $/1M</th>
+              <th class="num" id="apiThCacheRead">缓存读 $/1M</th><th class="num" id="apiThCacheWrite">缓存写 $/1M</th><th class="num">上下文</th><th class="num">最大输出</th><th>状态</th>
+            </tr></thead>
+            <tbody id="apiTableBody"></tbody>
+          </table>
+        </div>
+        <div class="pager">
+          <span id="apiPageInfo"></span>
+          <div class="pager-btns">
+            <button type="button" id="apiPrev">← 上一页</button>
+            <button type="button" id="apiNext">下一页 →</button>
+          </div>
+        </div>
+      </div>
+      <p class="section-foot">口径：models.dev 为第三方聚合的标价，可能滞后于供应商调价；阶梯价、上下文超限加价、音频价格、推理 token 价格、实验/废弃标记等完整字段已入库（`api_offers`、`api_price_tiers`），此表只展示主价格摘要。免费通常伴随限流、数据使用条款或活动期限；下单前请以官方账单页为准。</p>
+    </div>
+  </section>
+
+  <!-- ============ 04 BENCHMARK ============ -->
+  <section class="view" id="view-bench" aria-label="智能榜">
+    <div class="wrap">
+      <div class="view-head">
+        <div>
+          <div class="eyebrow">Intelligence index · 能力评测</div>
+          <h2>同一份模型，<br>在不同工作里差多少？</h2>
+          <p>把 ModelDial 的 9 个能力维度统一到一张表里：编程综合与五轴、文本写作、抗幻觉、自主执行。每个模型取该维度已发布成绩中的最高分档位；点“用于计算”可一键带回计算器。</p>
+        </div>
+        <div class="kpi-row" id="benchKpis"></div>
+      </div>
+      <div class="chip-row" id="benchTabs" style="margin-bottom:12px"></div>
+      <div class="bench-desc" id="benchDesc"></div>
+      <div class="bench-layout">
+        <div class="table-wrap">
+          <div class="table-scroll" style="max-height:680px">
+            <table class="data-table" aria-label="模型能力榜">
+              <thead><tr><th>#</th><th>模型</th><th>能力分</th><th>最高分档位</th><th class="num" id="benchThInput">API 输入 $/1M</th><th class="num" id="benchThOutput">API 输出 $/1M</th><th class="num">上下文</th><th>套餐</th></tr></thead>
+              <tbody id="benchTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <aside class="harness-card" id="harnessCard"></aside>
+      </div>
+      <p class="section-foot">不同榜单的题集、样本量与评分政策不同，分数不应跨榜直接换算；同一工作类型内可横向比较。ModelDial 当前编程能力榜 v3 综合分 = 后端 25% + 前端 20% + 自主交付 25% + 视觉审美 15% + 可维护性 15%。Harness 榜衡量的是<b>工具链</b>，独立列出，不参与模型能力分与组合同计算。</p>
+    </div>
+  </section>
+
+  <!-- ============ 05 DATA ============ -->
+  <section class="view" id="view-data" aria-label="数据与来源">
+    <div class="wrap">
+      <div class="view-head">
+        <div>
+          <div class="eyebrow">Provenance · 数据与接口</div>
+          <h2>数据从哪来，<br>怎么用，边界在哪。</h2>
+          <p>这张页面把两个站点的接口调查、采集口径、数据库结构和已知限制都摊开来。页面本身是单文件离线 HTML，所有计算在浏览器内完成，不发送任何请求。</p>
+        </div>
+        <div class="kpi-row" id="dataKpis"></div>
+      </div>
+      <div id="dataContent"></div>
+    </div>
+  </section>
+</main>
+
+<div class="modal-backdrop" id="modelPickerModal" hidden>
+  <div class="modal plan-modal model-modal" role="dialog" aria-modal="true" aria-labelledby="modelPickerTitle">
+    <div class="modal-head">
+      <div><div class="eyebrow">Model filter · 模型多选</div><h3 id="modelPickerTitle">选择模型与配比权重</h3></div>
+      <button type="button" class="icon-btn" id="modelPickerClose" aria-label="关闭">×</button>
+    </div>
+    <div class="modal-tools">
+      <div class="search-box"><input type="search" id="modelPickerSearch" placeholder="搜索模型名或 model_key，如 GPT / Opus / 1214…" aria-label="搜索模型"></div>
+      <button type="button" class="btn-mini" id="modelPickerAllBtn">全选模型</button>
+      <button type="button" class="btn-mini" id="modelPickerActiveBtn">仅当前工作类型可用</button>
+      <button type="button" class="btn-mini" id="modelPickerNoneBtn">清空</button>
+    </div>
+    <p class="picker-note">勾选的模型才会参与优化。普通模式（自由组合 / 单一套餐多账号 / 只买一份）下，每个账号仍认领一个模型，多个模型在不同账号间配比；<b>“单套餐内多模型”</b>模式下，一个账号在同一套餐内按权重混合多个模型。权重仅在单套餐内多模型模式生效；份额会归一化。</p>
+    <div class="model-picker-list" id="modelPickerList"></div>
+    <div class="modal-foot">
+      <span id="modelPickerCount"></span>
+      <div class="modal-actions">
+        <button type="button" class="ghost-btn" id="modelPickerCancel">取消</button>
+        <button type="button" class="primary-btn" id="modelPickerApply">应用模型</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="planPickerModal" hidden>
+  <div class="modal plan-modal" role="dialog" aria-modal="true" aria-labelledby="planPickerTitle">
+    <div class="modal-head">
+      <div><div class="eyebrow">Plan filter · 套餐多选</div><h3 id="planPickerTitle">选择参与计算的套餐</h3></div>
+      <button type="button" class="icon-btn" id="planPickerClose" aria-label="关闭">×</button>
+    </div>
+    <div class="modal-tools">
+      <div class="search-box"><input type="search" id="planPickerSearch" placeholder="搜索厂商、套餐或模型，如 Trae / Qoder / DeepSeek / Opus…" aria-label="搜索套餐"></div>
+      <button type="button" class="btn-mini" id="pickerAllBtn">全选可计算</button>
+      <button type="button" class="btn-mini" id="pickerActiveBtn">仅当前在役</button>
+      <button type="button" class="btn-mini" id="pickerNoneBtn">清空</button>
+    </div>
+    <p class="picker-note">勾选的套餐才参与优化。<b>官方目录</b>（Trae、Qoder、豆包工作、WorkBuddy 国际版、Cursor 旧版）因官方只公布 Credits / 免费版倍数 / Dollar Usage，无法与 Token 或 API 等值统一折算，标灰不可选，但可在“套餐全景”查看详情。Trae/Qoder 等官方目录并非缺失，只是不进入组合优化。</p>
+    <div class="plan-picker-list" id="planPickerList"></div>
+    <div class="modal-foot">
+      <span id="planPickerCount"></span>
+      <div class="modal-actions">
+        <button type="button" class="ghost-btn" id="planPickerCancel">取消</button>
+        <button type="button" class="primary-btn" id="planPickerApply">应用选择</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div><span class="footer-mark">ATLAS / AI SUBSCRIPTION LAB</span><br>数据来源：ModelDial（CC BY 4.0 公开数据）· models.dev（开源模型目录）· 官方公开定价页（补充核验）。<br>本页为独立调研与计算工具，与上述站点无隶属关系。</div>
+    <div style="text-align:right"><b>额度与价格会变。</b> 做购买决策前，请点开方案里的来源链接核对当日官方价格与条款。<br>最后构建：<span id="builtAt"></span></div>
+  </div>
+</footer>
+
+<script>/*__DATA__*/</script>
+<script>/*__CORE__*/</script>
+<script>/*__APP__*/</script>
+</body>
+</html>

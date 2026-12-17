@@ -1,0 +1,1217 @@
+{
+  "collected_at": "2026-12-17",
+  "schema": "mixed supplement + catalog entries",
+  "items": [
+    {
+      "id": "trae-cn-lite",
+      "provider": "Trae",
+      "plan_name": "会员 LITE（中国版）",
+      "region": "CN",
+      "price": 49,
+      "currency": "CNY",
+      "billing_period": "month",
+      "price_note": "单月 ¥49；连续包月 ¥45；限时首月 ¥39（仅付费新用户，次月恢复 ¥45）；年付 ¥490（折合 ¥40.8/月）。",
+      "models": [
+        "Seed 2.1 Turbo",
+        "Seed-Code",
+        "DeepSeek-V4.1",
+        "Kimi K3",
+        "GLM-5.3"
+      ],
+      "quota_note": "2,000 积分/月；会员签到另得最多 3,000 积分；Seed 2.1 Turbo / Seed-Code 计费 2.5 折，DeepSeek-V4.1 闲时 5 折；云端任务 2 并发。",
+      "features": [
+        "TRAE CN",
+        "每月 2,000 积分",
+        "2 个云端任务并发",
+        "高峰期优先响应"
+      ],
+      "status": "current",
+      "source_url": "https://docs.trae.cn/ide_plans-and-billing",
+      "source_type": "official",
+      "verified_at": "2026-12-17",
+      "confidence": "high",
+      "catalog": {
+        "plan_key": "trae-cn-lite",
+        "group_name": "Trae",
+        "provider_code": "trae",
+        "plan_name": "国内 · Lite",
+        "region": "CN",
+        "tier": "official",
+        "monthly_price": 49,
+        "currency": "CNY",
+        "billing": [
+          {
+            "months": 1,
+            "period": "month",
+            "price": 49
+          },
+          {
+            "months": 12,
+            "period": "year",
+            "price": 490
+          }
+        ],
+        "promo_flag": "has",
+        "promo_note": "连续包月 ¥45；限时首月 ¥39（仅付费新用户，次月恢复 ¥45）；年付 ¥490（折合 ¥40.8/月）。",
+        "quota_note": "官方积分制：2,000 积分/月（另有签到积分与模型折扣）；无公开的 Token/API 等值，仅目录参考。",
+        "note": "TRAE CN 个人会员，积分制；官方未公布与 Token 的直接折算，不参与组合优化。"
+      }
+    },
+    {
+      "id": "trae-cn-pro",
+      "provider": "Trae",
+      "plan_name": "会员 PRO（中国版）",
+      "region": "CN",
+      "price": 99,
+      "currency": "CNY",
+      "billing_period": "month",
+      "price_note": "单月 ¥99；连续包月 ¥89；限时首月 ¥69（仅付费新用户，次月恢复 ¥89）；年付 ¥990（折合 ¥82.5/月）。",
+      "models": [
+        "Seed 2.1 Turbo",
+        "Seed-Code",
+        "DeepSeek-V4.1",
+        "Kimi K3",
+        "GLM-5.3"
+      ],
+      "quota_note": "4,000 积分/月；会员签到另得最多 3,000 积分；Seed 2.1 Turbo / Seed-Code 计费 2.5 折，DeepSeek-V4.1 闲时 5 折；云端任务 10 并发。",
+      "features": [
+        "TRAE CN",
+        "每月 4,000 积分",
+        "10 个云端任务并发",
+        "高峰期优先响应"
+      ],
+      "status": "current",
+      "source_url": "https://docs.trae.cn/ide_plans-and-billing",
+      "source_type": "official",
+      "verified_at": "2026-12-17",
+      "confidence": "high",
+      "catalog": {
+        "plan_key": "trae-cn-pro",
+        "group_name": "Trae",
+        "provider_code": "trae",
+        "plan_name": "国内 · Pro",
+        "region": "CN",
+        "tier": "official",
+        "monthly_price": 99,
+        "currency": "CNY",
+        "billing": [
+          {
+            "months": 1,
+            "period": "month",
+            "price": 99
+          },
+          {
+            "months": 12,
+            "period": "year",
+            "price": 990
+          }
+        ],
+        "promo_flag": "has",
+        "promo_note": "连续包月 ¥89；限时首月 ¥69（仅付费新用户，次月恢复 ¥89）；年付 ¥990（折合 ¥82.5/月）。",
+        "quota_note": "官方积分制：4,000 积分/月（另有签到积分与模型折扣）；无公开的 Token/API 等值，仅目录参考。",
+        "note": "TRAE CN 个人会员，积分制；官方未公布与 Token 的直接折算，不参与组合优化。"
+      }
+    },
+    {
+      "id": "trae-cn-pro-plus",
+      "provider": "Trae",
+      "plan_name": "会员 PRO PLUS（中国版）",
+      "region": "CN",
+      "price": 239,
+      "currency": "CNY",
+      "billing_period": "month",
+      "price_note": "单月 ¥239；连续包月 ¥219；年付 ¥2390（折合 ¥199.2/月）。",
+      "models": [
+        "Seed 2.1 Turbo",
+        "Seed-Code",
+        "DeepSeek-V4.1",
+        "Kimi K3",
+        "GLM-5.3"
+      ],
+      "quota_note": "12,000 积分/月；会员签到另得最多 3,000 积分；Seed 2.1 Turbo / Seed-Code 计费 2.5 折，DeepSeek-V4.1 闲时 5 折；云端任务 10 并发。",
+      "features": [
+        "TRAE CN",
+        "每月 12,000 积分",
+        "10 个云端任务并发",
+        "高峰期优先响应"
+      ],
+      "status": "current",
+      "source_url": "https://docs.trae.cn/ide_plans-and-billing",
+      "source_type": "official",
+      "verified_at": "2026-12-17",
+      "confidence": "high",
+      "catalog": {
+        "plan_key": "trae-cn-pro-plus",
+        "group_name": "Trae",
+        "provider_code": "trae",
+        "plan_name": "国内 · Pro+",
+        "region": "CN",
+        "tier": "official",
+        "monthly_price": 239,
+        "currency": "CNY",
+        "billing": [
+          {
+            "months": 1,
+            "period": "month",
+            "price": 239
+          },
+          {
+            "months": 12,
+            "period": "year",
+            "price": 2390
+          }
+        ],
+        "promo_flag": "has",
+        "promo_note": "连续包月 ¥219；年付 ¥2390（折合 ¥199.2/月）。",
+        "quota_note": "官方积分制：12,000 积分/月（另有签到积分与模型折扣）；无公开的 Token/API 等值，仅目录参考。",
+        "note": "TRAE CN 个人会员，积分制；官方未公布与 Token 的直接折算，不参与组合优化。"
+      }
+    },
+    {
+      "id": "trae-cn-ultra",
+      "provider": "Trae",
+      "plan_name": "会员 ULTRA（中国版）",
+      "region": "CN",
+      "price": 699,
+      "currency": "CNY",
+      "billing_period": "month",
+      "price_note": "单月 ¥699；连续包月 ¥629；年付 ¥6990（折合 ¥582.5/月）。",
+      "models": [
+        "Seed 2.1 Turbo",
+        "Seed-Code",
+        "DeepSeek-V4.1",
+        "Kimi K3",
+        "GLM-5.3"
+      ],
+      "quota_note": "40,000 积分/月；会员签到另得最多 3,000 积分；Seed 2.1 Turbo / Seed-Code 计费 2.5 折，DeepSeek-V4.1 闲时 5 折；云端任务 20 并发。",
+      "features": [
+        "TRAE CN",
+        "每月 40,000 积分",
+        "20 个云端任务并发",
+        "高峰期优先响应"
+      ],
+      "status": "current",
+      "source_url": "https://docs.trae.cn/ide_plans-and-billing",
+      "source_type": "official",
+      "verified_at": "2026-12-17",
+      "confidence": "high",
+      "catalog": {
+        "plan_key": "trae-cn-ultra",
+        "group_name": "Trae",
+        "provider_code": "trae",
+        "plan_name": "国内 · Ultra",
+        "region": "CN",
+        "tier": "official",
+        "monthly_price": 699,
+        "currency": "CNY",
+        "billing": [
+          {
+            "months": 1,
+            "period": "month",
+            "price": 699
+          },
+          {
+            "months": 12,
+            "period": "year",
+            "price": 6990
+          }
+        ],
+        "promo_flag": "has",
+        "promo_note": "连续包月 ¥629；年付 ¥6990（折合 ¥582.5/月）。",
+        "quota_note": "官方积分制：40,000 积分/月（另有签到积分与模型折扣）；无公开的 Token/API 等值，仅目录参考。",
+        "note": "TRAE CN 个人会员，积分制；官方未公布与 Token 的直接折算，不参与组合优化。"
+      }
+    },
+    {
+      "id": "trae-intl-lite",
+      "provider": "Trae",
+      "plan_name": "Lite（International）",
+      "region": "INTL",
+      "price": 8,
+      "currency": "USD",
+      "billing_period": "month",
+      "price_note": "连续包月 $8；年付 $80（折合 $6.7/月，约省 17%）。",
+      "models": [
+        "GPT-6.2 Sol",
+        "GPT-6.1 Terra",
+        "GPT-6 Astra",
+        "DeepSeek-V4.1",
+        "Kimi K3",
+        "Gemini 3.1 Pro",
+        "Grok 4.7"
+      ],
+      "quota_note": "Dollar Usage 额度 $8/月（按模型 API 价扣减；套餐模型名单以官方为准）；超出后可开启 On-Demand Usage，按 $3 累计扣费。",
+      "features": [
+        "TRAE International",
+        "$8 Dollar Usage / 月",
+        "年付折扣",
+        "不支持接入其他工具"
+      ],
+      "status": "current",
+      "source_url": "https://docs.trae.ai/ide/new-plans-and-billing",
+      "source_type": "official",
+      "verified_at": "2026-12-17",
+      "confidence": "high",
+      "catalog": {
+        "plan_key": "trae-intl-lite",
+        "group_name": "Trae",
+        "provider_code": "trae",
+        "plan_name": "国际 · Lite",
+        "region": "INTL",
+        "tier": "official",
+        "monthly_price": 8,
+        "currency": "USD",
+        "billing": [
+          {
+            "months": 1,
+            "period": "month",
+            "price": 8
+          },
+          {
+            "months": 12,
+            "period": "year",
+            "price": 80
+          }
+        ],
+        "promo_flag": "has",
+        "promo_note": "年付 $80，折合 $6.7/月（相对月付约省 17%）。",
+        "quota_note": "官方 Dollar Usage $8/月，按模型 API 价扣减；未公布固定 Token 额度，仅目录参考。",
+        "note": "TRAE International；Dollar Usage 与月费等额，年付折扣已列；未纳入组合优化（无 Token 实测）。"
+      }
+    },
+    {
+      "id": "trae-intl-pro",
+      "provider": "Trae",
+      "plan_name": "Pro（International）",
+      "region": "INTL",
+      "price": 20,
+      "currency": "USD",
+      "billing_period": "month",
+      "price_note": "连续包月 $20；年付 $200（折合 $16.7/月，约省 17%）。",
+      "models": [
+        "GPT-6.2 Sol",
+        "GPT-6.1 Terra",
+        "GPT-6 Astra",
+        "DeepSeek-V4.1",
+        "Kimi K3",
+        "Gemini 3.1 Pro",
+        "Grok 4.7"
+      ],
+      "quota_note": "Dollar Usage 额度 $20/月（按模型 API 价扣减；套餐模型名单以官方为准）；超出后可开启 On-Demand Usage，按 $3 累计扣费。",
+      "features": [
+        "TRAE International",
+        "$20 Dollar Usage / 月",
+        "年付折扣",
+        "不支持接入其他工具"
+      ],
+      "status": "current",
+      "source_url": "https://docs.trae.ai/ide/new-plans-and-billing",
+      "source_type": "official",
+      "verified_at": "2026-12-17",
+      "confidence": "high",
+      "catalog": {
+        "plan_key": "trae-intl-pro",
+        "group_name": "Trae",
+        "provider_code": "trae",
+        "plan_name": "国际 · Pro",
+        "region": "INTL",
+        "tier": "official",
+        "monthly_price": 20,
+        "currency": "USD",
+        "billing": [
+          {
+            "months": 1,
+            "period": "month",
+            "price": 20
+          },
+          {
+            "months": 12,
+            "period": "year",
+            "price": 200
+          }
+        ],
+        "promo_flag": "has",
+        "promo_note": "年付 $200，折合 $16.7/月（相对月付约省 17%）。",
+        "quota_note": "官方 Dollar Usage $20/月，按模型 API 价扣减；未公布固定 Token 额度，仅目录参考。",
+        "note": "TRAE International；Dollar Usage 与月费等额，年付折扣已列；未纳入组合优化（无 Token 实测）。"
+      }
+    },
+    {
+      "id": "trae-intl-pro-plus",
+      "provider": "Trae",
+      "plan_name": "Pro+（International）",
+      "region": "INTL",
+      "price": 60,
+      "currency": "USD",
+      "billing_period": "month",
+      "price_note": "连续包月 $60；年付 $600（折合 $50.0/月，约省 17%）。",
+      "models": [
+        "GPT-6.2 Sol",
+        "GPT-6.1 Terra",
+        "GPT-6 Astra",
+        "DeepSeek-V4.1",
+        "Kimi K3",
+        "Gemini 3.1 Pro",
+        "Grok 4.7"
+      ],
+      "quota_note": "Dollar Usage 额度 $60/月（按模型 API 价扣减；套餐模型名单以官方为准）；超出后可开启 On-Demand Usage，按 $3 累计扣费。",
+      "features": [
+        "TRAE International",
+        "$60 Dollar Usage / 月",
+        "年付折扣",
+        "不支持接入其他工具"
+      ],
+      "status": "current",
+      "source_url": "https://docs.trae.ai/ide/new-plans-and-billing",
+      "source_type": "official",
+      "verified_at": "2026-12-17",
+      "confidence": "high",
+      "catalog": {
+        "plan_key": "trae-intl-pro-plus",
+        "group_name": "Trae",
+        "provider_code": "trae",
+        "plan_name": "国际 · Pro+",
+        "region": "INTL",
+        "tier": "official",
+        "monthly_price": 60,
+        "currency": "USD",
+        "billing": [
+          {
+            "months": 1,
+            "period": "month",
+            "price": 60
+          },
+          {
+            "months": 12,
+            "period": "year",
+            "price": 600
+          }
+        ],
+        "promo_flag": "has",
+        "promo_note": "年付 $600，折合 $50.0/月（相对月付约省 17%）。",
+        "quota_note": "官方 Dollar Usage $60/月，按模型 API 价扣减；未公布固定 Token 额度，仅目录参考。",
+        "note": "TRAE International；Dollar Usage 与月费等额，年付折扣已列；未纳入组合优化（无 Token 实测）。"
+      }
+    },
+    {
+      "id": "trae-intl-ultra",
+      "provider": "Trae",
+      "plan_name": "Ultra（International）",
+      "region": "INTL",
+      "price": 200,
+      "currency": "USD",
+      "billing_period": "month",
+      "price_note": "连续包月 $200；年付 $2000（折合 $166.7/月，约省 17%）。",
+      "models": [
+        "GPT-6.2 Sol",
+        "GPT-6.1 Terra",
+        "GPT-6 Astra",
+        "DeepSeek-V4.1",
+        "Kimi K3",
+        "Gemini 3.1 Pro",
+        "Grok 4.7"
+      ],
+      "quota_note": "Dollar Usage 额度 $200/月（按模型 API 价扣减；套餐模型名单以官方为准）；超出后可开启 On-Demand Usage，按 $3 累计扣费。",
+      "features": [
+        "TRAE International",
+        "$200 Dollar Usage / 月",
+        "年付折扣",
+        "不支持接入其他工具"
+      ],
+      "status": "current",
+      "source_url": "https://docs.trae.ai/ide/new-plans-and-billing",
+      "source_type": "official",
+      "verified_at": "2026-12-17",
+      "confidence": "high",
+      "catalog": {
+        "plan_key": "trae-intl-ultra",
+        "group_name": "Trae",
+        "provider_code": "trae",
+        "plan_name": "国际 · Ultra",
+        "region": "INTL",
+        "tier": "official",
+        "monthly_price": 200,
+        "currency": "USD",
+        "billing": [
+          {
+            "months": 1,
+            "period": "month",
+            "price": 200
+          },
+          {
+            "months": 12,
+            "period": "year",
+            "price": 2000
+          }
+        ],
+        "promo_flag": "has",
+        "promo_note": "年付 $2000，折合 $166.7/月（相对月付约省 17%）。",
+        "quota_note": "官方 Dollar Usage $200/月，按模型 API 价扣减；未公布固定 Token 额度，仅目录参考。",
+        "note": "TRAE International；Dollar Usage 与月费等额，年付折扣已列；未纳入组合优化（无 Token 实测）。"
+      }
+    },
+    {
+      "id": "qoder-cn-pro",
+      "provider": "Qoder",
+      "plan_name": "Qoder CN Pro",
+      "region": "CN",
+      "price": 59,
+      "currency": "CNY",
+      "billing_period": "month",
+      "price_note": "官方月付 ¥59；个人 prepaid 订阅。",
+      "models": [
+        "Qwen",
+        "GLM",
+        "DeepSeek",
+        "Kimi",
+        "Claude（以客户端为准）"
+      ],
+      "quota_note": "2,000 Credits/月；Qoder CN（All-in-One）个人版 Credits 可在 Desktop、JetBrains 插件、QoderWork、CLI、Mobile 间共享；当月有效不结转。",
+      "features": [
+        "Qoder CN（原通义灵码）",
+        "Quest / RepoWiki / Experts",
+        "全产品 Credits 共享",
+        "私人资源包 ¥40/1,000 Credits"
+      ],
+      "status": "current",
+      "source_url": "https://www.alibabacloud.com/help/en/lingma/billing-description",
+      "source_type": "official",
+      "verified_at": "2026-12-17",
+      "confidence": "high",
+      "catalog": {
+        "plan_key": "qoder-cn-pro",
+        "group_name": "Qoder",
+        "provider_code": "qoder",
+        "plan_name": "国内 · Pro",
+        "region": "CN",
+        "tier": "official",
+        "monthly_price": 59,
+        "currency": "CNY",
+        "billing": [
+          {
+            "months": 1,
+            "period": "month",
+            "price": 59
+          }
+        ],
+        "promo_flag": "none",
+        "promo_note": "官方计费页未见新客首购折扣；有一次性资源包（非订阅折扣）。",
+        "quota_note": "2,000 Credits/月（官方积分制）；无公开 Token/API 等值，仅目录参考。",
+        "note": "Qoder CN 个人版（原通义灵码）；按 Credits 计费；不参与组合优化（无 Token 实测）。"
+      }
+    },
+    {
+      "id": "qoder-cn-pro-plus",
+      "provider": "Qoder",
+      "plan_name": "Qoder CN Pro+",
+      "region": "CN",
+      "price": 169,
+      "currency": "CNY",
+      "billing_period": "month",
+      "price_note": "官方月付 ¥169；个人 prepaid 订阅。",
+      "models": [
+        "Qwen",
+        "GLM",
+        "DeepSeek",
+        "Kimi",
+        "Claude（以客户端为准）"
+      ],
+      "quota_note": "6,000 Credits/月；Qoder CN（All-in-One）个人版 Credits 可在 Desktop、JetBrains 插件、QoderWork、CLI、Mobile 间共享；当月有效不结转。",
+      "features": [
+        "Qoder CN（原通义灵码）",
+        "Quest / RepoWiki / Experts",
+        "全产品 Credits 共享",
+        "私人资源包 ¥40/1,000 Credits"
+      ],
+      "status": "current",
+      "source_url": "https://www.alibabacloud.com/help/en/lingma/billing-description",
+      "source_type": "official",
+      "verified_at": "2026-12-17",
+      "confidence": "high",
+      "catalog": {
+        "plan_key": "qoder-cn-pro-plus",
+        "group_name": "Qoder",
+        "provider_code": "qoder",
+        "plan_name": "国内 · Pro+",
+        "region": "CN",
+        "tier": "official",
+        "monthly_price": 169,
+        "currency": "CNY",
+        "billing": [
+          {
+            "months": 1,
+            "period": "month",
+            "price": 169
+          }
+        ],
+        "promo_flag": "none",
+        "promo_note": "官方计费页未见新客首购折扣；有一次性资源包（非订阅折扣）。",
+        "quota_note": "6,000 Credits/月（官方积分制）；无公开 Token/API 等值，仅目录参考。",
+        "note": "Qoder CN 个人版（原通义灵码）；按 Credits 计费；不参与组合优化（无 Token 实测）。"
+      }
+    },
+    {
+      "id": "qoder-global-lite",
+      "provider": "Qoder",
+      "plan_name": "Qoder Lite（International）",
+      "region": "GLOBAL",
+      "price": 10,
+      "currency": "USD",
+      "billing_period": "month",
+      "price_note": "官方月付 $10；按自然月订阅。",
+      "models": [
+        "Claude",
+        "GPT",
+        "Gemini",
+        "Qwen（以客户端为准）"
+      ],
+      "quota_note": "1,000 Credits/月；当月有效不结转；超出可购买资源包。",
+      "features": [
+        "Qoder International",
+        "1,000 Credits/月",
+        "Full Qoder agent capabilities"
+      ],
+      "status": "current",
+      "source_url": "https://docs.qoder.com/account/pricing",
+      "source_type": "official",
+      "verified_at": "2026-12-17",
+      "confidence": "high",
+      "catalog": {
+        "plan_key": "qoder-global-lite",
+        "group_name": "Qoder",
+        "provider_code": "qoder",
+        "plan_name": "国际 · Lite",
+        "region": "GLOBAL",
+        "tier": "official",
+        "monthly_price": 10,
+        "currency": "USD",
+        "billing": [
+          {
+            "months": 1,
+            "period": "month",
+            "price": 10
+          }
+        ],
+        "promo_flag": "none",
+        "promo_note": "官方定价页未见新客首购折扣。",
+        "quota_note": "1,000 Credits/月（官方积分制）；仅目录参考。",
+        "note": "Qoder International（海外版）；Credits 与 Qoder CN 不互通；不参与组合优化。"
+      }
+    },
+    {
+      "id": "qoder-global-pro",
+      "provider": "Qoder",
+      "plan_name": "Qoder Pro（International）",
+      "region": "GLOBAL",
+      "price": 20,
+      "currency": "USD",
+      "billing_period": "month",
+      "price_note": "官方月付 $20；按自然月订阅。",
+      "models": [
+        "Claude",
+        "GPT",
+        "Gemini",
+        "Qwen（以客户端为准）"
+      ],
+      "quota_note": "2,000 Credits/月；当月有效不结转；超出可购买资源包。",
+      "features": [
+        "Qoder International",
+        "2,000 Credits/月",
+        "Full Qoder agent capabilities"
+      ],
+      "status": "current",
+      "source_url": "https://docs.qoder.com/account/pricing",
+      "source_type": "official",
+      "verified_at": "2026-12-17",
+      "confidence": "high",
+      "catalog": {
+        "plan_key": "qoder-global-pro",
+        "group_name": "Qoder",
+        "provider_code": "qoder",
+        "plan_name": "国际 · Pro",
+        "region": "GLOBAL",
+        "tier": "official",
+        "monthly_price": 20,
+        "currency": "USD",
+        "billing": [
+          {
+            "months": 1,
+            "period": "month",
+            "price": 20
+          }
+        ],
+        "promo_flag": "none",
+        "promo_note": "官方定价页未见新客首购折扣。",
+        "quota_note": "2,000 Credits/月（官方积分制）；仅目录参考。",
+        "note": "Qoder International（海外版）；Credits 与 Qoder CN 不互通；不参与组合优化。"
+      }
+    },
+    {
+      "id": "qoder-global-pro-plus",
+      "provider": "Qoder",
+      "plan_name": "Qoder Pro+（International）",
+      "region": "GLOBAL",
+      "price": 60,
+      "currency": "USD",
+      "billing_period": "month",
+      "price_note": "官方月付 $60；按自然月订阅。",
+      "models": [
+        "Claude",
+        "GPT",
+        "Gemini",
+        "Qwen（以客户端为准）"
+      ],
+      "quota_note": "6,000 Credits/月；当月有效不结转；超出可购买资源包。",
+      "features": [
+        "Qoder International",
+        "6,000 Credits/月",
+        "Full Qoder agent capabilities"
+      ],
+      "status": "current",
+      "source_url": "https://docs.qoder.com/account/pricing",
+      "source_type": "official",
+      "verified_at": "2026-12-17",
+      "confidence": "high",
+      "catalog": {
+        "plan_key": "qoder-global-pro-plus",
+        "group_name": "Qoder",
+        "provider_code": "qoder",
+        "plan_name": "国际 · Pro+",
+        "region": "GLOBAL",
+        "tier": "official",
+        "monthly_price": 60,
+        "currency": "USD",
+        "billing": [
+          {
+            "months": 1,
+            "period": "month",
+            "price": 60
+          }
+        ],
+        "promo_flag": "none",
+        "promo_note": "官方定价页未见新客首购折扣。",
+        "quota_note": "6,000 Credits/月（官方积分制）；仅目录参考。",
+        "note": "Qoder International（海外版）；Credits 与 Qoder CN 不互通；不参与组合优化。"
+      }
+    },
+    {
+      "id": "qoder-global-ultra",
+      "provider": "Qoder",
+      "plan_name": "Qoder Ultra（International）",
+      "region": "GLOBAL",
+      "price": 200,
+      "currency": "USD",
+      "billing_period": "month",
+      "price_note": "官方月付 $200；按自然月订阅。",
+      "models": [
+        "Claude",
+        "GPT",
+        "Gemini",
+        "Qwen（以客户端为准）"
+      ],
+      "quota_note": "20,000 Credits/月；当月有效不结转；超出可购买资源包。",
+      "features": [
+        "Qoder International",
+        "20,000 Credits/月",
+        "Full Qoder agent capabilities"
+      ],
+      "status": "current",
+      "source_url": "https://docs.qoder.com/account/pricing",
+      "source_type": "official",
+      "verified_at": "2026-12-17",
+      "confidence": "high",
+      "catalog": {
+        "plan_key": "qoder-global-ultra",
+        "group_name": "Qoder",
+        "provider_code": "qoder",
+        "plan_name": "国际 · Ultra",
+        "region": "GLOBAL",
+        "tier": "official",
+        "monthly_price": 200,
+        "currency": "USD",
+        "billing": [
+          {
+            "months": 1,
+            "period": "month",
+            "price": 200
+          }
+        ],
+        "promo_flag": "none",
+        "promo_note": "官方定价页未见新客首购折扣。",
+        "quota_note": "20,000 Credits/月（官方积分制）；仅目录参考。",
+        "note": "Qoder International（海外版）；Credits 与 Qoder CN 不互通；不参与组合优化。"
+      }
+    },
+    {
+      "id": "doubao-work-standard",
+      "provider": "豆包工作伙伴",
+      "plan_name": "豆包订阅 · 标准套餐",
+      "region": "CN",
+      "price": 68,
+      "currency": "CNY",
+      "billing_period": "month",
+      "price_note": "连续包月 ¥68/月；用于豆包工作伙伴（原飞书 aily）及套餐内其他 AI 功能。",
+      "models": [
+        "Doubao Seed 2.1 Pro",
+        "豆包工作伙伴模型池",
+        "DeepSeek-V4.1 Flash",
+        "Kimi K3.1 Pro"
+      ],
+      "quota_note": "豆包免费版的 5 倍额度；按每次任务的实际产物、模型费用与工具调用扣减；不含自定义模型接入。",
+      "features": [
+        "豆包工作伙伴",
+        "豆包订阅额度",
+        "标准功能",
+        "主动工作（按点扣费）"
+      ],
+      "status": "current",
+      "source_url": "https://aily.feishu.cn/hc/1u7kleqg_1cnvbb55",
+      "source_type": "official",
+      "verified_at": "2026-12-17",
+      "confidence": "high",
+      "catalog": {
+        "plan_key": "doubao-work-standard",
+        "group_name": "豆包工作",
+        "provider_code": "doubao",
+        "plan_name": "标准套餐",
+        "region": "CN",
+        "tier": "official",
+        "monthly_price": 68,
+        "currency": "CNY",
+        "billing": [
+          {
+            "months": 1,
+            "period": "month",
+            "price": 68
+          }
+        ],
+        "promo_flag": "none",
+        "promo_note": "官方计费页未见面向所有新用户的折扣；媒体报道在校学生认证后标准套餐可享 ¥38/月（需以官方认证页为准）。",
+        "quota_note": "豆包免费版 5 倍额度（官方相对倍数，不是 Token 数）；按任务实际消耗扣点，无公开 Token/API 折算；仅目录参考。",
+        "note": "豆包工作伙伴（原飞书 aily）个人订阅；官方为“免费版倍数”额度，不参与组合优化。"
+      }
+    },
+    {
+      "id": "doubao-work-plus",
+      "provider": "豆包工作伙伴",
+      "plan_name": "豆包订阅 · 加强套餐",
+      "region": "CN",
+      "price": 200,
+      "currency": "CNY",
+      "billing_period": "month",
+      "price_note": "连续包月 ¥200/月；用于豆包工作伙伴（原飞书 aily）及套餐内其他 AI 功能。",
+      "models": [
+        "Doubao Seed 2.1 Pro",
+        "豆包工作伙伴模型池",
+        "DeepSeek-V4.1 Flash",
+        "Kimi K3.1 Pro"
+      ],
+      "quota_note": "豆包免费版的 20 倍额度；按每次任务的实际产物、模型费用与工具调用扣减；支持自定义模型接入（模型费用另付）。",
+      "features": [
+        "豆包工作伙伴",
+        "豆包订阅额度",
+        "自定义模型接入",
+        "主动工作（按点扣费）"
+      ],
+      "status": "current",
+      "source_url": "https://aily.feishu.cn/hc/1u7kleqg_1cnvbb55",
+      "source_type": "official",
+      "verified_at": "2026-12-17",
+      "confidence": "high",
+      "catalog": {
+        "plan_key": "doubao-work-plus",
+        "group_name": "豆包工作",
+        "provider_code": "doubao",
+        "plan_name": "加强套餐",
+        "region": "CN",
+        "tier": "official",
+        "monthly_price": 200,
+        "currency": "CNY",
+        "billing": [
+          {
+            "months": 1,
+            "period": "month",
+            "price": 200
+          }
+        ],
+        "promo_flag": "none",
+        "promo_note": "官方计费页未见面向所有新用户的折扣；媒体报道在校学生认证后标准套餐可享 ¥38/月（需以官方认证页为准）。",
+        "quota_note": "豆包免费版 20 倍额度（官方相对倍数，不是 Token 数）；按任务实际消耗扣点，无公开 Token/API 折算；仅目录参考。",
+        "note": "豆包工作伙伴（原飞书 aily）个人订阅；官方为“免费版倍数”额度，不参与组合优化。"
+      }
+    },
+    {
+      "id": "doubao-work-pro",
+      "provider": "豆包工作伙伴",
+      "plan_name": "豆包订阅 · 高级套餐",
+      "region": "CN",
+      "price": 500,
+      "currency": "CNY",
+      "billing_period": "month",
+      "price_note": "连续包月 ¥500/月；用于豆包工作伙伴（原飞书 aily）及套餐内其他 AI 功能。",
+      "models": [
+        "Doubao Seed 2.1 Pro",
+        "豆包工作伙伴模型池",
+        "DeepSeek-V4.1 Flash",
+        "Kimi K3.1 Pro"
+      ],
+      "quota_note": "豆包免费版的 50 倍额度；按每次任务的实际产物、模型费用与工具调用扣减；支持自定义模型接入（模型费用另付）。",
+      "features": [
+        "豆包工作伙伴",
+        "豆包订阅额度",
+        "自定义模型接入",
+        "主动工作（按点扣费）"
+      ],
+      "status": "current",
+      "source_url": "https://aily.feishu.cn/hc/1u7kleqg_1cnvbb55",
+      "source_type": "official",
+      "verified_at": "2026-12-17",
+      "confidence": "high",
+      "catalog": {
+        "plan_key": "doubao-work-pro",
+        "group_name": "豆包工作",
+        "provider_code": "doubao",
+        "plan_name": "高级套餐",
+        "region": "CN",
+        "tier": "official",
+        "monthly_price": 500,
+        "currency": "CNY",
+        "billing": [
+          {
+            "months": 1,
+            "period": "month",
+            "price": 500
+          }
+        ],
+        "promo_flag": "none",
+        "promo_note": "官方计费页未见面向所有新用户的折扣；媒体报道在校学生认证后标准套餐可享 ¥38/月（需以官方认证页为准）。",
+        "quota_note": "豆包免费版 50 倍额度（官方相对倍数，不是 Token 数）；按任务实际消耗扣点，无公开 Token/API 折算；仅目录参考。",
+        "note": "豆包工作伙伴（原飞书 aily）个人订阅；官方为“免费版倍数”额度，不参与组合优化。"
+      }
+    },
+    {
+      "id": "workbuddy-intl-pro",
+      "provider": "WorkBuddy / CodeBuddy",
+      "plan_name": "Pro（International）",
+      "region": "INTL",
+      "price": 10,
+      "currency": "USD",
+      "billing_period": "month",
+      "price_note": "连续包月 $10/月（单次月付 $20/月）；年付 $96/年（折合 $8/月）。",
+      "models": [
+        "GPT",
+        "Gemini",
+        "Grok",
+        "Claude",
+        "全部模型（以客户端为准）"
+      ],
+      "quota_note": "基础 1,000 + 赠送 1,000 = 2,000 积分/月（按赠送活动持续期间）；每日签到另得 50 积分；积分当月有效不结转。",
+      "features": [
+        "WorkBuddy AI",
+        "2,000 积分/月",
+        "全模型访问",
+        "每日签到积分"
+      ],
+      "status": "current",
+      "source_url": "https://www.workbuddy.ai/docs/workbuddy/pricing",
+      "source_type": "official",
+      "verified_at": "2026-12-17",
+      "confidence": "high",
+      "catalog": {
+        "plan_key": "workbuddy-intl-pro",
+        "group_name": "WorkBuddy",
+        "provider_code": "workbuddy",
+        "plan_name": "国际 · Pro",
+        "region": "INTL",
+        "tier": "official",
+        "monthly_price": 10,
+        "currency": "USD",
+        "billing": [
+          {
+            "months": 1,
+            "period": "month",
+            "price": 10
+          },
+          {
+            "months": 12,
+            "period": "year",
+            "price": 96
+          }
+        ],
+        "promo_flag": "has",
+        "promo_note": "连续包月 $10（单次月付 $20，省 50%）；年付 $96（折合 $8/月，较单次月付省 60%）；赠送积分以活动持续为准。",
+        "quota_note": "官方 Credits：2,000 积分/月（基础 1,000 + 活动赠送 1,000）+ 签到 50/日；无公开 Token 折算，仅目录参考。",
+        "note": "WorkBuddy International；价格不含税；只列目录，不参与组合优化（无 Token 实测）。"
+      }
+    },
+    {
+      "id": "workbuddy-intl-pro-plus",
+      "provider": "WorkBuddy / CodeBuddy",
+      "plan_name": "Pro+（International）",
+      "region": "INTL",
+      "price": 25,
+      "currency": "USD",
+      "billing_period": "month",
+      "price_note": "连续包月 $25/月（单次月付 $50/月）；年付 $240/年（折合 $20/月）。",
+      "models": [
+        "GPT",
+        "Gemini",
+        "Grok",
+        "Claude",
+        "全部模型（以客户端为准）"
+      ],
+      "quota_note": "基础 2,500 + 赠送 3,000 = 5,500 积分/月（按赠送活动持续期间）；每日签到另得 100 积分；积分当月有效不结转。",
+      "features": [
+        "WorkBuddy AI",
+        "5,500 积分/月",
+        "全模型访问",
+        "每日签到积分"
+      ],
+      "status": "current",
+      "source_url": "https://www.workbuddy.ai/docs/workbuddy/pricing",
+      "source_type": "official",
+      "verified_at": "2026-12-17",
+      "confidence": "high",
+      "catalog": {
+        "plan_key": "workbuddy-intl-pro-plus",
+        "group_name": "WorkBuddy",
+        "provider_code": "workbuddy",
+        "plan_name": "国际 · Pro+",
+        "region": "INTL",
+        "tier": "official",
+        "monthly_price": 25,
+        "currency": "USD",
+        "billing": [
+          {
+            "months": 1,
+            "period": "month",
+            "price": 25
+          },
+          {
+            "months": 12,
+            "period": "year",
+            "price": 240
+          }
+        ],
+        "promo_flag": "has",
+        "promo_note": "连续包月 $25（单次月付 $50，省 50%）；年付 $240（折合 $20/月，较单次月付省 60%）；赠送积分以活动持续为准。",
+        "quota_note": "官方 Credits：5,500 积分/月（基础 2,500 + 活动赠送 3,000）+ 签到 100/日；无公开 Token 折算，仅目录参考。",
+        "note": "WorkBuddy International；价格不含税；只列目录，不参与组合优化（无 Token 实测）。"
+      }
+    },
+    {
+      "id": "workbuddy-intl-ultra",
+      "provider": "WorkBuddy / CodeBuddy",
+      "plan_name": "Ultra（International）",
+      "region": "INTL",
+      "price": 100,
+      "currency": "USD",
+      "billing_period": "month",
+      "price_note": "连续包月 $100/月（单次月付 $200/月）；年付 $960/年（折合 $80/月）。",
+      "models": [
+        "GPT",
+        "Gemini",
+        "Grok",
+        "Claude",
+        "全部模型（以客户端为准）"
+      ],
+      "quota_note": "基础 10,000 + 赠送 15,000 = 25,000 积分/月（按赠送活动持续期间）；每日签到另得 200 积分；积分当月有效不结转。",
+      "features": [
+        "WorkBuddy AI",
+        "25,000 积分/月",
+        "全模型访问",
+        "每日签到积分"
+      ],
+      "status": "current",
+      "source_url": "https://www.workbuddy.ai/docs/workbuddy/pricing",
+      "source_type": "official",
+      "verified_at": "2026-12-17",
+      "confidence": "high",
+      "catalog": {
+        "plan_key": "workbuddy-intl-ultra",
+        "group_name": "WorkBuddy",
+        "provider_code": "workbuddy",
+        "plan_name": "国际 · Ultra",
+        "region": "INTL",
+        "tier": "official",
+        "monthly_price": 100,
+        "currency": "USD",
+        "billing": [
+          {
+            "months": 1,
+            "period": "month",
+            "price": 100
+          },
+          {
+            "months": 12,
+            "period": "year",
+            "price": 960
+          }
+        ],
+        "promo_flag": "has",
+        "promo_note": "连续包月 $100（单次月付 $200，省 50%）；年付 $960（折合 $80/月，较单次月付省 60%）；赠送积分以活动持续为准。",
+        "quota_note": "官方 Credits：25,000 积分/月（基础 10,000 + 活动赠送 15,000）+ 签到 200/日；无公开 Token 折算，仅目录参考。",
+        "note": "WorkBuddy International；价格不含税；只列目录，不参与组合优化（无 Token 实测）。"
+      }
+    },
+    {
+      "id": "cursor-legacy-pro",
+      "provider": "Cursor",
+      "plan_name": "Cursor Pro (legacy)",
+      "region": "GLOBAL",
+      "price": 20,
+      "currency": "USD",
+      "billing_period": "month",
+      "price_note": "旧版 Cursor 计划 $20/月；仅对存量用户有效，新客户已并入 The X Subscription / Grok Build。",
+      "models": [
+        "Claude",
+        "GPT",
+        "Gemini",
+        "Grok（旧版 Cursor）"
+      ],
+      "quota_note": "旧版 Cursor 计划无公开的独立 Token/积分额度；仅保留目录参考，不参与组合优化。",
+      "features": [
+        "Cursor legacy（存量）",
+        "不面向新客户",
+        "无独立量化额度"
+      ],
+      "status": "legacy",
+      "source_url": "https://docs.grok.com/build/agents-window/account/pricing/legacy-cursor-plans",
+      "source_type": "official",
+      "verified_at": "2026-12-17",
+      "confidence": "high",
+      "catalog": {
+        "plan_key": "cursor-legacy-pro",
+        "group_name": "Cursor / Grok",
+        "provider_code": "cursor",
+        "plan_name": "旧版 · Pro",
+        "region": "GLOBAL",
+        "tier": "official",
+        "monthly_price": 20,
+        "currency": "USD",
+        "billing": [
+          {
+            "months": 1,
+            "period": "month",
+            "price": 20
+          }
+        ],
+        "promo_flag": "none",
+        "promo_note": "旧版 Cursor 计划仅对存量用户有效，不面向新客；不适用新订阅优惠。",
+        "legacy": true,
+        "legacy_note": "旧版 Cursor（仅存量）；新客请选 Cursor / Grok 下的 X Subscription Plus / Premium / Super / Ultra。",
+        "quota_note": "旧版 Cursor 无公开的独立 Token/积分额度；仅目录参考。",
+        "note": "Cursor 旧版计划（仅存量有效），新客户请使用 The X Subscription / Grok Build。"
+      }
+    },
+    {
+      "id": "cursor-legacy-pro-plus",
+      "provider": "Cursor",
+      "plan_name": "Cursor Pro+ (legacy)",
+      "region": "GLOBAL",
+      "price": 60,
+      "currency": "USD",
+      "billing_period": "month",
+      "price_note": "旧版 Cursor 计划 $60/月；仅对存量用户有效，新客户已并入 The X Subscription / Grok Build。",
+      "models": [
+        "Claude",
+        "GPT",
+        "Gemini",
+        "Grok（旧版 Cursor）"
+      ],
+      "quota_note": "旧版 Cursor 计划无公开的独立 Token/积分额度；仅保留目录参考，不参与组合优化。",
+      "features": [
+        "Cursor legacy（存量）",
+        "不面向新客户",
+        "无独立量化额度"
+      ],
+      "status": "legacy",
+      "source_url": "https://docs.grok.com/build/agents-window/account/pricing/legacy-cursor-plans",
+      "source_type": "official",
+      "verified_at": "2026-12-17",
+      "confidence": "high",
+      "catalog": {
+        "plan_key": "cursor-legacy-pro-plus",
+        "group_name": "Cursor / Grok",
+        "provider_code": "cursor",
+        "plan_name": "旧版 · Pro+",
+        "region": "GLOBAL",
+        "tier": "official",
+        "monthly_price": 60,
+        "currency": "USD",
+        "billing": [
+          {
+            "months": 1,
+            "period": "month",
+            "price": 60
+          }
+        ],
+        "promo_flag": "none",
+        "promo_note": "旧版 Cursor 计划仅对存量用户有效，不面向新客；不适用新订阅优惠。",
+        "legacy": true,
+        "legacy_note": "旧版 Cursor（仅存量）；新客请选 Cursor / Grok 下的 X Subscription Plus / Premium / Super / Ultra。",
+        "quota_note": "旧版 Cursor 无公开的独立 Token/积分额度；仅目录参考。",
+        "note": "Cursor 旧版计划（仅存量有效），新客户请使用 The X Subscription / Grok Build。"
+      }
+    },
+    {
+      "id": "cursor-legacy-ultra",
+      "provider": "Cursor",
+      "plan_name": "Cursor Ultra (legacy)",
+      "region": "GLOBAL",
+      "price": 200,
+      "currency": "USD",
+      "billing_period": "month",
+      "price_note": "旧版 Cursor 计划 $200/月；仅对存量用户有效，新客户已并入 The X Subscription / Grok Build。",
+      "models": [
+        "Claude",
+        "GPT",
+        "Gemini",
+        "Grok（旧版 Cursor）"
+      ],
+      "quota_note": "旧版 Cursor 计划无公开的独立 Token/积分额度；仅保留目录参考，不参与组合优化。",
+      "features": [
+        "Cursor legacy（存量）",
+        "不面向新客户",
+        "无独立量化额度"
+      ],
+      "status": "legacy",
+      "source_url": "https://docs.grok.com/build/agents-window/account/pricing/legacy-cursor-plans",
+      "source_type": "official",
+      "verified_at": "2026-12-17",
+      "confidence": "high",
+      "catalog": {
+        "plan_key": "cursor-legacy-ultra",
+        "group_name": "Cursor / Grok",
+        "provider_code": "cursor",
+        "plan_name": "旧版 · Ultra",
+        "region": "GLOBAL",
+        "tier": "official",
+        "monthly_price": 200,
+        "currency": "USD",
+        "billing": [
+          {
+            "months": 1,
+            "period": "month",
+            "price": 200
+          }
+        ],
+        "promo_flag": "none",
+        "promo_note": "旧版 Cursor 计划仅对存量用户有效，不面向新客；不适用新订阅优惠。",
+        "legacy": true,
+        "legacy_note": "旧版 Cursor（仅存量）；新客请选 Cursor / Grok 下的 X Subscription Plus / Premium / Super / Ultra。",
+        "quota_note": "旧版 Cursor 无公开的独立 Token/积分额度；仅目录参考。",
+        "note": "Cursor 旧版计划（仅存量有效），新客户请使用 The X Subscription / Grok Build。"
+      }
+    }
+  ],
+  "notes": [
+    "Trae 中国版：单月 ¥49/¥99/¥239/¥699，连续包月 ¥45/¥89/¥219/¥629，年付 ¥490/¥990/¥2390/¥6990；Lite/Pro 对付费新用户限时首月 ¥39/¥69。来源 docs.trae.cn/ide_plans-and-billing。",
+    "Trae International：Lite $8 / Pro $20 / Pro+ $60 / Ultra $200 每月，年付 $80/$200/$600/$2,000；额度为 Dollar Usage，与月费等额。来源 docs.trae.ai/ide/new-plans-and-billing。",
+    "Qoder CN：Pro ¥59/月（2,000 Credits）、Pro+ ¥169/月（6,000 Credits）；Qoder Global：Lite $10 / Pro $20 / Pro+ $60 / Ultra $200（1,000 / 2,000 / 6,000 / 20,000 Credits）。两区 Credits 不互通。",
+    "豆包工作伙伴 / 豆包订阅：标准 ¥68/月（5×免费额度）、加强 ¥200/月（20×）、高级 ¥500/月（50×）；官方为免费版倍数，不是 Token 数。",
+    "WorkBuddy International：Pro $10、Pro+ $25、Ultra $100（连续包月）；单次月付 $20/$50/$200；年付 $96/$240/$960；积分 2,000 / 5,500 / 25,000 每月（含活动赠送）。",
+    "Cursor 旧 Hobby/Pro/Pro+/Ultra 仅对存量有效；新客并入 Cursor / Grok 的 The X Subscription；本目录纳入旧版 Pro/Pro+/Ultra 作为 legacy，不参与组合优化。"
+  ],
+  "catalog_count": 23
+}

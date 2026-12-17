@@ -1,0 +1,582 @@
+/*
+ * AI Subscription Combo Calculator — search core (dependency-free UMD).
+ * Works in the browser and in Node (require) for tests.
+ *
+ * Model semantics
+ * - A "lane" = one subscription plan used with one specific model on one account.
+ * - Repeating the same lane k times = buying k accounts of that plan, each assigned
+ *   that model. Mixing lanes = multiple plans/accounts.
+ * - A combo's intelligence = MAX score among its lanes (hard tasks go to the smartest
+ *   lane); total quota is additive across accounts. "strictQuota" counts only lanes
+ *   whose own score passes the threshold.
+ * - Budget is the total monthly USD subscription spend.
+ */
+(function (root) {
+  'use strict';
+
+  var EPS = 1e-7;
+
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+  function quotaOf(lane, metric) {
+    return metric === 'tokens' ? lane.monthly_tokens / 1e8 : lane.monthly_api_usd;
+  }
+
+  /**
+   * Cheapest exact-coverage cost of `plan` for `months` months in the target display currency.
+   * Uses the plan's billing_options (month / quarter / year cycles) and picks the cheapest
+   * combination whose cycle lengths sum exactly to `months`; falls back to monthly × months.
+   */
+  function planCostForMonths(plan, months, currency, fxRate) {
+    var fx = (fxRate && fxRate > 0) ? fxRate : 7.10;
+    var cur = currency === 'CNY' ? 'CNY' : 'USD';
+    months = Math.max(1, Math.round(Number(months) || 1));
+    var opts = (plan && Array.isArray(plan.billing_options) ? plan.billing_options : []).map(function (b) {
+      var targetCost;
+      if (cur === 'CNY') {
+        // Prefer the native price for CNY-priced plans; USD-priced plans must follow the live FX rate.
+        if (b.native_currency === 'CNY' && b.native_price != null) targetCost = b.native_price;
+        else if (b.native_currency === 'USD' && b.price_usd != null) targetCost = b.price_usd * fx;
+        else targetCost = (b.cny_price != null ? b.cny_price : b.price_usd * fx);
+      } else {
+        if (b.native_currency === 'USD' && b.price_usd != null) targetCost = b.price_usd;
+        else if (b.native_currency === 'CNY' && b.price_usd != null) targetCost = b.price_usd;
+        else targetCost = (b.price_usd != null ? b.price_usd : b.native_price);
+      }
+      return { months: Math.max(1, Math.round(b.months || 1)), cost: Math.max(0, Number(targetCost) || 0) };
+    }).filter(function (b) { return b.months <= months; });
+    if (!opts.length || !opts.some(function (b) { return b.months === 1; })) {
+      var monthly = plan
+        ? (cur === 'CNY' ? (plan.cny_monthly_price != null ? plan.cny_monthly_price : plan.monthly_subscription_usd * fx) : plan.monthly_subscription_usd)
+        : 0;
+      opts.push({ months: 1, cost: Math.max(0, Number(monthly) || 0) });
+    }
+    var dp = new Array(months + 1).fill(Infinity);
+    dp[0] = 0;
+    for (var m = 1; m <= months; m++) {
+      for (var i = 0; i < opts.length; i++) {
+        var o = opts[i];
+        if (o.months <= m && dp[m - o.months] + o.cost < dp[m]) dp[m] = dp[m - o.months] + o.cost;
+      }
+    }
+    return isFinite(dp[months]) ? dp[months] : null;
+  }
+
+  /**
+   * Build period-scaled lanes for search:
+   * - cost for the selected months using billing cycles (and selected currency);
+   * - quota and API value multiplied by months (API converted to the display currency);
+   * - tokens multiplied by months.
+   * Caller should pass period budget = monthlyBudget * months and period quota target =
+   * monthlyQuota * months to search().
+   */
+  function preparePeriodData(data, params) {
+    var p = params || {};
+    var months = clamp(Math.round(Number(p.durationMonths) || 1), 1, 36);
+    var currency = p.currency === 'CNY' ? 'CNY' : 'USD';
+    var fx = Number(p.fxRate) > 0 ? Number(p.fxRate) : 7.10;
+    var planMap = new Map((data.plans || []).map(function (x) { return [x.plan_key, x]; }));
+    var apiFactor = months * (currency === 'CNY' ? fx : 1);
+    var prepared = (data.lanes || []).map(function (l) {
+      var plan = planMap.get(l.plan_key);
+      var periodCost = plan ? planCostForMonths(plan, months, currency, fx) : null;
+      if (periodCost == null) {
+        var monthlyTarget = currency === 'CNY'
+          ? (l.cny_price != null ? l.cny_price : l.price_usd * fx)
+          : l.price_usd;
+        periodCost = monthlyTarget * months;
+      }
+      var mix = null;
+      if (l.mix && Array.isArray(l.mix.models)) {
+        mix = Object.assign({}, l.mix, {
+          models: l.mix.models.map(function (m) {
+            return Object.assign({}, m, {
+              api_usd: m.api_usd == null ? null : m.api_usd * apiFactor,
+              used_api_usd: m.used_api_usd == null ? null : m.used_api_usd * apiFactor,
+              tokens: m.tokens == null ? null : m.tokens * months,
+              used_tokens: m.used_tokens == null ? null : m.used_tokens * months,
+            });
+          }),
+        });
+      }
+      return Object.assign({}, l, {
+        price_usd: periodCost,
+        monthly_api_usd: l.monthly_api_usd == null ? null : l.monthly_api_usd * apiFactor,
+        monthly_tokens: l.monthly_tokens == null ? null : l.monthly_tokens * months,
+        weekly_tokens: l.weekly_tokens == null ? null : l.weekly_tokens * months,
+        five_hour_tokens: l.five_hour_tokens == null ? null : l.five_hour_tokens * months,
+        period_cost: periodCost,
+        duration_months: months,
+        mix: mix,
+      });
+    });
+    return Object.assign({}, data, { lanes: prepared });
+  }
+
+  /**
+   * Build synthetic "single plan, multiple models" lanes.
+   * Each output lane = one plan account that uses all selected models available in the plan
+   * (or all available models when selectedModels is null), with weights normalized to shares.
+   * Per-model usage = share × that model's full-plan quota; the lane quota is the sum of
+   * per-model usage (the shared pool is not double-counted).
+   * Returns one lane per plan that has at least two eligible models with a score for workType.
+   */
+  function buildMixLanes(lanes, plans, params) {
+    var p = params || {};
+    var wt = p.workType || 'coding_overall';
+    var selected = p.selectedModels || null;
+    var weightsMap = p.modelWeights || {};
+    var planMap = new Map((plans || []).map(function (x) { return [x.plan_key, x]; }));
+    var groups = new Map();
+    (lanes || []).forEach(function (l) {
+      if (!l.scores || l.scores[wt] == null) return;
+      if (selected && selected.indexOf(l.model_key) < 0) return;
+      if (!groups.has(l.plan_key)) groups.set(l.plan_key, []);
+      groups.get(l.plan_key).push(l);
+    });
+    var out = [];
+    groups.forEach(function (list, planKey) {
+      var plan = planMap.get(planKey);
+      if (!plan) return;
+      var byModel = new Map();
+      list.forEach(function (l) { if (!byModel.has(l.model_key)) byModel.set(l.model_key, l); });
+      var ml = Array.from(byModel.values());
+      if (ml.length < 2) return;
+      var weights = ml.map(function (l) {
+        var w = Number(weightsMap[l.model_key]);
+        return (w > 0 && isFinite(w)) ? w : 1;
+      });
+      var totalW = weights.reduce(function (a, b) { return a + b; }, 0);
+      if (!(totalW > 0)) return;
+      var shares = weights.map(function (w) { return w / totalW; });
+      var mixModels = ml.map(function (l, i) {
+        return {
+          model_key: l.model_key, model_name: l.model_name, lane_id: l.lane_id,
+          score: l.scores[wt], share: shares[i], weight: weights[i],
+          api_usd: l.monthly_api_usd, tokens: l.monthly_tokens,
+          used_api_usd: l.monthly_api_usd == null ? null : l.monthly_api_usd * shares[i],
+          used_tokens: l.monthly_tokens == null ? null : l.monthly_tokens * shares[i],
+        };
+      });
+      var allApi = mixModels.every(function (m) { return m.api_usd != null; });
+      var allTokens = mixModels.every(function (m) { return m.tokens != null; });
+      var api = allApi ? mixModels.reduce(function (s, m) { return s + m.used_api_usd; }, 0) : null;
+      var tokens = allTokens ? mixModels.reduce(function (s, m) { return s + m.used_tokens; }, 0) : null;
+      var scoreKeys = {};
+      ml.forEach(function (l) { Object.keys(l.scores || {}).forEach(function (k) { scoreKeys[k] = true; }); });
+      var scores = {};
+      Object.keys(scoreKeys).forEach(function (k) {
+        var vals = ml.map(function (l) { return l.scores ? l.scores[k] : null; }).filter(function (v) { return v != null; });
+        if (vals.length) scores[k] = Math.max.apply(null, vals);
+      });
+      var best = ml.slice().sort(function (a, b) { return b.scores[wt] - a.scores[wt]; })[0];
+      var label = mixModels.map(function (m) { return m.model_name + ' ' + Math.round(m.share * 100) + '%'; }).join(' + ');
+      var baseEvidence = best.evidence || {};
+      out.push({
+        lane_id: 'mix__' + planKey + '__' + ml.map(function (l) { return l.model_key; }).sort().join('__'),
+        plan_key: planKey, plan_name: plan.plan_name, group_name: plan.group_name,
+        provider_code: plan.provider_code, region: plan.region, plan_order: plan.catalog_order,
+        tier: plan.tier, legacy: 0, retiring: 0, in_calculator: 1, api_derived: 0, api_basis: null,
+        model_key: best.model_key, model_name: best.model_name,
+        mix: { label: label, models: mixModels, work_type: wt },
+        mix_label: label,
+        price_usd: plan.monthly_subscription_usd, native_price: plan.monthly_price, currency: plan.currency,
+        monthly_api_usd: api, monthly_tokens: tokens, weekly_tokens: null, five_hour_tokens: null,
+        scores: scores,
+        plan_note: '套餐内多模型配比：' + label + '（各模型用量按份额 × 单模型全量额度估算，共享额度池不重复相加）',
+        plan_promo_flag: plan.promo_flag || 'unknown', plan_promo_note: plan.promo_note || '',
+        api_ref: best.api_ref,
+        evidence: Object.assign({}, baseEvidence, {
+          token_note_zh: '套餐内多模型配比估算：份额 × 该模型在套餐内的单模型月额度；各模型共享同一额度池，不重复累加。' + (baseEvidence.token_note_zh ? ' ' + baseEvidence.token_note_zh : ''),
+        }),
+      });
+    });
+    return out;
+  }
+
+  function paretoFilter(lanes) {
+    var sorted = lanes.slice().sort(function (a, b) {
+      return (a.price_usd - b.price_usd) || (b.quota - a.quota) || (b.score - a.score) ||
+        String(a.lane_id).localeCompare(String(b.lane_id));
+    });
+    var front = [];
+    for (var i = 0; i < sorted.length; i++) {
+      var x = sorted[i];
+      var dominated = false;
+      for (var j = 0; j < front.length; j++) {
+        var y = front[j];
+        if (y.price_usd <= x.price_usd + EPS && y.quota >= x.quota - EPS && y.score >= x.score - EPS) {
+          dominated = true;
+          break;
+        }
+      }
+      if (!dominated) front.push(x);
+    }
+    return front;
+  }
+
+  function makeSignature(chosen) {
+    var counts = {};
+    for (var i = 0; i < chosen.length; i++) {
+      counts[chosen[i].lane_id] = (counts[chosen[i].lane_id] || 0) + 1;
+    }
+    return Object.keys(counts).sort().map(function (k) { return k + '*' + counts[k]; }).join('|');
+  }
+
+  function buildResult(chosen, meta) {
+    var items = [];
+    var byLane = {};
+    for (var i = 0; i < chosen.length; i++) {
+      var l = chosen[i];
+      if (!byLane[l.lane_id]) {
+        byLane[l.lane_id] = {
+          lane_id: l.lane_id, plan_key: l.plan_key, plan_name: l.plan_name,
+          group_name: l.group_name, region: l.region, plan_order: l.plan_order,
+          model_key: l.model_key, model_name: l.model_name, qty: 0,
+          mix: l.mix || null, mix_label: l.mix_label || null,
+          price_usd: l.price_usd, native_price: l.native_price, currency: l.currency,
+          monthly_api_usd: l.monthly_api_usd, monthly_tokens: l.monthly_tokens,
+          weekly_tokens: l.weekly_tokens, five_hour_tokens: l.five_hour_tokens,
+          score: l.score, quota: l.quota, api_ref: l.api_ref, evidence: l.evidence,
+        };
+        items.push(byLane[l.lane_id]);
+      }
+      byLane[l.lane_id].qty++;
+    }
+    items.sort(function (a, b) { return (a.plan_order - b.plan_order) || (b.quota - a.quota) || String(a.model_name).localeCompare(String(b.model_name)); });
+
+    var totalCost = 0, totalQuota = 0, totalApi = 0, totalTokens = 0, qualifiedQuota = 0, unknownApiAccounts = 0;
+    var maxScore = -Infinity, topItem = null, accounts = 0, planKeys = {};
+    for (var k = 0; k < items.length; k++) {
+      var it = items[k];
+      totalCost += it.price_usd * it.qty;
+      totalQuota += it.quota * it.qty;
+      if (it.monthly_api_usd == null) unknownApiAccounts += it.qty;
+      else totalApi += it.monthly_api_usd * it.qty;
+      totalTokens += it.monthly_tokens * it.qty;
+      if (it.score >= meta.minScore - EPS) qualifiedQuota += it.quota * it.qty;
+      if (it.score > maxScore + EPS) { maxScore = it.score; topItem = it; }
+      accounts += it.qty;
+      planKeys[it.plan_key] = true;
+    }
+    var planCount = Object.keys(planKeys).length;
+    var fx = (meta.fxRate && meta.fxRate > 0) ? meta.fxRate : 7.10;
+    var displayCurrency = meta.currency === 'CNY' ? 'CNY' : 'USD';
+    var costCny = totalCost * (displayCurrency === 'CNY' ? 1 : fx);
+    var quotaPerCny = null;
+    var scorePerCny = null;
+    if (costCny > 0) {
+      // API-equivalent quota / CNY spent is a CNY-to-CNY ratio (quota in CNY / cost in CNY).
+      // Token quota / CNY spent is 亿 Token per CNY.
+      if (meta.quotaMetric === 'tokens') quotaPerCny = totalQuota / costCny;
+      else quotaPerCny = (totalQuota * (displayCurrency === 'CNY' ? 1 : fx)) / costCny;
+      scorePerCny = maxScore / costCny;
+    }
+    var tokenPrice = totalTokens > 0 ? totalApi / totalTokens : null;
+    var tokenReq = Number(meta.tokenRequired) || 0;
+    var tokenShortfall = meta.tokenOnly ? (tokenReq * 1e8 - totalTokens) : null;
+    var tokenAdj = (meta.tokenOnly && tokenPrice != null) ? tokenShortfall * tokenPrice : null;
+    var effectiveCost = tokenAdj != null ? totalCost + tokenAdj : null;
+    return {
+      signature: makeSignature(chosen),
+      items: items,
+      total_cost: totalCost,
+      quota: totalQuota,
+      total_api_usd: totalApi,
+      total_tokens: totalTokens,
+      qualified_quota: qualifiedQuota,
+      api_value_known: unknownApiAccounts === 0,
+      api_unknown_accounts: unknownApiAccounts,
+      token_only: !!meta.tokenOnly,
+      api_included: !!meta.useApi,
+      token_required: meta.tokenOnly ? tokenReq : null,
+      token_shortfall_tokens: tokenShortfall,
+      token_api_price: tokenPrice,
+      api_adjustment: tokenAdj,
+      effective_cost: effectiveCost,
+      max_score: maxScore,
+      top_model: topItem ? topItem.model_name : null,
+      top_model_key: topItem ? topItem.model_key : null,
+      accounts: accounts,
+      plan_types: planCount,
+      cost_per_quota: totalQuota > 0 ? totalCost / totalQuota : null,
+      cost_cny: costCny,
+      quota_per_cny: quotaPerCny,
+      score_per_cny: scorePerCny,
+      feasible: true,
+    };
+  }
+
+  function insertTop(list, item, cmp, limit) {
+    if (!limit || list.length >= limit && cmp(item, list[list.length - 1]) >= 0) return;
+    var i = 0;
+    while (i < list.length && cmp(list[i], item) <= 0) i++;
+    list.splice(i, 0, item);
+    if (list.length > limit) list.pop();
+  }
+
+  /**
+   * Search combinations.
+   * @param {object} data  calculator_data.json (lanes, work_types, benchmark_models, plans)
+   * @param {object} params {workType, modelFilter, minScore, quotaRequired, budget, quotaMetric,
+   *                         mode, maxAccounts, strictQuota}
+   */
+  function search(data, params) {
+    var p = Object.assign({
+      workType: 'coding_overall', modelFilter: 'any', minScore: 0, quotaRequired: 0,
+      budget: 100, quotaMetric: 'api_usd', mode: 'any', maxAccounts: 6, strictQuota: false,
+      currency: 'USD', fxRate: 7.10, durationMonths: 1, tokenOnly: false, tokenRequired: 0, useApi: false,
+    }, params || {});
+    var metric = p.quotaMetric === 'tokens' ? 'tokens' : 'api_usd';
+    var mode = ['any', 'repeat', 'single', 'mix'].indexOf(p.mode) >= 0 ? p.mode : 'any';
+    var displayCurrency = p.currency === 'CNY' ? 'CNY' : 'USD';
+    var fxRate = Number(p.fxRate) > 0 ? Number(p.fxRate) : 7.10;
+    var durationMonths = clamp(Math.round(Number(p.durationMonths) || 1), 1, 36);
+    var maxAccounts = clamp(Math.round(Number(p.maxAccounts) || 1), 1, 12);
+    var budget = Math.max(0, Number(p.budget) || 0);
+    var minScore = clamp(Number(p.minScore) || 0, 0, 100);
+    var quotaRequired = Math.max(0, Number(p.quotaRequired) || 0);
+    var tokenOnly = !!p.tokenOnly;
+    var tokenRequired = Math.max(0, Number(p.tokenRequired) || 0);
+    var useApi = !!p.useApi;
+    var workType = p.workType;
+    var modelFilter = p.modelFilter || 'any';
+    var strictQuota = !!p.strictQuota;
+
+    var workTypeDef = (data.work_types || []).find(function (w) { return w.id === workType; }) || null;
+    var allWorkLanes = (data.lanes || []).filter(function (l) { return l.scores && l.scores[workType] != null; });
+    var modelLanes = modelFilter === 'any' ? allWorkLanes : allWorkLanes.filter(function (l) { return l.model_key === modelFilter; });
+
+    var base = modelLanes.map(function (l) {
+      var c = Object.assign({}, l, { score: l.scores[workType], quota: quotaOf(l, metric) });
+      return c;
+    }).filter(function (l) { return l.quota > 0 && l.price_usd != null && l.price_usd >= 0; });
+
+    var maxScoreAvailable = base.length ? Math.max.apply(null, base.map(function (l) { return l.score; })) : null;
+    var topAvailable = base.length ? base.slice().sort(function (a, b) { return b.score - a.score || a.price_usd - b.price_usd; })[0] : null;
+
+    // Strict mode: only lanes that clear the intelligence threshold may contribute quota.
+    var eligible = strictQuota ? base.filter(function (l) { return l.score >= minScore - EPS; }) : base;
+    // A lane that alone costs more than the budget can never appear in a feasible combo.
+    var affordable = eligible.filter(function (l) { return l.price_usd <= budget + EPS; });
+
+    var front = paretoFilter(affordable).sort(function (a, b) {
+      return (a.price_usd - b.price_usd) || (b.quota - a.quota) || (b.score - a.score) ||
+        String(a.lane_id).localeCompare(String(b.lane_id));
+    });
+
+    var limit = 10;
+    var cheapest = [], biggest = [], strongest = [], quotaEff = [], scoreEff = [], tokenCost = [];
+    var resultMap = new Map();
+    var feasibleSeen = 0;
+    var relaxed = { max_quota_under_budget: 0, max_score_under_budget: null, max_quota_combo: null };
+    var nodes = 0;
+
+    function cmpCost(a, b) { return (a.total_cost - b.total_cost) || (b.quota - a.quota) || (b.max_score - a.max_score) || (a.accounts - b.accounts) || a.signature.localeCompare(b.signature); }
+    function cmpQuota(a, b) { return (b.quota - a.quota) || (a.total_cost - b.total_cost) || (b.max_score - a.max_score) || (a.accounts - b.accounts) || a.signature.localeCompare(b.signature); }
+    function cmpScore(a, b) { return (b.max_score - a.max_score) || (a.total_cost - b.total_cost) || (b.quota - a.quota) || a.signature.localeCompare(b.signature); }
+    function cmpQuotaEff(a, b) { return (b.quota_per_cny - a.quota_per_cny) || (a.total_cost - b.total_cost) || (b.max_score - a.max_score) || a.signature.localeCompare(b.signature); }
+    function cmpScoreEff(a, b) { return (b.score_per_cny - a.score_per_cny) || (a.total_cost - b.total_cost) || (b.quota - a.quota) || a.signature.localeCompare(b.signature); }
+    function cmpTokenCost(a, b) { return (a.effective_cost - b.effective_cost) || (a.total_cost - b.total_cost) || (b.quota - a.quota) || (b.max_score - a.max_score) || a.signature.localeCompare(b.signature); }
+
+    function consider(chosen, cost, quota, maxScore, qualifiedQuota, accounts, planKeys) {
+      nodes++;
+      if (quota > relaxed.max_quota_under_budget + EPS) {
+        relaxed.max_quota_under_budget = quota;
+        relaxed.max_quota_combo = chosen.slice();
+      }
+      if (relaxed.max_score_under_budget == null || maxScore > relaxed.max_score_under_budget) relaxed.max_score_under_budget = maxScore;
+      if (maxScore < minScore - EPS) return;
+      if (cost > budget + EPS) return;
+      if (!tokenOnly && quota < quotaRequired - EPS) return;
+      var effCost = null;
+      if (tokenOnly) {
+        // Only-Token recommendation: subscription cost + API adjustment for the gap/excess
+        // at the combo's token-weighted API price (total API value / total tokens).
+        var tTokens = 0, tApi = 0, tApiKnown = true;
+        for (var ti = 0; ti < chosen.length; ti++) {
+          tTokens += chosen[ti].monthly_tokens || 0;
+          if (chosen[ti].monthly_api_usd == null) tApiKnown = false;
+          else tApi += chosen[ti].monthly_api_usd;
+        }
+        if (!tApiKnown || tTokens <= 0 || !(tApi > 0)) return;
+        var tPrice = tApi / tTokens;
+        effCost = cost + ((tokenRequired * 1e8 - tTokens) * tPrice);
+        if (!isFinite(effCost)) return;
+        // Token requirement and budget are separate filters: the subscription itself must
+        // fit the budget; only when "使用 API" is checked does the API-adjusted net cost
+        // also have to fit the budget (and API pay-as-you-go is ranked).
+        if (useApi && effCost > budget + EPS) return;
+      }
+      feasibleSeen++;
+      // Most feasible combinations cannot enter any of the top-10 lists.
+      // Cheap pre-check avoids building full result objects for tens of thousands of combos.
+      var cheapOK = cheapest.length < limit || cost <= cheapest[cheapest.length - 1].total_cost + 1e-5;
+      var bigOK = biggest.length < limit || quota >= biggest[biggest.length - 1].quota - 1e-5;
+      var strongOK = strongest.length < limit || maxScore >= strongest[strongest.length - 1].max_score - 1e-5;
+      // Efficiency ranking = quota/cost (API or Token; CNY conversion cancels in ordering)
+      // and score/cost. Pre-check without allocating a full result when not competitive.
+      var invCost = cost > 0 ? 1 / cost : Infinity;
+      var qeffOK = quotaEff.length < limit || quota * invCost >= (quotaEff[quotaEff.length - 1].quota / quotaEff[quotaEff.length - 1].total_cost) - 1e-12;
+      var seffOK = scoreEff.length < limit || maxScore * invCost >= (scoreEff[scoreEff.length - 1].max_score / scoreEff[scoreEff.length - 1].total_cost) - 1e-12;
+      var tokenOK = !tokenOnly || !useApi || tokenCost.length < limit || effCost <= tokenCost[tokenCost.length - 1].effective_cost + 1e-5;
+      if (!cheapOK && !bigOK && !strongOK && !qeffOK && !seffOK && !tokenOK) return;
+      var res = buildResult(chosen, {
+        minScore: minScore, currency: displayCurrency, fxRate: fxRate, quotaMetric: metric,
+        durationMonths: durationMonths, tokenOnly: tokenOnly, tokenRequired: tokenRequired, useApi: useApi,
+      });
+      // The buildResult recomputes totals; guard floating-point boundaries.
+      if (res.total_cost > budget + 1e-5) return;
+      if (!tokenOnly && res.quota < quotaRequired - 1e-5) return;
+      if (tokenOnly && useApi && (res.effective_cost == null || res.effective_cost > budget + 1e-5)) return;
+      if (!resultMap.has(res.signature)) {
+        resultMap.set(res.signature, res);
+        insertTop(cheapest, res, cmpCost, limit);
+        insertTop(biggest, res, cmpQuota, limit);
+        insertTop(strongest, res, cmpScore, limit);
+        insertTop(quotaEff, res, cmpQuotaEff, limit);
+        insertTop(scoreEff, res, cmpScoreEff, limit);
+        if (tokenOnly && useApi) insertTop(tokenCost, res, cmpTokenCost, limit);
+      }
+    }
+
+    var quotaPrune = !tokenOnly && quotaRequired > 0;
+    var maxRatio = 0;
+    if (front.length) {
+      for (var r = 0; r < front.length; r++) {
+        var ratio = front[r].price_usd > 0 ? front[r].quota / front[r].price_usd : Infinity;
+        if (ratio > maxRatio) maxRatio = ratio;
+      }
+    }
+
+    if (mode === 'single') {
+      for (var i = 0; i < front.length; i++) {
+        var l = front[i];
+        consider([l], l.price_usd, l.quota, l.score, l.score >= minScore - EPS ? l.quota : 0, 1, { [l.plan_key]: true });
+      }
+    } else if (mode === 'repeat') {
+      var groups = {};
+      front.forEach(function (l) { (groups[l.plan_key] = groups[l.plan_key] || []).push(l); });
+      Object.keys(groups).forEach(function (pk) {
+        var gl = groups[pk]; // already price-sorted from front
+        var chosen = [];
+        function dfsGroup(start, cost, quota, maxScore, qualifiedQuota) {
+          if (chosen.length >= 1) consider(chosen, cost, quota, maxScore, qualifiedQuota, chosen.length, { [pk]: true });
+          if (chosen.length >= maxAccounts) return;
+          for (var i = start; i < gl.length; i++) {
+            var l = gl[i];
+            if (cost + l.price_usd > budget + EPS) break;
+            chosen.push(l);
+            dfsGroup(i, cost + l.price_usd, quota + l.quota, Math.max(maxScore, l.score), qualifiedQuota + (l.score >= minScore - EPS ? l.quota : 0));
+            chosen.pop();
+          }
+        }
+        dfsGroup(0, 0, 0, -Infinity, 0);
+      });
+    } else {
+      var n = front.length;
+      var suffixMaxScore = new Array(n + 1).fill(-Infinity);
+      for (var s = n - 1; s >= 0; s--) suffixMaxScore[s] = Math.max(suffixMaxScore[s + 1], front[s].score);
+      var chosenAny = [];
+      var maxNodes = 4000000;
+      var prunedOut = false;
+      function dfsAny(start, cost, quota, maxScore, qualifiedQuota, accounts) {
+        if (nodes > maxNodes) { prunedOut = true; return; }
+        if (accounts >= 1) consider(chosenAny, cost, quota, maxScore, qualifiedQuota, accounts, null);
+        if (accounts >= maxAccounts) return;
+        if (start >= n) return;
+        // No extension can reach the score threshold.
+        if (maxScore < minScore - EPS && suffixMaxScore[start] < minScore - EPS) return;
+        // Optimistic quota bound: fill all remaining budget at the best quota-per-dollar lane.
+        if (quotaPrune && isFinite(maxRatio) && quota + (budget - cost) * maxRatio < quotaRequired - 1e-4) return;
+        for (var i = start; i < n; i++) {
+          var l = front[i];
+          if (cost + l.price_usd > budget + EPS) break;
+          chosenAny.push(l);
+          dfsAny(i, cost + l.price_usd, quota + l.quota, Math.max(maxScore, l.score), qualifiedQuota + (l.score >= minScore - EPS ? l.quota : 0), accounts + 1);
+          chosenAny.pop();
+          if (prunedOut) return;
+        }
+      }
+      dfsAny(0, 0, 0, -Infinity, 0, 0);
+    }
+
+    // Union list for the UI, sorted by cost then quota.
+    var union = Array.from(resultMap.values()).sort(cmpCost);
+    var relaxedCombo = null;
+    if (relaxed.max_quota_combo && relaxed.max_quota_combo.length) {
+      // Build a light result for the diagnostic hint (it may not satisfy thresholds).
+      var rc = relaxed.max_quota_combo;
+      var items = {}; var cost = 0, quota = 0;
+      rc.forEach(function (l) { cost += l.price_usd; quota += l.quota; if (!items[l.lane_id]) items[l.lane_id] = { plan_name: l.plan_name, model_name: l.model_name, qty: 0 }; items[l.lane_id].qty++; });
+      relaxedCombo = { total_cost: cost, quota: quota, items: Object.keys(items).map(function (k) { var it = items[k]; return it.plan_name + ' × ' + it.qty + '（' + it.model_name + '）'; }) };
+    }
+
+    var reason = null;
+    if (!union.length) {
+      if (!base.length) reason = modelFilter === 'any' ? '当前工作类型没有可用的套餐额度数据。' : '所选模型没有对应的套餐额度数据。';
+      else if (maxScoreAvailable != null && maxScoreAvailable < minScore - EPS) reason = '在所选模型/工作类型下，没有套餐中的模型达到智能门槛（最高 ' + maxScoreAvailable.toFixed(1) + ' 分）。';
+      else if (!affordable.length) reason = '预算低于所有候选套餐的月费，买不到任何一份。';
+      else if (tokenOnly && useApi) reason = '在“只按 Token 计算 + 使用 API”下，没有组合的订阅费与 API 调整后净成本都落在预算内。可提高预算、增加账号数或降低智能门槛。';
+      else if (tokenOnly) reason = '在“只按 Token 计算（未使用 API）”下，预算内没有可推荐的纯订阅组合。可提高预算、增加账号数或降低智能门槛。';
+      else if (quotaPrune && isFinite(maxRatio) && budget * maxRatio < quotaRequired - 1e-4) reason = '以当前额度计量方式，预算内可购买的额度上限低于目标额度。';
+      else if (strictQuota) reason = '在“仅达标模型额度”口径下，没有组合同时满足智能门槛、额度与预算。';
+      else reason = '当前预算与账号数上限内没有组合同时满足智能门槛和额度要求。可提高预算、增加可用账号数，或降低额度/智能门槛。';
+    }
+
+    return {
+      params: {
+        workType: workType, workTypeName: workTypeDef ? workTypeDef.name_zh : workType,
+        modelFilter: modelFilter, minScore: minScore, quotaRequired: quotaRequired, budget: budget,
+        quotaMetric: metric, mode: mode, maxAccounts: maxAccounts, strictQuota: strictQuota,
+        currency: displayCurrency, fxRate: fxRate, durationMonths: durationMonths,
+        tokenOnly: tokenOnly, tokenRequired: tokenRequired, useApi: useApi,
+      },
+      quota_unit: metric === 'tokens' ? '亿 Token' : (displayCurrency + '（API 等值）'),
+      currency_unit: displayCurrency,
+      diagnostics: {
+        candidate_lanes_before_pruning: base.length,
+        pareto_lanes: front.length,
+        nodes_explored: nodes,
+        max_score_available: maxScoreAvailable,
+        top_available_model: topAvailable ? { model_key: topAvailable.model_key, model_name: topAvailable.model_name, score: topAvailable.score } : null,
+        affordable_lanes: affordable.length,
+        relaxed_best_quota_under_budget: relaxed.max_quota_under_budget,
+        relaxed_best_score_under_budget: relaxed.max_score_under_budget,
+        relaxed_example_combo: relaxedCombo,
+        reason: reason,
+        truncated: prunedOut,
+      },
+      feasible_count: feasibleSeen,
+      best_cost: cheapest,
+      most_quota: biggest,
+      strongest: strongest,
+      best_quota_efficiency: quotaEff,
+      best_score_efficiency: scoreEff,
+      best_token_cost: tokenCost,
+      results: union,
+    };
+  }
+
+  function formatUsd(v) {
+    if (v == null || !isFinite(v)) return '—';
+    if (Math.abs(v) >= 1000) return '$' + Math.round(v).toLocaleString('en-US');
+    if (Math.abs(v) >= 100) return '$' + v.toFixed(0);
+    if (Math.abs(v - Math.round(v)) < 1e-9) return '$' + v.toFixed(0);
+    return '$' + v.toFixed(2);
+  }
+  function formatNum(v, digits) {
+    if (v == null || !isFinite(v)) return '—';
+    if (digits == null) digits = Math.abs(v) >= 100 ? 0 : Math.abs(v) >= 10 ? 1 : 2;
+    return Number(v).toLocaleString('en-US', { maximumFractionDigits: digits, minimumFractionDigits: 0 });
+  }
+
+  var api = {
+    search: search, paretoFilter: paretoFilter, quotaOf: quotaOf,
+    planCostForMonths: planCostForMonths, preparePeriodData: preparePeriodData,
+    buildMixLanes: buildMixLanes,
+    formatUsd: formatUsd, formatNum: formatNum,
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  root.AIPlanCalc = api;
+})(typeof window !== 'undefined' ? window : globalThis);

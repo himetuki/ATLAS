@@ -1,0 +1,540 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-05",
+  "basis": "external-top3-eight-axis-reference-v1",
+  "scoreType": "composite-reference",
+  "axes": [
+    {
+      "key": "software",
+      "zh": "软件工程",
+      "en": "Software engineering",
+      "weight": 45,
+      "description": {
+        "zh": "实现、修复、迁移和优化软件，使程序行为、接口兼容性与性能满足任务要求。",
+        "en": "Implement, repair, migrate and optimize software to meet requirements for behavior, compatibility and performance."
+      }
+    },
+    {
+      "key": "operations",
+      "zh": "系统运维",
+      "en": "System operations",
+      "weight": 5,
+      "description": {
+        "zh": "完成环境配置、服务部署、系统排障与数据恢复，使目标系统达到可验证的可用状态。",
+        "en": "Configure environments, deploy services, troubleshoot systems and recover data to reach a verifiably usable state."
+      }
+    },
+    {
+      "key": "data",
+      "zh": "数据分析",
+      "en": "Data analysis",
+      "weight": 10,
+      "description": {
+        "zh": "检索、提取、清洗、关联和分析信息与数据，产出正确、可核查的结果或结论。",
+        "en": "Find, extract, clean, join and analyze information and data to produce correct, verifiable results."
+      }
+    },
+    {
+      "key": "science",
+      "zh": "科研与仿真",
+      "en": "Research & simulation",
+      "weight": 15,
+      "description": {
+        "zh": "运用领域知识与科学、工程方法，完成计算、仿真、实验分析和设计，满足方法及领域约束。",
+        "en": "Apply domain knowledge and scientific or engineering methods to calculations, simulations, experimental analysis and design."
+      }
+    },
+    {
+      "key": "security",
+      "zh": "安全攻防",
+      "en": "Security",
+      "weight": 10,
+      "description": {
+        "zh": "围绕给定安全目标，识别、复现与修补漏洞，完成敏感信息处置、安全取证和密码分析。",
+        "en": "Identify, reproduce and patch vulnerabilities; handle sensitive information, investigate incidents and analyze cryptographic problems."
+      }
+    },
+    {
+      "key": "planning",
+      "zh": "推理规划",
+      "en": "Reasoning & planning",
+      "weight": 5,
+      "description": {
+        "zh": "在逻辑、时间与资源约束下，完成形式证明、计划求解、路径规划、任务调度和方案优化。",
+        "en": "Solve proofs, constrained plans, routes, schedules and optimization problems under logical, time and resource constraints."
+      }
+    },
+    {
+      "key": "office",
+      "zh": "办公交付",
+      "en": "Office deliverables",
+      "weight": 5,
+      "description": {
+        "zh": "按业务要求处理或生成文档、表格、演示、表单及文件集合，使内容、结构和格式符合交付要求。",
+        "en": "Process and create documents, spreadsheets, presentations, forms and file collections with the required content, structure and format."
+      }
+    },
+    {
+      "key": "media",
+      "zh": "多媒体处理",
+      "en": "Multimedia processing",
+      "weight": 5,
+      "description": {
+        "zh": "识别和加工图像、音频、视频及三维素材，完成内容提取、格式转换、剪辑、对齐或重建。",
+        "en": "Extract, convert, edit, align or reconstruct images, audio, video and 3D assets."
+      }
+    }
+  ],
+  "rows": [
+    {
+      "id": "claude-code",
+      "name": "Claude Code",
+      "rank": 1,
+      "score": 59.81533524582954,
+      "logo": "/overview/assets/harness/claude-code.svg",
+      "scores": {
+        "software": 59.97018991304236,
+        "operations": 81.64460513550644,
+        "data": 65.50316791903732,
+        "science": 49.831647569180056,
+        "security": 67.64934263473218,
+        "planning": 63.927838243690694,
+        "office": 53.80680049587409,
+        "media": 41.39578800905906
+      },
+      "missingSourceWeightPercent": 0.0
+    },
+    {
+      "id": "codex",
+      "name": "Codex",
+      "rank": 2,
+      "score": 59.6945470864002,
+      "logo": "/overview/assets/harness/codex.svg",
+      "scores": {
+        "software": 59.20742768298156,
+        "operations": 85.423061650296,
+        "data": 67.44684699580996,
+        "science": 48.270259368660454,
+        "security": 68.59371459175875,
+        "planning": 65.27009508306885,
+        "office": 58.172327457978724,
+        "media": 35.26670710870754
+      },
+      "missingSourceWeightPercent": 0.0
+    },
+    {
+      "id": "github-copilot-cli",
+      "name": "GitHub Copilot CLI",
+      "rank": 3,
+      "score": 56.18908298036021,
+      "logo": "/overview/assets/harness/github-copilot-cli.svg",
+      "scores": {
+        "software": 53.511444557586124,
+        "operations": 81.44035357448979,
+        "data": 64.45342772240443,
+        "science": 48.474942588451476,
+        "security": 62.35047301240997,
+        "planning": 66.0105597581275,
+        "office": 57.09890961168032,
+        "media": 38.59620640964838
+      },
+      "missingSourceWeightPercent": 45.25
+    },
+    {
+      "id": "kimi-code",
+      "name": "Kimi Code",
+      "rank": 4,
+      "score": 55.71195686750295,
+      "logo": "/overview/assets/harness/kimi-code.svg",
+      "scores": {
+        "software": 57.06276427699277,
+        "operations": 84.34314082556033,
+        "data": 64.56177097505268,
+        "science": 40.94309954546432,
+        "security": 63.37532534376639,
+        "planning": 59.562690304911946,
+        "office": 47.75756760720021,
+        "media": 30.30736884542036
+      },
+      "missingSourceWeightPercent": 30.66
+    },
+    {
+      "id": "opencode",
+      "name": "OpenCode",
+      "rank": 5,
+      "score": 55.014317176024036,
+      "logo": "/overview/assets/harness/opencode.svg",
+      "scores": {
+        "software": 56.83850690000357,
+        "operations": 78.38530556920105,
+        "data": 59.023859337808936,
+        "science": 41.87928136849815,
+        "security": 64.5775952905082,
+        "planning": 57.39827284375096,
+        "office": 50.18956844886211,
+        "media": 29.925881196505724
+      },
+      "missingSourceWeightPercent": 30.66
+    },
+    {
+      "id": "hermes",
+      "name": "Hermes Agent",
+      "rank": 6,
+      "score": 54.229246839867216,
+      "logo": "/overview/assets/harness/hermes.svg",
+      "scores": {
+        "software": 56.354806324116275,
+        "operations": 80.59580542614421,
+        "data": 59.3342420671624,
+        "science": 41.13426495736493,
+        "security": 62.90789019257874,
+        "planning": 56.48998201151943,
+        "office": 45.86085395013818,
+        "media": 26.55797910091893
+      },
+      "missingSourceWeightPercent": 30.66
+    },
+    {
+      "id": "pi",
+      "name": "Pi",
+      "rank": 7,
+      "score": 54.21731283392318,
+      "logo": "/overview/assets/harness/pi.svg",
+      "scores": {
+        "software": 56.503605105859585,
+        "operations": 83.24101071887362,
+        "data": 61.54161176034047,
+        "science": 38.17357331959745,
+        "security": 60.959814040986835,
+        "planning": 55.16661651628424,
+        "office": 47.444213112268436,
+        "media": 30.438398816854157
+      },
+      "missingSourceWeightPercent": 30.66
+    },
+    {
+      "id": "deepseek-harness",
+      "name": "DeepSeek Harness",
+      "rank": 8,
+      "score": 53.892517333482886,
+      "logo": "/overview/assets/harness/deepseek-harness.svg",
+      "scores": {
+        "software": 55.328183390877605,
+        "operations": 72.96914310821872,
+        "data": 62.56203065198011,
+        "science": 39.49066044704902,
+        "security": 62.83522086217805,
+        "planning": 57.143833987072135,
+        "office": 50.42090639265601,
+        "media": 30.096328294349107
+      },
+      "missingSourceWeightPercent": 30.66
+    },
+    {
+      "id": "antigravity-cli",
+      "name": "Antigravity CLI",
+      "rank": 9,
+      "score": 53.6291190512285,
+      "logo": "/overview/assets/harness/antigravity-cli.svg",
+      "scores": {
+        "software": 50.743841708350544,
+        "operations": 71.52899466304962,
+        "data": 63.250909073765804,
+        "science": 45.9674650938664,
+        "security": 64.95281014347516,
+        "planning": 62.42138815736728,
+        "office": 53.525037508067044,
+        "media": 34.10255160484995
+      },
+      "missingSourceWeightPercent": 45.25
+    },
+    {
+      "id": "fx",
+      "name": "fx",
+      "rank": 10,
+      "score": 53.51507592074944,
+      "logo": "/overview/assets/harness/fx.png",
+      "scores": {
+        "software": 54.55978839018642,
+        "operations": 79.88488540822462,
+        "data": 60.173321977148994,
+        "science": 40.115273516856455,
+        "security": 61.97779514343221,
+        "planning": 56.813314675038384,
+        "office": 47.26194116188798,
+        "media": 30.655226866428222
+      },
+      "missingSourceWeightPercent": 65.29
+    },
+    {
+      "id": "grok-build",
+      "name": "Grok Build",
+      "rank": 11,
+      "score": 52.365391717337005,
+      "logo": "/overview/assets/harness/grok-build.svg",
+      "scores": {
+        "software": 55.61405568766813,
+        "operations": 80.86489667499558,
+        "data": 60.484341456058075,
+        "science": 36.409004820344286,
+        "security": 58.69672930473768,
+        "planning": 53.363480737887244,
+        "office": 39.30659790662115,
+        "media": 25.657201855598608
+      },
+      "missingSourceWeightPercent": 10.54
+    },
+    {
+      "id": "qwen-code",
+      "name": "Qwen Code",
+      "rank": 12,
+      "score": 52.23916059733339,
+      "logo": "/overview/assets/harness/qwen-code.svg",
+      "scores": {
+        "software": 52.54159880126236,
+        "operations": 75.99073544810496,
+        "data": 59.346834721537135,
+        "science": 39.272424078221704,
+        "security": 62.72440098329469,
+        "planning": 57.13466141383027,
+        "office": 47.2623823061241,
+        "media": 29.561299922918405
+      },
+      "missingSourceWeightPercent": 65.29
+    },
+    {
+      "id": "oh-my-pi",
+      "name": "Oh My Pi",
+      "rank": 13,
+      "score": 51.80143672546023,
+      "logo": "/overview/assets/harness/oh-my-pi.svg",
+      "scores": {
+        "software": 52.182085935164935,
+        "operations": 71.98994010480128,
+        "data": 56.27724316015692,
+        "science": 40.91531762303679,
+        "security": 61.837440585960216,
+        "planning": 57.696845915443774,
+        "office": 45.52984332954369,
+        "media": 32.19801138158672
+      },
+      "missingSourceWeightPercent": 30.66
+    },
+    {
+      "id": "zcode",
+      "name": "ZCode",
+      "rank": 14,
+      "score": 51.61985260188724,
+      "logo": "/overview/assets/harness/zcode.png",
+      "scores": {
+        "software": 50.125049785130976,
+        "operations": 78.62525141422876,
+        "data": 62.104113218389784,
+        "science": 39.34698902209023,
+        "security": 60.898117888262625,
+        "planning": 57.478408778301706,
+        "office": 48.573110471475786,
+        "media": 32.549404027984245
+      },
+      "missingSourceWeightPercent": 65.37
+    },
+    {
+      "id": "openclaw",
+      "name": "OpenClaw",
+      "rank": 15,
+      "score": 51.52370093208351,
+      "logo": "/overview/assets/harness/openclaw.svg",
+      "scores": {
+        "software": 51.84444194482128,
+        "operations": 65.60445950760479,
+        "data": 60.17452944256952,
+        "science": 39.55374183194784,
+        "security": 63.47097893032198,
+        "planning": 57.13506733217365,
+        "office": 47.26261778616398,
+        "media": 27.919654270709763
+      },
+      "missingSourceWeightPercent": 65.29
+    },
+    {
+      "id": "mini-swe-agent",
+      "name": "mini-swe-agent",
+      "rank": 16,
+      "score": 50.8982291310696,
+      "logo": "/overview/assets/harness/mini-swe-agent.svg",
+      "scores": {
+        "software": 53.42717849594257,
+        "operations": 72.12060940083326,
+        "data": 57.3005061594222,
+        "science": 36.12254129217196,
+        "security": 60.747775896293334,
+        "planning": 53.43013487797613,
+        "office": 41.83722154492858,
+        "media": 25.267822346223877
+      },
+      "missingSourceWeightPercent": 10.54
+    },
+    {
+      "id": "openhands",
+      "name": "OpenHands",
+      "rank": 17,
+      "score": 50.83028442820421,
+      "logo": "/overview/assets/harness/openhands.svg",
+      "scores": {
+        "software": 49.597829804033,
+        "operations": 76.0222387781219,
+        "data": 59.95346290010699,
+        "science": 38.9983049915099,
+        "security": 60.20270652331192,
+        "planning": 58.03190288998707,
+        "office": 48.54965175930309,
+        "media": 30.314173079007663
+      },
+      "missingSourceWeightPercent": 89.46
+    },
+    {
+      "id": "alma",
+      "name": "Alma",
+      "rank": 18,
+      "score": 50.65528772912089,
+      "logo": "/overview/assets/harness/alma.png",
+      "scores": {
+        "software": 49.83135169301097,
+        "operations": 79.47747941982198,
+        "data": 60.03960265115907,
+        "science": 40.07863329329066,
+        "security": 58.09842342865461,
+        "planning": 56.686867137973486,
+        "office": 41.44683107760367,
+        "media": 30.500459670420586
+      },
+      "missingSourceWeightPercent": 65.37
+    },
+    {
+      "id": "gemini-cli",
+      "name": "Gemini CLI",
+      "rank": 19,
+      "score": 50.56696851360708,
+      "logo": "/overview/assets/harness/gemini-cli.svg",
+      "scores": {
+        "software": 49.27890285157427,
+        "operations": 75.88169508991746,
+        "data": 58.852541109625186,
+        "science": 40.34879929852712,
+        "security": 58.924224332484016,
+        "planning": 57.25422930755856,
+        "office": 47.30889342747015,
+        "media": 30.784498003227196
+      },
+      "missingSourceWeightPercent": 89.46
+    },
+    {
+      "id": "maka",
+      "name": "Maka",
+      "rank": 20,
+      "score": 50.04583382893111,
+      "logo": "/overview/assets/harness/maka.png",
+      "scores": {
+        "software": 49.75036175351921,
+        "operations": 75.34027512383611,
+        "data": 59.66293081929354,
+        "science": 37.57140536136597,
+        "security": 59.63823000911244,
+        "planning": 56.665007683704694,
+        "office": 41.43794667263031,
+        "media": 28.403653575868358
+      },
+      "missingSourceWeightPercent": 65.37
+    },
+    {
+      "id": "cline",
+      "name": "Cline CLI",
+      "rank": 21,
+      "score": 49.95046927669322,
+      "logo": "/overview/assets/harness/cline.svg",
+      "scores": {
+        "software": 49.25458162806068,
+        "operations": 79.02710431876815,
+        "data": 60.010931173029725,
+        "science": 38.635661367672725,
+        "security": 57.12779609063455,
+        "planning": 56.665007683704694,
+        "office": 41.43794667263031,
+        "media": 28.403653575868358
+      },
+      "missingSourceWeightPercent": 65.37
+    },
+    {
+      "id": "minimax-code",
+      "name": "MiniMax Code",
+      "rank": 22,
+      "score": 49.751775755728794,
+      "logo": "/overview/assets/harness/minimax-code.svg",
+      "scores": {
+        "software": 49.33588621525099,
+        "operations": 74.56128381103021,
+        "data": 57.951704301423035,
+        "science": 37.77342602466661,
+        "security": 59.040562348516076,
+        "planning": 56.6872421213161,
+        "office": 45.41130262819883,
+        "media": 27.047899242893738
+      },
+      "missingSourceWeightPercent": 65.37
+    },
+    {
+      "id": "muse-code",
+      "name": "Muse Code",
+      "rank": 23,
+      "score": 48.39107297425964,
+      "logo": "/overview/assets/harness/muse-code.svg",
+      "scores": {
+        "software": 47.92589833590805,
+        "operations": 75.08853323741457,
+        "data": 57.37575818554187,
+        "science": 36.39735220999608,
+        "security": 57.338102635443875,
+        "planning": 53.48073982805228,
+        "office": 42.85542771656135,
+        "media": 26.443895408032454
+      },
+      "missingSourceWeightPercent": 79.88
+    },
+    {
+      "id": "workbuddy-cli",
+      "name": "WorkBuddy CLI",
+      "rank": 24,
+      "score": 48.28927225480431,
+      "logo": "/overview/assets/harness/workbuddy-cli.svg",
+      "scores": {
+        "software": 46.197773656810355,
+        "operations": 67.97628053849141,
+        "data": 58.24231866442788,
+        "science": 34.26139802204306,
+        "security": 56.858623973155574,
+        "planning": 58.577474674405615,
+        "office": 58.321684882684934,
+        "media": 32.14396274791488
+      },
+      "missingSourceWeightPercent": 54.83
+    },
+    {
+      "id": "exo",
+      "name": "Exo",
+      "rank": 25,
+      "score": 47.743013126039045,
+      "logo": "/overview/assets/harness/exo.svg",
+      "scores": {
+        "software": 47.08296791854153,
+        "operations": 66.3216498948247,
+        "data": 58.26597383075465,
+        "science": 37.56973124551417,
+        "security": 55.24086576018692,
+        "planning": 54.232144431273035,
+        "office": 43.81557593352792,
+        "media": 27.02130807585585
+      },
+      "missingSourceWeightPercent": 65.37
+    }
+  ]
+}
