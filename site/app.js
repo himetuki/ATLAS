@@ -360,6 +360,7 @@
     state.view = view;
     document.querySelectorAll('.view').forEach(function (el) { el.classList.toggle('active', el.id === 'view-' + view); });
     document.querySelectorAll('#mainTabs .tab').forEach(function (b) { b.classList.toggle('active', b.dataset.view === view); });
+    document.body.classList.toggle('calc-view-active', view === 'calc');
     try { history.replaceState(null, '', '#' + view); } catch (e) { /* ignore */ }
     if (view === 'calc') { if (!state.calc) computeNow(); }
     if (view === 'api') renderApi();
@@ -2331,6 +2332,10 @@
     var handle = $('controlResize');
     var scroll = $('controlScroll');
     if (!card || !toggle) return;
+    // Move the floating window directly under <body>. A fixed element inside a
+    // transformed/contained view (e.g. viewIn animation or a scroll layer) is
+    // positioned relative to that ancestor and can scroll with the result cards.
+    if (card.parentElement !== document.body) document.body.appendChild(card);
     var ui = { width: null, collapsed: false, left: null, top: null };
     try {
       var raw = localStorage.getItem(CONTROL_UI_KEY);

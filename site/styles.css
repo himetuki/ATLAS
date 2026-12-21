@@ -290,6 +290,7 @@ button { color: inherit; }
 }
 .control-card.collapsed .control-scroll,
 .control-card.collapsed .control-resize { display: none; }
+body:not(.calc-view-active) .control-card { display: none !important; }
 .control-scroll {
   flex: 1 1 auto;
   min-height: 0;
