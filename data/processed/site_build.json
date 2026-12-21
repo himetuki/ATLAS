@@ -1,14 +1,14 @@
 {
-  "built_at": "2026-12-21T06:42:47.069Z",
+  "built_at": "2026-12-21T07:06:24.841Z",
   "output": "site/index.html",
-  "bytes": 2502789,
+  "bytes": 2506195,
   "offer_count": 10184,
   "provider_count": 330,
   "supplement_items": 107,
   "inline": {
-    "styles": 54414,
+    "styles": 55059,
     "core": 44908,
-    "app": 131151,
+    "app": 133912,
     "data": 2118075
   }
 }
