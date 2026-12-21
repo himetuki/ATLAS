@@ -796,18 +796,34 @@
     if (Math.abs(window.scrollY - beforeY) > 0.5) window.scrollTo(0, beforeY);
   }
 
+  function comboOwnScore(b, ownMap) {
+    // Own-standard score is only a sorting key for combinations. Each account
+    // contributes its plan-level S_i; it never enters quota/cost/budget checks.
+    var total = 0;
+    (b.items || []).forEach(function (it) {
+      var x = ownMap.get(it.plan_key);
+      if (x) total += x.S * (it.qty || 1);
+    });
+    return total;
+  }
+
   function renderResultsInner() {
     var res = state.calc;
     if (!res) return;
     var wt = workById.get(res.params.workType);
     var p = res.params;
     var ownResult = CALC.ownStandards(CAL, { workType: p.workType, models: state.params.selectedModels });
-    var ownPlans = ownResult.plans.filter(function (x) { return ownPassesFilters(x, state.params); });
-    $('resultSummary').textContent = state.sortTab === 'own'
-      ? ('自有标准筛选：' + ownPlans.length + ' 个套餐（已应用预算/门槛/额度/模型/应用内/旧订阅）· S_i 排序 · 组合可行 ' + res.feasible_count + ' 种 · ' + state.lastCalcMs.toFixed(0) + ' ms')
-      : (res.feasible_count > 0
-        ? ('共 ' + res.feasible_count + ' 种可行组合 · 去支配后 ' + res.diagnostics.pareto_lanes + ' 条候选 · ' + state.lastCalcMs.toFixed(0) + ' ms' + (p.apiTopup ? (' · API 补足 Token 额度' + (p.apiBudgetAll ? ' · 包含API时预算用完' : '')) : ''))
-        : ('未找到可行组合 · 去支配后 ' + res.diagnostics.pareto_lanes + ' 条候选 · ' + state.lastCalcMs.toFixed(0) + ' ms'));
+    var ownMap = new Map(ownResult.plans.map(function (x) { return [x.plan_key, x]; }));
+    var ownCombos = res.results.map(function (b) {
+      b.own_score = comboOwnScore(b, ownMap);
+      return b;
+    }).sort(function (a, b) {
+      return (b.own_score - a.own_score) || (a.total_cost - b.total_cost) || (b.quota - a.quota) || String(a.signature).localeCompare(String(b.signature));
+    });
+    var ownTop = ownCombos.slice(0, 10);
+    $('resultSummary').textContent = res.feasible_count > 0
+      ? ('共 ' + res.feasible_count + ' 种可行组合 · 去支配后 ' + res.diagnostics.pareto_lanes + ' 条候选 · ' + state.lastCalcMs.toFixed(0) + ' ms' + (p.apiTopup ? (' · API 补足 Token 额度' + (p.apiBudgetAll ? ' · 包含API时预算用完' : '')) : '') + (state.sortTab === 'own' ? ' · 按自有标准排序' : ''))
+      : ('未找到可行组合 · 去支配后 ' + res.diagnostics.pareto_lanes + ' 条候选 · ' + state.lastCalcMs.toFixed(0) + ' ms');
 
     if (!res.feasible_count) {
       $('bestSlot').innerHTML = '';
@@ -818,16 +834,16 @@
       return;
     }
     $('emptySlot').innerHTML = '';
-    renderTabs(res, ownPlans);
+    renderTabs(res, ownTop);
     if (state.sortTab === 'own') {
-      if (ownPlans.length) {
-        $('bestSlot').innerHTML = renderOwnBest(ownPlans[0], ownResult);
-        $('insightSlot').innerHTML = renderOwnInsight(ownPlans[0], ownResult);
-        renderOwnList(ownPlans, ownResult);
+      if (ownTop.length) {
+        $('bestSlot').innerHTML = renderBest(ownTop[0], res, wt);
+        $('insightSlot').innerHTML = renderInsight(ownTop[0], res, wt);
+        $('resultList').innerHTML = ownTop.map(function (b, idx) { return renderCard(b, idx, res, wt); }).join('');
       } else {
         $('bestSlot').innerHTML = '';
-        $('insightSlot').innerHTML = '<div class="insight"><span class="ins-mark">自有标准</span><div><b>当前参数筛选后没有符合的自有标准套餐。</b>已应用：工作类型、智能门槛、预算、额度、模型/套餐选择、应用内与旧订阅开关。可放宽预算、额度、门槛或打开相应开关后重试。</div></div>';
-        $('resultList').innerHTML = '<div class="empty-card"><h3>自有标准暂无符合套餐</h3><p>自有标准排序不是只排序：它先按当前参数筛选套餐，再按 S_i 排序。</p><p>请调整预算、额度要求、智能门槛、模型/套餐选择，或打开「应用内套餐」「旧订阅」开关。</p></div>';
+        $('insightSlot').innerHTML = '<div class="insight"><span class="ins-mark">自有标准</span><div><b>当前没有可排序的套餐组合。</b>请调整预算、额度、门槛或组合方式后重试。</div></div>';
+        $('resultList').innerHTML = '<div class="empty-card"><h3>自有标准暂无可排序组合</h3><p>自有标准只对已通过预算、额度、智能门槛等组合条件的方案进行排序。</p></div>';
       }
       return;
     }
@@ -985,7 +1001,7 @@
       ? ('Token 总量 <b>' + fmtTokensYi(b.total_tokens) + '</b>，需求 <b>' + fn(b.token_required, 1) + ' 亿</b>，' + (b.token_shortfall_tokens >= 0 ? '缺口 ' : '余量 ') + fmtTokensYi(Math.abs(b.token_shortfall_tokens)) + '，')
       : (p.quotaRequired > 0 ? ('订阅期额度 <b>' + fmtQuota(b.quota, p.quotaMetric) + '</b>' + (p.quotaMetric === 'api_usd' ? '（API 等值）' : '') + '，月均 ' + monthlyQuotaLabel(b) + '，') : '');
     return '<div class="best-card">' +
-      '<div class="best-kicker"><span class="bullet"></span>首选方案 · ' + (apiTopup ? '套餐组合 + API 补足 Token 额度' : '最省钱达标') + ' · ' + (p.mode === 'mix' ? '单套餐内多模型 · ' : p.mode === 'platform' ? '单平台·多账号 · ' : '') + M + ' 个月订阅期</div>' +
+      '<div class="best-kicker"><span class="bullet"></span>首选方案 · ' + (state.sortTab === 'own' ? '按自有标准排序' : (apiTopup ? '套餐组合 + API 补足 Token 额度' : '最省钱达标')) + ' · ' + (p.mode === 'mix' ? '单套餐内多模型 · ' : p.mode === 'platform' ? '单平台·多账号 · ' : '') + M + ' 个月订阅期</div>' +
       '<div class="best-grid">' +
         '<div class="best-main">' +
           '<div class="best-price-row"><span class="best-price">' + fx(priceValue) + '<small>' + priceLabel + '</small></span></div>' +
@@ -1072,7 +1088,7 @@
       }).join('') +
       '<span class="result-note">' + (res.params.apiTopup
         ? (res.params.apiBudgetAll ? '最省钱按净成本排序（API 用剩余预算 → 净成本=预算）' : '最省钱按净成本排序（API 仅补 Token 缺口，不为负）')
-        : (state.sortTab === 'own' ? 'S_i 套餐级评分 · 已按当前参数筛选' : '更多可行组合 · 按所选口径排序')) + '</span></div>';
+        : (state.sortTab === 'own' ? '按自有标准 S_i 排序（组合分 = Σ 套餐 S_i × 账号数；仅排序，不影响额度/预算）' : '更多可行组合 · 按所选口径排序')) + '</span></div>';
   }
 
   function renderList() {
