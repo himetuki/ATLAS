@@ -49,6 +49,7 @@
   var apiTimer = null;
   var fxFetchSeq = 0;
   var PARAMS_STORAGE_KEY = 'atlas_params_v1';
+  var CONTROL_UI_KEY = 'atlas_control_ui_v1';
 
   /** Persist calculator parameters (not the dataset) so a page refresh keeps user choices. */
   function saveState() {
@@ -2324,6 +2325,70 @@
     window.addEventListener('blur', hide);
   }
 
+  function initFloatingControl() {
+    var card = document.querySelector('.control-card');
+    var toggle = $('controlToggle');
+    var handle = $('controlResize');
+    var scroll = $('controlScroll');
+    if (!card || !toggle) return;
+    var ui = { width: null, collapsed: false };
+    try {
+      var raw = localStorage.getItem(CONTROL_UI_KEY);
+      if (raw) {
+        var saved = JSON.parse(raw);
+        if (saved && typeof saved === 'object') {
+          if (typeof saved.width === 'number' && saved.width > 0) ui.width = saved.width;
+          if (typeof saved.collapsed === 'boolean') ui.collapsed = saved.collapsed;
+        }
+      }
+    } catch (e) { /* localStorage unavailable */ }
+    function maxWidth() { return Math.max(280, Math.min(720, window.innerWidth - 60)); }
+    function saveUi() {
+      try { localStorage.setItem(CONTROL_UI_KEY, JSON.stringify(ui)); } catch (e) {}
+    }
+    function applyCollapsed() {
+      card.classList.toggle('collapsed', !!ui.collapsed);
+      toggle.textContent = ui.collapsed ? '展开' : '收起';
+      toggle.setAttribute('aria-expanded', ui.collapsed ? 'false' : 'true');
+    }
+    if (ui.width != null) card.style.setProperty('--control-width', Math.min(maxWidth(), Math.max(280, ui.width)) + 'px');
+    applyCollapsed();
+    toggle.addEventListener('click', function () {
+      ui.collapsed = !ui.collapsed;
+      applyCollapsed();
+      saveUi();
+    });
+    if (handle) {
+      handle.addEventListener('pointerdown', function (e) {
+        if (card.classList.contains('collapsed')) return;
+        e.preventDefault();
+        var startX = e.clientX;
+        var startW = card.getBoundingClientRect().width;
+        var pointerId = e.pointerId;
+        document.body.classList.add('control-resizing');
+        try { handle.setPointerCapture(pointerId); } catch (err) {}
+        function move(ev) {
+          if (ev.pointerId !== pointerId) return;
+          var w = Math.max(280, Math.min(maxWidth(), startW + ev.clientX - startX));
+          ui.width = w;
+          card.style.setProperty('--control-width', w + 'px');
+        }
+        function end(ev) {
+          if (ev.pointerId !== pointerId) return;
+          try { handle.releasePointerCapture(pointerId); } catch (err) {}
+          document.removeEventListener('pointermove', move);
+          document.removeEventListener('pointerup', end);
+          document.removeEventListener('pointercancel', end);
+          document.body.classList.remove('control-resizing');
+          saveUi();
+        }
+        document.addEventListener('pointermove', move);
+        document.addEventListener('pointerup', end);
+        document.addEventListener('pointercancel', end);
+      });
+    }
+  }
+
   function init() {
     var built = $('builtAt');
     if (built) built.textContent = (DATA.generated_at || CAL.meta.generated_at || '').slice(0, 10) + '（数据截至 2026-12-17）';
@@ -2342,6 +2407,7 @@
     if ($('planHeadlineSub')) $('planHeadlineSub').textContent = measuredN + ' 个实测套餐（内嵌数据 ' + plans.filter(function (p) { return p.tier === 'core'; }).length + ' + 扩展 ' + plans.filter(function (p) { return p.tier === 'extended'; }).length + '）与 ' + officialN + ' 个官方目录套餐（Trae、Qoder、豆包工作、WorkBuddy 国际版、Cursor 旧版）。';
     loadState();
     initHoverHints();
+    initFloatingControl();
     initCurrencySwitch();
     initControls();
     initModelPicker();

@@ -61,8 +61,8 @@
 
       <div class="calc-layout">
         <aside class="control-card" aria-label="计算参数">
-          <div class="panel-head"><h2>计算参数</h2><span>Inputs</span></div>
-
+          <div class="panel-head"><h2>计算参数</h2><span>Inputs</span><button type="button" class="control-toggle" id="controlToggle" aria-expanded="true" title="收起/展开筛选参数">收起</button></div>
+          <div class="control-scroll" id="controlScroll">
           <div class="field">
             <div class="field-label"><label for="workType">工作类型</label><span class="hint" id="scoreScaleHint">满分 100</span></div>
             <select id="workType" class="input"></select>
@@ -188,6 +188,8 @@
             <button type="button" class="ghost-btn" id="resetBtn">恢复默认参数</button>
             <span class="auto-note" title="参数自动保存在当前浏览器的 LocalStorage，刷新后恢复；更换浏览器/清除站点数据会丢失；恢复默认参数会覆盖保存值">参数变化自动重算 · LocalStorage 本地保存</span>
           </div>
+          </div>
+          <div class="control-resize" id="controlResize" role="separator" aria-orientation="vertical" aria-label="拖拽调整筛选参数宽度"></div>
         </aside>
 
         <div class="results-col">
