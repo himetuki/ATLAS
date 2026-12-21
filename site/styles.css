@@ -268,8 +268,8 @@ button { color: inherit; }
 }
 .control-card {
   position: fixed;
-  top: 88px;
-  left: max(28px, calc((100vw - 1480px) / 2 + 28px));
+  top: var(--control-top, 88px);
+  left: var(--control-left, max(28px, calc((100vw - 1480px) / 2 + 28px)));
   width: min(var(--control-width, 356px), calc(100vw - 56px));
   max-height: calc(100vh - 108px);
   display: flex;
@@ -326,7 +326,10 @@ button { color: inherit; }
 .control-resize:hover::after { background: rgba(19, 33, 31, 0.25); }
 body.control-resizing { cursor: ew-resize; user-select: none; }
 body.control-resizing * { cursor: ew-resize !important; }
-.panel-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 20px 19px 12px; flex-shrink: 0; }
+body.control-dragging { cursor: grabbing; user-select: none; }
+body.control-dragging * { cursor: grabbing !important; }
+.panel-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 20px 19px 12px; flex-shrink: 0; cursor: grab; user-select: none; touch-action: none; }
+.panel-head:active { cursor: grabbing; }
 .panel-head h2 { margin: 0 auto 0 0; font-size: 14px; letter-spacing: -0.01em; }
 .panel-head span { font-family: var(--mono); font-size: 9.5px; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; }
 .control-toggle {
@@ -1248,7 +1251,7 @@ body.modal-open { overflow: hidden; }
   .hero-side { max-width: 760px; }
   .calc-layout { grid-template-columns: 1fr; }
   .results-col { grid-column: 1; }
-  .control-card { top: 76px; left: 16px; width: min(var(--control-width, 356px), calc(100vw - 32px)); max-height: calc(100vh - 92px); }
+  .control-card { top: var(--control-top, 76px); left: var(--control-left, 16px); width: min(var(--control-width, 356px), calc(100vw - 32px)); max-height: calc(100vh - 92px); }
   .results-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .bench-layout { grid-template-columns: 1fr; }
   .harness-card { position: static; }
@@ -1263,7 +1266,7 @@ body.modal-open { overflow: hidden; }
   .tab { padding: 6px 8px; font-size: 11px; }
   .tab .num { display: none; }
   .wrap { padding: 0 16px; }
-  .control-card { top: 70px; left: 12px; width: min(var(--control-width, 356px), calc(100vw - 24px)); max-height: calc(100vh - 84px); }
+  .control-card { top: var(--control-top, 70px); left: var(--control-left, 12px); width: min(var(--control-width, 356px), calc(100vw - 24px)); max-height: calc(100vh - 84px); }
   .panel-head { padding: 16px 16px 10px; }
   .control-scroll { padding: 0 16px 14px; }
   .hero { padding: 27px 0 21px; }

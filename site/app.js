@@ -2331,7 +2331,7 @@
     var handle = $('controlResize');
     var scroll = $('controlScroll');
     if (!card || !toggle) return;
-    var ui = { width: null, collapsed: false };
+    var ui = { width: null, collapsed: false, left: null, top: null };
     try {
       var raw = localStorage.getItem(CONTROL_UI_KEY);
       if (raw) {
@@ -2339,12 +2339,35 @@
         if (saved && typeof saved === 'object') {
           if (typeof saved.width === 'number' && saved.width > 0) ui.width = saved.width;
           if (typeof saved.collapsed === 'boolean') ui.collapsed = saved.collapsed;
+          if (typeof saved.left === 'number' && isFinite(saved.left)) ui.left = saved.left;
+          if (typeof saved.top === 'number' && isFinite(saved.top)) ui.top = saved.top;
         }
       }
     } catch (e) { /* localStorage unavailable */ }
     function maxWidth() { return Math.max(280, Math.min(720, window.innerWidth - 60)); }
     function saveUi() {
       try { localStorage.setItem(CONTROL_UI_KEY, JSON.stringify(ui)); } catch (e) {}
+    }
+    function clampPos(x, y) {
+      var rect = card.getBoundingClientRect();
+      var w = rect.width || 356;
+      var h = rect.height || 56;
+      var vw = window.innerWidth;
+      var vh = window.innerHeight;
+      var maxX = Math.max(8, vw - w - 8);
+      var maxY = Math.max(8, vh - Math.min(h, Math.max(56, vh - 16)) - 8);
+      return {
+        x: Math.min(maxX, Math.max(8, Number(x) || 0)),
+        y: Math.min(maxY, Math.max(8, Number(y) || 0))
+      };
+    }
+    function setPosition(x, y, persist) {
+      var pos = clampPos(x, y);
+      ui.left = pos.x;
+      ui.top = pos.y;
+      card.style.setProperty('--control-left', Math.round(pos.x) + 'px');
+      card.style.setProperty('--control-top', Math.round(pos.y) + 'px');
+      if (persist) saveUi();
     }
     function applyCollapsed() {
       card.classList.toggle('collapsed', !!ui.collapsed);
@@ -2353,9 +2376,11 @@
     }
     if (ui.width != null) card.style.setProperty('--control-width', Math.min(maxWidth(), Math.max(280, ui.width)) + 'px');
     applyCollapsed();
+    if (ui.left != null && ui.top != null) setPosition(ui.left, ui.top, false);
     toggle.addEventListener('click', function () {
       ui.collapsed = !ui.collapsed;
       applyCollapsed();
+      if (ui.left != null && ui.top != null) setPosition(ui.left, ui.top, false);
       saveUi();
     });
     if (handle) {
@@ -2372,6 +2397,10 @@
           var w = Math.max(280, Math.min(maxWidth(), startW + ev.clientX - startX));
           ui.width = w;
           card.style.setProperty('--control-width', w + 'px');
+          if (ui.left != null && ui.top != null) {
+            var r = card.getBoundingClientRect();
+            setPosition(r.left, r.top, false);
+          }
         }
         function end(ev) {
           if (ev.pointerId !== pointerId) return;
@@ -2387,6 +2416,43 @@
         document.addEventListener('pointercancel', end);
       });
     }
+    // Drag the floating window from its header or any non-control surface.
+    // Internal scrolling, inputs, buttons, labels and the resize edge keep their own behavior.
+    card.addEventListener('pointerdown', function (e) {
+      if (e.button !== 0 || e.pointerType === 'touch') return;
+      if (e.target && e.target.closest && e.target.closest('button,input,select,textarea,label,a,summary,.control-resize')) return;
+      e.preventDefault();
+      var startX = e.clientX;
+      var startY = e.clientY;
+      var rect = card.getBoundingClientRect();
+      var startLeft = rect.left;
+      var startTop = rect.top;
+      var pointerId = e.pointerId;
+      document.body.classList.add('control-dragging');
+      try { card.setPointerCapture(pointerId); } catch (err) {}
+      function move(ev) {
+        if (ev.pointerId !== pointerId) return;
+        setPosition(startLeft + ev.clientX - startX, startTop + ev.clientY - startY, false);
+      }
+      function end(ev) {
+        if (ev.pointerId !== pointerId) return;
+        try { card.releasePointerCapture(pointerId); } catch (err) {}
+        document.removeEventListener('pointermove', move);
+        document.removeEventListener('pointerup', end);
+        document.removeEventListener('pointercancel', end);
+        document.body.classList.remove('control-dragging');
+        saveUi();
+      }
+      document.addEventListener('pointermove', move);
+      document.addEventListener('pointerup', end);
+      document.addEventListener('pointercancel', end);
+    });
+    window.addEventListener('resize', function () {
+      if (ui.left != null && ui.top != null) {
+        var r = card.getBoundingClientRect();
+        if (r.width && r.height) setPosition(r.left, r.top, false);
+      }
+    });
   }
 
   function init() {
