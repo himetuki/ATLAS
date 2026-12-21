@@ -982,9 +982,13 @@ table.data-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
 
 .best-monthly { margin: 5px 0 0; font-family: var(--mono); font-size: 10.5px; color: #ffd3bf; }
 .rc-monthly { margin-top: 3px; font-family: var(--mono); font-size: 9.5px; color: var(--muted); }
-.rc-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.rc-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .rc-metric b { font-size: 12px; }
 .rc-metric small { font-size: 9px; }
+/* Result-card metric labels/values/subtext must never be clipped or ellipsized. */
+.rc-metric span { white-space: normal; overflow-wrap: anywhere; line-height: 1.4; }
+.rc-metric b,
+.rc-metric small { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
 
 /* picker modal */
 .modal-backdrop {
