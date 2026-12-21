@@ -4,7 +4,7 @@
 
 ## 1. 自动校验 `node scripts/verify.mjs`
 
-**结果：195 项通过 / 0 失败**（退出码 0）。重新运行：
+**结果：196 项通过 / 0 失败**（退出码 0）。重新运行：
 
 ```powershell
 cd ai-subscription-lab
@@ -139,6 +139,7 @@ node scripts/verify.mjs
 - **套餐组合 + API 补足 / 应用内套餐开关**：控制面板有两个复选框。只勾选「推荐时也以 API 补足 Token 额度」：自动切 Token 口径、禁用 API 等值按钮、3,113 种可行，首选 `$29.98/月 净成本`（订阅 $29.98 + API 补差 $0，套餐 Token 58 亿 > 需求 50 亿，不产生负数），标签页 5 个；读法说明 API 只补到 Token 上限。再勾选「包含API时可将预算用完」：所有方案净成本 = `$100/月`，API 将剩余预算用完（订阅 $99.43 + API $0.57 = $100）；OpenCode Go 场景 $10 + API $90 = $100。取消 API 补足时隐藏且重置预算用完选项。MaaS/SCNet 8 条 lane 始终在候选，不受应用内开关影响。
 - **按照自有计算标准排序**：第 6 个标签只改变组合排序键；展示的是与最省钱/额度最大等相同的可行组合，预算、额度、门槛、组合方式、账号数、模型/套餐选择、应用内/旧订阅、API 补足等组合逻辑不变。组合分 = `Σ(套餐 S_i × 账号数)`；结果摘要显示 `共 N 种可行组合 · 按自有标准排序`；结果卡片为正常组合卡片，不再显示单套餐 OWN SCORE 列表；同分按总订阅费/额度/signature 排序，取前 10。S_i 不进入任何额度/预算/可行性计算。
 - **筛选时布局稳定**：结果列表变短时保留 `.results-col` 之前高度（`min-height`）并恢复 `scrollY`；左侧筛选控件不因结果数量变化被滚动裁切或移动；筛选逻辑与结果内容不变。
+- **字体**：`--sans` 与 `--mono` 统一改为中文快速阅读字体栈：`HarmonyOS Sans SC → MiSans → Noto Sans SC → PingFang SC → Microsoft YaHei UI → Microsoft YaHei → Segoe UI → sans-serif`；覆盖正文中文、英文、数字、表头、指标、按钮与输入控件；不改字号、布局或功能。浏览器实测 `body`/`.rc-cost`/输入控件均解析到 HarmonyOS Sans SC，页面无横向溢出，结果卡片四项指标仍为 2×2 且无文本截断。
 - **浮动筛选窗**：`.control-card` 改为 `position: fixed` 悬浮窗（阴影、圆角）；`#controlToggle` 可收起/展开（收起 220px 标题条，展开恢复自定义宽度）；右边缘 `#controlResize` 支持指针拖拽，宽度实时 280–720px（视口限制）；`#controlScroll` 内部滚动且隐藏滚动条；`overscroll-behavior: contain` 与独立滚动容器保证与页面结果滚动互不影响；宽度 280/356/496px 下 `scrollWidth ≤ clientWidth` 无横向溢出；结果区位置/宽度保持 408px/844px 不变。
 - **控件提示浮窗**：所有常驻提示（`.hint`、`.help`、`.check-row small`、`.mode-card small`、`.picker-note`、`.auto-note`）默认 `display:none`；鼠标悬停在对应控件/字段上时，`#hoverTip` 在鼠标旁显示原提示文案，移出后隐藏；文本来自原 DOM 节点，不新增/改写；动态提示（工作类型说明、额度/预算帮助、汇率状态等）悬停时读取当前文案。自动校验增加 `initHoverHints` / `data-hint-scope` / `hover-tip` 检查。
 - **单平台·多账号**：组合方式新增第 5 个单选项；浏览器点击后默认参数 14 种可行、首选 `$40/月`，首选 kicker 显示「单平台·多账号」；预算 $150 时 26 种可行；OpenAI-only 结果包含 Plus×1 + Pro 100×1（$120）与 Plus×2 + Pro 100×1（$140）；同一平台重复套餐（Claude Pro 两 lane）也可行；无跨平台组合。
