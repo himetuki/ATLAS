@@ -2222,6 +2222,75 @@
   /* ============================================================
      INIT
      ============================================================ */
+  function initHoverHints() {
+    if (document.getElementById('hoverTip')) return;
+    // Scopes map every control group to its original persistent hint text.
+    document.querySelectorAll('.field, .check-row, .mode-card, .modal, .control-foot, #fxField').forEach(function (el) {
+      el.setAttribute('data-hint-scope', '');
+    });
+    var tip = document.createElement('div');
+    tip.id = 'hoverTip';
+    tip.className = 'hover-tip';
+    tip.setAttribute('role', 'tooltip');
+    tip.hidden = true;
+    document.body.appendChild(tip);
+    var activeScope = null;
+    function collect(scope) {
+      var nodes = Array.prototype.slice.call(scope.querySelectorAll('.hint, .help, .check-row small, .mode-card small, .picker-note, .auto-note'));
+      var parts = [];
+      nodes.forEach(function (node) {
+        // Only hints belonging to this scope; nested check-row/mode-card scopes
+        // are handled when hovering those controls directly.
+        if (node.closest('[data-hint-scope]') !== scope) return;
+        var text = (node.textContent || '').replace(/\s+/g, ' ').trim();
+        if (text) parts.push(text);
+      });
+      return parts.join('\n');
+    }
+    function hide() {
+      activeScope = null;
+      tip.hidden = true;
+    }
+    function place(e) {
+      var x = (e && e.clientX != null ? e.clientX : 0) + 14;
+      var y = (e && e.clientY != null ? e.clientY : 0) + 16;
+      tip.style.left = '0px';
+      tip.style.top = '0px';
+      var r = tip.getBoundingClientRect();
+      if (x + r.width > window.innerWidth - 8) x = Math.max(8, x - r.width - 28);
+      if (y + r.height > window.innerHeight - 8) y = Math.max(8, y - r.height - 32);
+      tip.style.left = x + 'px';
+      tip.style.top = y + 'px';
+    }
+    function showFor(target, e) {
+      var scope = target && target.closest ? target.closest('[data-hint-scope]') : null;
+      if (!scope) { hide(); return; }
+      var text = collect(scope);
+      if (!text) { hide(); return; }
+      activeScope = scope;
+      tip.textContent = text;
+      tip.hidden = false;
+      place(e);
+    }
+    document.addEventListener('mouseover', function (e) { showFor(e.target, e); });
+    document.addEventListener('mousemove', function (e) {
+      if (tip.hidden) return;
+      if (activeScope) {
+        var text = collect(activeScope);
+        if (text && text !== tip.textContent) tip.textContent = text;
+      }
+      place(e);
+    });
+    document.addEventListener('mouseout', function (e) {
+      if (!activeScope) return;
+      var to = e.relatedTarget;
+      if (to && to.closest && to.closest('[data-hint-scope]') === activeScope) return;
+      hide();
+    });
+    document.addEventListener('scroll', hide, true);
+    window.addEventListener('blur', hide);
+  }
+
   function init() {
     var built = $('builtAt');
     if (built) built.textContent = (DATA.generated_at || CAL.meta.generated_at || '').slice(0, 10) + '（数据截至 2026-12-17）';
@@ -2239,6 +2308,7 @@
     if ($('planHeadlineCount')) $('planHeadlineCount').textContent = plans.length;
     if ($('planHeadlineSub')) $('planHeadlineSub').textContent = measuredN + ' 个实测套餐（内嵌数据 ' + plans.filter(function (p) { return p.tier === 'core'; }).length + ' + 扩展 ' + plans.filter(function (p) { return p.tier === 'extended'; }).length + '）与 ' + officialN + ' 个官方目录套餐（Trae、Qoder、豆包工作、WorkBuddy 国际版、Cursor 旧版）。';
     loadState();
+    initHoverHints();
     initCurrencySwitch();
     initControls();
     initModelPicker();

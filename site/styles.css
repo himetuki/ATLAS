@@ -1158,3 +1158,31 @@ body.modal-open { overflow: hidden; }
   .rc-tags { max-width: 50%; }
   .toolbar-count { margin-left: 0; width: 100%; }
 }
+
+/* Persistent control hints are shown as a cursor-following tooltip on hover only. */
+.hint,
+.help,
+.check-row small,
+.mode-card small,
+.picker-note,
+.auto-note {
+  display: none !important;
+}
+.hover-tip {
+  position: fixed;
+  z-index: 10000;
+  max-width: min(420px, calc(100vw - 20px));
+  max-height: 60vh;
+  overflow: auto;
+  padding: 9px 11px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 9px;
+  background: #111827;
+  color: #f8fafc;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+  font-size: 12px;
+  line-height: 1.55;
+  white-space: pre-line;
+  pointer-events: none;
+}
+.hover-tip[hidden] { display: none !important; }
