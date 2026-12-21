@@ -235,3 +235,11 @@ node scripts/refresh_all.mjs --no-fetch # 仅用当前 data/raw 重建
 - **各模型/套餐厂商** — 官方定价、帮助与文档页；逐项来源见 [docs/supplement-west.md](docs/supplement-west.md)、[docs/supplement-cn.md](docs/supplement-cn.md) 与 [docs/supplement-extra.md](docs/supplement-extra.md)。
 
 本项目为独立调研与计算工具，与 ModelDial、models.dev 及各厂商无隶属关系。
+
+---
+
+## 许可
+
+本项目采用 **MITNC-1.0（MIT + NO CLAUDE License）**：对除 Anthropic, PBC 及其关联方/代表/自动化系统之外的任何人，授予 MIT 风格的复制、修改、分发、再许可与商用权利；Anthropic 相关方被明确排除。完整条款见 [LICENSE](LICENSE)。
+
+> MITNC-1.0 属于 source-available（源代码可用）许可，不是 OSI 认可的开源许可；SPDX 标识为 `LicenseRef-MITNC-1.0`。许可文本来源：[the-shop/mitnc](https://github.com/the-shop/mitnc)。
