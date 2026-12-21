@@ -35,7 +35,7 @@
 2. 仓库 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**。
 3. 进入 **Actions → Build and deploy ATLAS → Run workflow** 手动运行一次；或直接推送 `main`。
 4. 部署完成后地址为：
-   - 本仓库：`https://github.com/himetuki/Token-Coding-Plan-Compare` → **`https://himetuki.github.io/Token-Coding-Plan-Compare/`**
+   - 本仓库：`https://github.com/himetuki/ATLAS` → **`https://himetuki.github.io/ATLAS/`**
    - 仓库 `https://github.com/<user>/<repo>`：`https://<user>.github.io/<repo>/`
    - 仓库 `https://github.com/<user>/<user>.github.io`：`https://<user>.github.io/`
 5. 首次运行需要安装 `lxml` 和抓取公开页面，耗时约 1–3 分钟；之后按 schedule 自动更新。

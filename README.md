@@ -2,6 +2,8 @@
 
 > 一次关于 AI 套餐、API 价格与模型智能数据的完整采集、建模与组合优化。
 > 快照日期：**2026-12-17**（ModelDial 套餐页数据更新 2026-12-12；榜单快照 2026-12-14）
+>
+> 仓库：https://github.com/himetuki/ATLAS · 在线页面：https://himetuki.github.io/ATLAS/
 
 本项目调查了 **modeldial.com** 与 **models.dev** 的公开数据接口，将原始数据、清洗结果与补充的官方定价统一入库，并交付一个**单文件离线可用的订阅组合计算器**。
 
