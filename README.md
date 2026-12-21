@@ -204,7 +204,7 @@ node scripts/refresh_all.mjs --no-fetch # 仅用当前 data/raw 重建
 
 ## 验证摘要
 
-- `node scripts/verify.mjs`：**193 项通过 / 0 失败**（详见 [VERIFICATION.md](docs/VERIFICATION.md)）。
+- `node scripts/verify.mjs`：**194 项通过 / 0 失败**（详见 [VERIFICATION.md](docs/VERIFICATION.md)）。
 - 浏览器端到端：已用本地静态服务 + 真实浏览器验证 5 个页签、计算器参数联动（工作类型、模型多选与权重、智能门槛、额度、预算、组合方式、账号数、严格口径、旧订阅开关、应用内套餐开关、API 补足 Token 额度开关、订阅时长、USD/CNY 切换、汇率输入）、套餐多选器、单套餐内多模型模式与套餐内模型用量明细、套餐全景“套餐内模型用量与比较”、API 补足 Token 额度的净成本/缺口余量/排序、按照自有计算标准（S_i 套餐级排序）、空结果诊断、API 搜索/分页与币种表头、榜单“用于计算”跳转、套餐优惠筛选、新收录官方档位与应用内/额度估算标签、桌面与移动端布局。
 - 自动检查包含：SQLite `integrity_check = ok`、外键无孤儿、行数对账、lane 唯一性/引用完整性、DeepSeek 1214 镜像 lane、原 23 项官方目录已补量化（app_only + quota_estimate + lane）、新收录 10 产品族/27 档（19 应用内 + 8 MaaS/SCNet）、促销/周期字段、HTML 完全离线（无外部 script/link）、内嵌数据解析、关键数值断言、9 个工作类型 smoke test，以及订阅时长（GLM/X/Claude）、全人民币、效率排序、套餐多选过滤、单套餐内多模型、模型多选过滤、API 补足 Token 额度（补差/折算、净成本、预算约束、混合模式）、应用内套餐开关（601→831 / 3,113→4,690）、自有标准（122 套餐/42 应用内/公式锚点）的单元断言。
 

@@ -556,6 +556,8 @@
     });
 
     $('resetBtn').addEventListener('click', function () {
+      var resultsCol = document.querySelector('.results-col');
+      if (resultsCol) resultsCol.style.minHeight = '';
       state.params = Object.assign({}, DEFAULTS);
       state.quotaByMetric = { api_usd: 1500, tokens: 50 };
       state.sortTab = 'cost';
@@ -780,6 +782,21 @@
   }
 
   function renderResults() {
+    // Keep the page height/scroll position stable while filters change. A shrinking
+    // result list must not clamp scrollY or move the filter controls the user is
+    // currently adjusting; a min-height preserves the previous right-column height.
+    var col = document.querySelector('.results-col');
+    var beforeH = col ? col.getBoundingClientRect().height : 0;
+    var beforeY = window.scrollY;
+    renderResultsInner();
+    if (col) {
+      var afterH = col.getBoundingClientRect().height;
+      if (afterH < beforeH) col.style.minHeight = Math.ceil(beforeH) + 'px';
+    }
+    if (Math.abs(window.scrollY - beforeY) > 0.5) window.scrollTo(0, beforeY);
+  }
+
+  function renderResultsInner() {
     var res = state.calc;
     if (!res) return;
     var wt = workById.get(res.params.workType);
