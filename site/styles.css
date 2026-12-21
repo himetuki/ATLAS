@@ -1040,6 +1040,21 @@ body.modal-open { overflow: hidden; }
   .mp-weight em { display: none; }
 }
 
+/* ---------- v8: own scoring standard ---------- */
+.own-mainline {
+  margin: 10px 0 2px;
+  padding: 9px 11px;
+  border: 1px dashed #d8c9a8;
+  border-radius: 10px;
+  background: #fbf6e9;
+  color: #5d5038;
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+.own-best .best-price { font-size: 42px; }
+.own-best .best-kicker { color: #8a5a00; }
+.own-card .rc-rank { color: #8a5a00; }
+
 /* ---------- v5: online live refresh ---------- */
 .live-btn {
   display: inline-flex;

@@ -21,6 +21,7 @@
    - `fetch_raw.mjs --strict` 抓取 models.dev、ModelDial 主站/reference/订阅页；
    - 从订阅页 HTML **动态发现** 内嵌数据的 Next.js chunk（不再固定 chunk hash）；
    - 解析扩展套餐、官方目录、合并补充价；
+   - `build_model_coverage.mjs` 刷新多模型覆盖补充（OpenCode Go 等；失败时用 `data/raw/opencode_go_models.json` 快照）；
    - 重建 `dataset.json` / `calculator_data.json` / SQLite / `site/index.html`；
    - 运行 `verify.mjs`；
 5. 上传 `site/` 为 Pages artifact；
@@ -34,6 +35,7 @@
 2. 仓库 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**。
 3. 进入 **Actions → Build and deploy ATLAS → Run workflow** 手动运行一次；或直接推送 `main`。
 4. 部署完成后地址为：
+   - 本仓库：`https://github.com/himetuki/Token-Coding-Plan-Compare` → **`https://himetuki.github.io/Token-Coding-Plan-Compare/`**
    - 仓库 `https://github.com/<user>/<repo>`：`https://<user>.github.io/<repo>/`
    - 仓库 `https://github.com/<user>/<user>.github.io`：`https://<user>.github.io/`
 5. 首次运行需要安装 `lxml` 和抓取公开页面，耗时约 1–3 分钟；之后按 schedule 自动更新。

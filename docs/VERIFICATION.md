@@ -4,7 +4,7 @@
 
 ## 1. 自动校验 `node scripts/verify.mjs`
 
-**结果：172 项通过 / 0 失败**（退出码 0）。重新运行：
+**结果：192 项通过 / 0 失败**（退出码 0）。重新运行：
 
 ```powershell
 cd ai-subscription-lab
@@ -15,23 +15,23 @@ node scripts/verify.mjs
 
 - models.dev：330 家供应商、10,184 条供应商×模型报价；1,571 个规范模型、1,147 条阶梯价。
 - ModelDial：主力 41 套餐 251 条记录；13 个多模型平台分区 31 套餐 39 条 Token 额度；官方目录 23 项（Trae 8、Qoder 6、豆包工作 3、WorkBuddy 国际 3、Cursor 旧版 3）。
-- `calculator_data.json`：95 个目录套餐（41 主力 + 31 扩展 + 23 官方目录）、305 条 subscription rows、170 条 lane、70 个能力模型、9 个工作类型、361 条评测配置、545 条模型×能力最高分。
+- `calculator_data.json`：122 个目录套餐（41 主力 + 31 扩展 + 23 已量化官方目录 + 27 新收录官方档位）、484 条 subscription rows、349 条 lane、70 个能力模型、9 个工作类型、361 条评测配置、545 条模型×能力最高分。
 - 15 条 DeepSeek V4.1 Flash 1214 镜像 lane；16 条 1017 lane（含 1 条团队）；所有 1017/1214 扩展套餐都有推导 API 等值。
 
 ### 1.2 SQLite 完整性
 
 - `PRAGMA integrity_check = ok`，外键无孤儿。
-- 19 张表行数与数据集/原始抽取逐项一致（含 `api_offers=10184`、`api_price_tiers=1147`、`api_providers=330`、`canonical_models=1571`、`plans=184`、`subscription_rows=305`、`calculator_lanes=170`、`supplement_plans=233`、`raw_documents=27` 等）。
-- `plans` 目录 95 条（core 41 / extended 31 / official 23）；`legacy=1` 6 条（旧 SuperGrok 3 + Cursor 旧版 3）。
-- `calculator_lanes`：170 条；token-only 4 条（Composer 2.5）；API-capable 166；scored 166；retiring 8（Kimi K3/K3-256K）；`ollama-team` 无 active lane。
+- 19 张表行数与数据集/原始抽取逐项一致（含 `api_offers=10184`、`api_price_tiers=1147`、`api_providers=330`、`canonical_models=1571`、`plans=211`、`subscription_rows=484`、`calculator_lanes=349`、`supplement_plans=233`、`raw_documents=27` 等）。
+- `plans` 目录 122 条（core 41 / extended 31 / official 50 = 23 已量化官方目录 + 27 新收录）；`legacy=1` 6 条（旧 SuperGrok 3 + Cursor 旧版 3）；42 条 `app_only`；`official_only=0`。
+- `calculator_lanes`：349 条；token-only 4 条（Composer 2.5）；API-capable 345；scored 345；retiring 8（Kimi K3/K3-256K）；Ollama Team 2 条 active（团队共享）；默认在役 296 条（不含 42 条 app-only）；多模型覆盖补齐 128 条（`mc-*`）。
 - DeepSeek 1214 lane 15 条全部有评分、`api_derived=1`、`monthly_api_usd` 非空；1017 lane 16 条均有 `derived_deepseek_reference_mix`。
-- 23 个官方目录套餐（`tier='official'`、`official_only=1`、`in_calculator=0`）存在且有 `billing_options_json`；至少 30 个目录套餐有年付选项；95 个目录套餐全部有 promo flag。
+- 原 23 个官方目录已补成量化 lane（`official_only=0`、`in_calculator=1`、`app_only=1`、`quota_estimate=1`），存在且有 `billing_options_json`；至少 30 个目录套餐有年付选项；122 个目录套餐全部有 promo flag。
 - 促销标记：48 `has` / 34 `none` / 13 `unknown`。
 - `supplement_plans` 233 条（210 原有 + 23 官方目录）；`official_plans_extra.json` 23 项/23 个 catalog/6 条 notes。
 
 ### 1.3 套餐/lane 语义
 
-- 目录套餐 95 个、键唯一；所有 lane 引用存在的套餐；有评分 lane 的 model_key 均在 `benchmark_models`；所有分数在 [0,100]。
+- 目录套餐 122 个、键唯一；所有 lane 引用存在的套餐；有评分 lane 的 model_key 均在 `benchmark_models`；所有分数在 [0,100]。
 - 默认在役 lane 158 条（154 已评分 + 4 未评分 Composer）；API 口径 154 条；9 个工作类型都有评分 lane。
 - 扩展套餐 Grok 4.7 / Claude Opus 5.5 API 等值为同模型核心行中位数；DeepSeek 1017/1214 为参考编码负载（93% 缓存读、6.7% 未缓存输入、0.3% 输出；约 $0.01464/M tokens）。
 - 分组 `Cursor / Grok` 共 7 个：4 个在售 X Subscription（$8/$30/$100/$200）+ 3 个旧版 Cursor（$20/$60/$200，legacy）。
@@ -43,10 +43,11 @@ node scripts/verify.mjs
 
 - `supplement_merged.json`：210 total / 107 display / 8 notes；`official_plans_extra.json`：23 / 23 / 6；三份 supplement 文档存在。
 - `site/index.html` 约 2.0 MB，完全离线（无外部 script/link），无未替换模板占位符；内嵌数据可解析。
-- 内嵌数据：API offers 10,184、providers 330、calculator lanes 170、plans 95、supplement items 107、harnesses 25。
+- 内嵌数据：API offers 10,184、providers 330、calculator lanes 349、plans 122、supplement items 107、harnesses 25。
 - 内嵌 app 含 `currency-switch`、`durationMonths`、`planPickerBtn`、`每¥1额度最大` 等钩子；内嵌套餐有 promo + billing 字段。
 - 内嵌 app 含模型多选与单套餐内多模型钩子：`modelPickerBtn`、`modelPickerModal`、`mode value="mix"`、`套餐内模型用量与比较`、`buildMixLanes`。
-- 内嵌 app 含只按 Token 计算钩子：`recModeSeg`、`只按 Token 计算`、`tokenOnly`、`best_token_cost`；含“使用 API”复选框 `useApi` / `useApiField`。
+- 内嵌 app 含套餐组合 API 补足钩子：`apiTopup`、`推荐时也以 API 补足 Token 额度`；旧 `recModeSeg` / `useApi` 已移除；含应用内套餐开关 `includeAppOnly` / `推荐时计入只能应用内使用的套餐`。
+- 内嵌 app 含自有标准排序钩子：`按照自有计算标准`、`ownStandards`；内嵌 `calculator.own_standard` 含 ≥5 个来源。
 - 内嵌 app 含在线刷新钩子：`liveBtn`、`data-live-refresh`、`mergeModelsDevLive`、`mergeReferenceLive`、`liveBase`；`scripts/refresh_all.mjs` 与 `docs/LIVE_DATA.md` 存在。
 - GitHub Pages 部署物：`.github/workflows/pages.yml`（含 `refresh_all.mjs`、`deploy-pages`）、`docs/GITHUB_PAGES.md`、`site/.nojekyll` 存在；`fetch_raw.mjs` / `extract_embedded.mjs` 使用动态 `modeldial_chunk_*` 发现。
 - 必需的 README、DATA_DICTIONARY、METHODOLOGY、VERIFICATION 文档均存在。
@@ -55,12 +56,14 @@ node scripts/verify.mjs
 
 | 场景 | 结果 |
 | --- | --- |
-| 默认：编程综合 ≥65，$1,500 API/月，预算 $100，≤4 账号 | 711 种可行；最省 $39.99 = Claude Pro·Sonnet 5.5 + Google AI Pro·Gemini 4 Neon；额度 $1,696.56；最高分 65.22 |
-| 默认，≤6 账号 | 10,429 种可行 |
-| 写作 ≥65，$1,500 API/月，预算 $100 | 1,214 种可行；最省 $37.73；最高分 82.13；最强组合 4 个套餐 |
-| 编程 ≥65，50 亿 Token，预算 $100 | 2,716 种可行；最省 $29.98（Cline Pass·DeepSeek 1214 + Google AI Pro·Gemini 4 Neon） |
+| 默认：编程综合 ≥65，$1,500 API/月，预算 $100，≤4 账号 | 1,010 种可行；最省 $39.99 = Claude Pro·Sonnet 5.5 + Google AI Pro·Gemini 4 Neon；额度 $1,696.56；最高分 65.22 |
+| 默认，≤6 账号 | 20,180 种可行 |
+| 写作 ≥65，$1,500 API/月，预算 $100 | 1,637 种可行；最省 $37.30；最高分 82.13；最强组合 3 个套餐 |
+| 编程 ≥65，50 亿 Token，预算 $100 | 5,081 种可行；最省 $29.98（Cline Pass·DeepSeek 1214 + Google AI Pro·Gemini 4 Neon） |
 | 同款多账号，100 亿 Token，≤4 账号 | 7 种可行；最省 $60 = 1×Claude Pro·Opus 5.5 + 2×Claude Pro·Sonnet 5.5；账号 3 |
 | 只买一份，50 亿 Token，预算 $100 | 2 种可行；最省 $100 = Claude Max·Opus 5.5；最强 OpenAI Pro 100·GPT-6.3 Astra |
+| 单平台·多账号（默认参数） | 14 种可行；每个组合的套餐均属同一 provider；支持同款多账号（Claude Pro 两条 lane）与同平台多套餐（OpenAI Plus + Pro 100，预算 $150 时） |
+| 单平台·多账号（OpenAI only，预算 $150） | 结果包含 Plus×1 + Pro 100×1（$120）与 Plus×2 + Pro 100×1（$140）；无跨平台组合 |
 | 严格口径，编程 ≥70，$1,000 API，预算 $60 | 7 种可行；最省 $20 = Claude Pro·Opus 5.5 |
 | 编程门槛 99（>最高 75.5） | 0 种可行，返回原因；诊断不显示“预算内额度 0” |
 | 模型过滤 GPT-6.3 Astra，单份，$300 预算 | 1 种：$200 OpenAI Pro 200 |
@@ -76,9 +79,9 @@ node scripts/verify.mjs
 | GLM CN Lite 3m / 12m 原生价 | ¥283.2 / ¥991.2 |
 | X Subscription Plus 年付 | $80 / ¥568（按 7.10） |
 | Claude Pro 无年付折扣 | 12 × $20 = $240 |
-| 12 个月 USD 默认参数 | 947 种可行；最省 $452.41 |
-| 全 CNY 默认参数（预算 ¥710、额度 ¥10,650） | 744 种可行；最省 ¥283.93；结果单位为 CNY |
-| CNY + 12 个月 | 950 种可行；最省 ¥3,130 |
+| 12 个月 USD 默认参数 | 1,127 种可行；最省 $452.41 |
+| 全 CNY 默认参数（预算 ¥710、额度 ¥10,650） | 1,046 种可行；最省 ¥283.93；结果单位为 CNY |
+| CNY + 12 个月 | 1,130 种可行；最省 ¥3,130 |
 | 效率列表 | `best_quota_efficiency` 10 条、`best_score_efficiency` 10 条 |
 | 每¥1额度最大（默认） | 首位 3×Claude Pro + Opus，`quota_per_cny ≈ 61.2625` |
 | 每¥1智能最强（默认） | 首位 Plus·GPT-6.3 Astra + Pro·Sonnet 5.5，`score_per_cny ≈ 0.2657` |
@@ -87,20 +90,27 @@ node scripts/verify.mjs
 | 单套餐内多模型（Opus 5.5 : Sonnet 5.5 = 1:3） | 生成 3 条 Claude 套餐合成 lane；Claude Pro API $1,225.25 / Token 38.75 亿 / 得分 70.01；Sonnet 75% / Opus 25% |
 | 单套餐内多模型搜索（编程 ≥65，$1,500 API，预算 $100） | 4 种可行；最省 $40 = 2×Claude Pro 配比；额度 $2,450.50；2 账号；结果带 `mix.models` |
 | 单套餐内多模型，等权重 | Claude Pro 50/50，API $1,209.50 |
-| 单套餐内多模型，默认全部模型 | 46 条合成 lane；191 种可行；最省 $39.99 |
-| 模型多选 Opus 5.5 + Sonnet 5.5，普通模式 | 16 条候选 lane；10 种可行；最省 $40；结果模型均在所选集合 |
+| 单套餐内多模型，默认全部模型 | 51 条合成 lane；197 种可行；最省 $39.99 |
+| 模型多选 Opus 5.5 + Sonnet 5.5，普通模式 | 17 条候选 lane；17 种可行；最省 $40；结果模型均在所选集合 |
 | 套餐内比较（OpenAI Plus） | 8 个模型；最高 API $428.13；各模型 API 不可相加（全部之和 > 2×最高） |
 | `buildMixLanes` 导出 | 核心 API 可调用 |
-| 只按 Token 计算（未使用 API），50 亿，预算 $100，编程 ≥65，≤4 账号 | 3,826 种可行；`best_token_cost` 为空；纯订阅最省 $19.99（AI Pro · Gemini 4 Neon）；Token 8.3 亿，缺口 41.7 亿 |
-| 只按 Token 计算（未使用 API）：Token 需求不参与可行性筛选 | 需求 50 亿与 500 亿的可行集合均为 3,826；纯订阅最省均为 $19.99 |
-| 只按 Token 计算（未使用 API）：API 预览不计入排序 | 最省方案 `effective_cost` 预览 $2,295.06、API 调整 $2,275.07、`api_included=false`；订阅费仍 $19.99 ≤ $100 |
-| 只按 Token 计算 + 使用 API（50 亿，预算 $100） | 2,739 种可行；`best_token_cost` 10 条；净成本最低 -$4,336.98 = 订阅 $99.43 + API 调整 -$4,436.41 |
-| 使用 API：净成本公式/余量 | `effective_cost = total_cost + api_adjustment`；Token 总量 281 亿，需求 50 亿，余量 230.64 亿；加权 API 价 ≈ $1.923e-7/token |
-| 使用 API：排序与预算 | `best_token_cost` 按净成本升序；所有结果订阅费与净成本均 ≤ $100 |
-| 使用 API 开关 | 未使用 API 3,826 种 vs 使用 API 2,739 种；未使用 API 时无“只按 Token 计算”标签页 |
-| 只按 Token 计算（未使用 API）：OpenCode Go 45.9 亿 vs 需求 100 亿 | 1 种可行；纯订阅 $10，缺口 54.1 亿；`best_token_cost` 为空 |
-| 只按 Token 计算 + 使用 API：OpenCode Go | 1 种可行；订阅 $10 + API 补差 $79.20 = 净成本 $89.20 |
-| 只按 Token 计算 + 使用 API × 单套餐内多模型 | 有可行组合；结果带 `mix.models` 用量明细 |
+| 套餐组合 + API 补足 Token（50 亿，预算 $100，编程 ≥65，≤4 账号；未勾选预算用完） | 5,110 种可行；`best_cost` 10 条；净成本最低 **$29.98** = 订阅 $29.98 + API 补差 $0；超出 Token 不折算负数 |
+| API 补足：净成本公式/余量 | `effective_cost = total_cost + api_adjustment`（api_adjustment ≥ 0）；Token 总量 58 亿 / 需求 50 亿，余量 8.44 亿；无负数 |
+| 包含API可将预算用完（勾选） | 5,110 种可行；所有方案 `effective_cost = $100`；`api_adjustment = 100 − 订阅费 ≥ 0`；best_cost 10 条 |
+| API 补足：排序与预算 | `best_cost` 按净成本升序；所有结果订阅费与净成本均 ≤ $100，无负数 |
+| 应用内套餐开关：默认 / 打开 | 默认 1,010 种可行（42 条应用内 lane 排除），打开后 1,156 种；API 补足下 5,110 → 6,571 |
+| API 补足（未勾选预算用完）：OpenCode Go 45.9 亿 vs 需求 100 亿 | 1 种可行；订阅 $10 + API 补差 $79.20 = 净成本 $89.20 |
+| 包含API可将预算用完：OpenCode Go | 1 种可行；订阅 $10 + API 用剩余预算 $90 = 净成本 $100 |
+| API 补足 × 单套餐内多模型 | 有可行组合；结果带 `mix.models` 用量明细 |
+| 正常模式 | `best_token_cost` 为空；`best_cost` 按订阅费排序 |
+| 自有标准：套餐覆盖 | 核心池 122 个有 lane 的套餐（42 应用内、6 legacy）；默认参数筛选后 3 个；DS 基准 54.45；S 降序 |
+| 自有标准：筛选 | 默认 3 个（$100/月、$1,500 API、智能≥65、不含应用内/旧订阅）；预算 $20 → 0；额度 0 → 6；门槛 95 → 0；模型筛选只保留所选模型为主模型的套餐；`models` 过滤测试通过 |
+| 自有标准：公式与锚点 | 全量池 Ollama Team S≈196.11（需放宽预算/应用内）；WorkBuddy 国际 Ultra≈131.63；WorkBuddy 旗舰版≈131.59；Claude Pro I=1.08、A=0.9、P=0.5、R=0.1575、T=0.85、S≈15.34；缓存混合价验证（Claude 0.8182、DS 0.01395/M） |
+| 智能均等化 | 449 种可行；最优 Claude Pro·Opus 5.5 + Google AI Pro·Gemini 4 Neon；加权 ranking 68.674、真实 max 70.01；score_per_cny 使用加权分 |
+| 额度等效化 | 1,317 种可行；最优 Claude Pro·Opus 5.5 + MiniMax CN Go·M3.1 Flash；原始额度 1270.135 → 等效 1808.152；quota_per_cny ≈66.235 |
+| 两者同时 | 711 种可行；等效额度 1808.152、加权 ranking 68.418、净成本 $27.30 |
+| 多模型覆盖补齐 | 8 个套餐块 / 128 条新增 lane；OpenCode Go 24、Cline Pass 11、Command Code GOAT 26、OpenDesign Go 11、SCNet 4×14；Claude/GPT/Gemini/Grok/DeepSeek/GLM/Kimi/Qwen/MiniMax 等已入 lane；`quota_estimate=1` |
+| 汇率 | 默认 6.70；文本小数输入 6.71 成功；公开 API（Frankfurter）CORS 实测 200/6.7051；API 失败回退当前/默认值 |
 
 ## 2. 浏览器端到端验证
 
@@ -109,7 +119,7 @@ node scripts/verify.mjs
 ### 2.1 首屏与导航（1280×720）
 
 - 顶部导航 5 个页签（组合计算器 / 套餐全景 / API 价目 / 智能榜 / 数据与来源）正常；顶部新增 **$ USD / ¥ CNY** 币种切换，当前态高亮。
-- 默认计算：`共 711 种可行组合 · 去支配后 18 条候选`；首选卡片 `$39.99 / 月`，Claude Pro·Sonnet 5.5 + AI Pro·Antigravity·Gemini 4 Neon；指标含订阅期额度、最高智能、每¥1效率、账号结构。
+- 默认计算：`共 601 种可行组合 · 去支配后 17 条候选`；首选卡片 `$39.99 / 月`，Claude Pro·Sonnet 5.5 + AI Pro·Antigravity·Gemini 4 Neon；指标含订阅期额度、最高智能、每¥1效率、账号结构。
 - 5 个结果标签页（最省钱 / 额度最大 / 智能最强 / 每¥1额度最大 / 每¥1智能最强）各 10 条。
 
 ### 2.2 新功能交互
@@ -117,17 +127,22 @@ node scripts/verify.mjs
 - **全 CNY 模式**：点击 ¥ CNY 后预算 100→710、API 额度 1,500→10,650；首选 `¥283.9 / 月`；CN 套餐（GLM）卡片 `¥118 官方人民币月付`，USD 套餐（OpenAI Plus）`¥142 = USD $20 × 7.1`；API 表头变 `输入 ¥/1M`，说明文字更新。
 - **汇率可调**：CNY 下把 7.10 改为 7.50，OpenAI Plus 卡片价格从 ¥142 变 ¥150，API 表头/说明同步，结果重算（首选 ¥269/月）；GLM 原生人民币价保持 ¥118。
 - **订阅时长**：选 12 个月后首选 `¥3,130 / 12 个月`，副标题显示折合 ¥260.8/月与“按季付/年付最低总价”；结果卡片与标签页同步；Claude Pro 无折扣按 $240/年计。
-- **套餐多选器**：默认“全部可计算套餐（71 个）”；打开后列出 95 个目录条目（含 24 个不可选：23 官方目录 + Ollama Team）；搜索 `Trae` 显示 8 个官方目录并标灰；搜索 `1214` 命中 15 个套餐；清空后仅选 OpenCode Go → 结果只剩该套餐；应用后摘要与模型下拉同步。按钮“全选可计算 / 仅当前在役 / 清空”均验证。
-- **套餐全景**：95 张卡片（72 实测 + 23 官方目录）；KPI `95 / 72+23 / 170`；25 家/平台筛选；新增优惠状态筛选：有优惠 48 张、未见新订阅优惠 34 张；官方目录卡片显示“官方目录·未量化”、额度口径与优惠记录，Trae 卡片显示 `可选周期：月付 ¥49 · 年付 ¥490（¥40.83/月）` 与首月/连续包月说明。
+- **套餐多选器**：默认“全部可计算套餐（122 个）”；打开后列出 122 个目录条目（全部可选；应用内 42 张标灰/需开关；Cursor 旧版还需旧订阅开关）；搜索 `Trae` 显示 8 个已量化官方目录；搜索 `1214` 命中 22 个套餐；清空后仅选 OpenCode Go → 结果只剩该套餐；应用后摘要与模型下拉同步。
+- **套餐全景**：122 张卡片（72 实测 + 23 已量化官方目录 + 27 新收录官方档位）；KPI `122 / 72+50 / 349`；35 家/平台筛选；优惠状态筛选：有优惠 62 张、未见新订阅优惠 38 张、待核实 22 张；原 official-only 卡片现显示“官方目录 · 已量化”“仅应用内”“额度估算”（23 张），新收录 27 张显示“官方新收录”；`official-box` 只剩 Ollama Team（团队共享）的说明被替换为已量化卡片；Trae 卡片显示 `可选周期：月付 ¥49 · 年付 ¥490（¥40.83/月）` 与量化后 API 等值/Token。42 张带“仅应用内”标签；MaaS/SCNet 8 张不带该标签。**多模型覆盖**：OpenCode Go 卡片显示覆盖 26 个模型（含 Claude Haiku 5.5、GPT-6 Luna、Gemini 4 Argon、Grok 4.7、DeepSeek、GLM、Kimi、Qwen、MiniMax、MiMo 等）；Command Code GOAT 28 个（含 Claude Sonnet 5.5、GPT-6/5.6 Luna）；Cline Pass 13 个；SCNet 基础版 15 个；均为 `额度估算`。
 - **DeepSeek 1214**：模型下拉出现 `DeepSeek V4.1 Flash 1214`（28 个模型选项）；模型提示“编程 54.5 分，覆盖 15 个套餐”；默认门槛 65 下无可行（空结果诊断正常），降到门槛 50、额度 50 后最省 `$9.99 = Cline Pass·DeepSeek 1214`，66 种可行。
 - **API 价目**：搜索/分页/免费筛选保持可用；CNY 下价格与表头换算；单元格 title 保留原始 USD 报价。
 - **空结果诊断**：包含订阅期预算、每月预算、账号数、门槛与“每月预算 +$20”按钮；门槛不可达时隐藏“预算内额度上限”。
-- **数据与来源**：表说明与计数更新（95 目录、170 lane、233 补充条目、27 原始文档）；notes 含 1214 镜像、时长/优惠、官方目录说明。
+- **数据与来源**：表说明与计数更新（122 目录、349 lane、233 补充条目、27 原始文档）；notes 含 1214 镜像、时长/优惠、官方目录补量化、新收录 10 产品族/27 档与应用内估算说明；多模型覆盖补齐 128 条（8 个套餐块），详见 `docs/supplement-coverage.md`。
 
 - **模型多选器**：计算器“模型范围（多选）”打开 28 个可选模型，显示当前工作类型得分、在役套餐数与权重输入；搜索 `Opus 5.5` / `GPT-6.3 Astra` 可勾选；清空后选 2 个模型，普通模式结果仅使用所选模型（`仅限模型：…`）；权重输入 3:1 后切换“单套餐内多模型”，Claude Pro 合成 lane 显示 Sonnet 75% / Opus 25%，结果卡片展示套餐内各模型的份额、单模型全量额度、本次分配 API/Token 用量与得分；权重 1:1 时 50/50。默认全部模型下混合模式 191 种可行、最省 $39.99。全选/清空/仅当前工作类型可用按钮均验证。
 - **套餐全景模型比较**：展开 OpenAI Plus 的“套餐内模型用量与比较（8 个模型 · 编程综合）”，表格列：模型 / API 等值/月 / Token/月 / 编程综合得分 / API 相对最高；GPT-6.3 Astra 为 100%，其余模型按比例显示；附注说明共享池不可相加、比较仅限本套餐。
 - **模型范围与普通模式**：只选 Opus 5.5 + Sonnet 5.5 时，普通模式 10 种可行、最省 $40，两个模型分布在不同账号；不会把同一套餐的不同模型全量额度相加。
-- **只按 Token 计算推荐（未使用 API / 使用 API）**：控制面板“推荐方式”切换“只按 Token 计算”后，额度口径自动切到 Token 亿/月并禁用 API 等值按钮；“使用 API”复选框出现且默认未勾选。未勾选时：3,826 种可行，纯订阅最省 $19.99，Token 8.3 亿 / 需求 50 亿（缺口 42 亿），标签页保持原有 5 个；读法说明“Token 需求与预算筛选分开”，并提示“预算内纯订阅推荐已完成但 Token 不足，可勾选使用 API”。勾选后：2,739 种可行，首选 `-$4,336.98/月 净成本`（订阅 $99.43 - 多余 Token 折算 $4,436.41），新增“只按 Token 计算”标签页并默认选中；取消勾选后恢复纯订阅 3,826 种与 5 个标签页。Token 模式下选仅 OpenCode Go、需求 100 亿、1 账号：未使用 API 时纯订阅 $10（缺口 54.1 亿）；勾选后 $10 + API 补差 $79.20 = $89.20。
+- **套餐组合 + API 补足 / 应用内套餐开关**：控制面板有两个复选框。只勾选「推荐时也以 API 补足 Token 额度」：自动切 Token 口径、禁用 API 等值按钮、3,113 种可行，首选 `$29.98/月 净成本`（订阅 $29.98 + API 补差 $0，套餐 Token 58 亿 > 需求 50 亿，不产生负数），标签页 5 个；读法说明 API 只补到 Token 上限。再勾选「包含API时可将预算用完」：所有方案净成本 = `$100/月`，API 将剩余预算用完（订阅 $99.43 + API $0.57 = $100）；OpenCode Go 场景 $10 + API $90 = $100。取消 API 补足时隐藏且重置预算用完选项。MaaS/SCNet 8 条 lane 始终在候选，不受应用内开关影响。
+- **按照自有计算标准排序**：结果标签页第 6 个「按照自有计算标准」**先按参数筛选再排序**：默认参数（编程综合、智能 ≥65、$1,500 API、$100/月、不含应用内/旧订阅）显示 3 个套餐（首选 S≈21.90）；预算改 $20 → 0 个；额度改 0 → 6 个；门槛改 95 → 0 个；摘要显示 `自有标准筛选：N 个套餐`；标签保留并显示空状态，不会退回组合列表；卡片显示 E/I/A/P/C/R/T/e_cost/e_speed、硬门槛与公式输入；`resultList` 最多 10 张 OWN SCORE 卡；读法说明已应用哪些筛选。**CNY/USD 联动**：自有标准卡片/首选/公式输入中的月费随顶栏币种同步；Ollama Team 由 `$500` → `¥3,550`，再切回 `$500`；CN 原生套餐直接显示原生人民币价。
+- **单平台·多账号**：组合方式新增第 5 个单选项；浏览器点击后默认参数 14 种可行、首选 `$40/月`，首选 kicker 显示「单平台·多账号」；预算 $150 时 26 种可行；OpenAI-only 结果包含 Plus×1 + Pro 100×1（$120）与 Plus×2 + Pro 100×1（$140）；同一平台重复套餐（Claude Pro 两 lane）也可行；无跨平台组合。
+- **LocalStorage 参数持久化**：设置写作、门槛 70、预算 180 USD、CNY、应用内套餐、API 补足、包含API预算用完，刷新后恢复为 `writing / 70 / ¥1,278 / CNY / 应用内开 / API 补足开 / 预算用完开`，结果摘要一致（28,198 种可行，¥1,278 净成本）。保存键 `atlas_params_v1`；恢复默认参数会覆盖保存值。
+- **汇率输入与自动 API**：汇率改为文本小数输入（`inputmode=decimal`），可直接输入 6.71，不再需要英文小数点；默认 6.70；CNY 下显示「自动使用公开 API 汇率」复选框与「同步最新汇率」按钮；手动输入会切回手动模式并保存。公开 API 采用 4 源并发回退：Frankfurter.app、Frankfurter.dev、currency-api.pages.dev、exchangerate-api.com；Node 实测 4 源均返回 200 且 ACAO `*`，USD/CNY 约 6.7051/6.7161/6.71；全部失败时提示已尝试 4 个源并保留当前/默认汇率。
+- **智能均等化 / 额度等效化**：两个复选框默认关闭；勾选后 `smartEqual` / `quotaEquivalent` 进入计算，界面智能分标「综合智能（加权）」/「智能（加权）」；额度与每¥1效率使用等效额度。核心断言见 1.6；两者可独立/同时生效。
 - **移动端新功能**：390×844 下模型多选模态单列显示、权重输入可见（移动端隐藏“权重”文字标签避免挤压）；单套餐内多模型结果行自动换行、无横向溢出；页面 scrollWidth = 390。
 
 ### 2.2.1 在线数据刷新验证

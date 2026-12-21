@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "source": "https://modeldial.com/subscriptions",
-  "parsed_at": "2026-12-17T14:01:34.632390+00:00",
+  "parsed_at": "2026-12-21T06:42:45.060192+00:00",
   "note": "Server-rendered multi-model plan sections; monthly token quotas are ModelDial published estimates.",
   "plan_count": 31,
   "quota_row_count": 39,

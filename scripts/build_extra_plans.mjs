@@ -206,6 +206,98 @@ notes.push(
   'Cursor 旧 Hobby/Pro/Pro+/Ultra 仅对存量有效；新客并入 Cursor / Grok 的 The X Subscription；本目录纳入旧版 Pro/Pro+/Ultra 作为 legacy，不参与组合优化。'
 );
 
+// ---------------- Quantified official-catalogue lanes (2026-12-18) ----------------
+// These 23 official-only plans are app-only, but are quantified so they can participate
+// in the calculator after the "include app-only" switch is enabled. Values mirror
+// docs/supplement-quant.md; keep the measured/estimated basis explicit.
+const TRAE_CN_CREDITS = { 'trae-cn-lite': 2000, 'trae-cn-pro': 4000, 'trae-cn-pro-plus': 12000, 'trae-cn-ultra': 40000 };
+const TRAE_INTL_USD = { 'trae-intl-lite': 8, 'trae-intl-pro': 20, 'trae-intl-pro-plus': 60, 'trae-intl-ultra': 200 };
+const QODER_CREDITS = {
+  'qoder-cn-pro': 2000, 'qoder-cn-pro-plus': 6000,
+  'qoder-global-lite': 1000, 'qoder-global-pro': 2000, 'qoder-global-pro-plus': 6000, 'qoder-global-ultra': 20000,
+};
+const DOUBAO_POINTS = { 'doubao-work-standard': 340000, 'doubao-work-plus': 1360000, 'doubao-work-pro': 3400000 };
+const WB_INTL_CREDITS = { 'workbuddy-intl-pro': 2000, 'workbuddy-intl-pro-plus': 5500, 'workbuddy-intl-ultra': 25000 };
+const CURSOR_LEGACY_USD = { 'cursor-legacy-pro': 20, 'cursor-legacy-pro-plus': 60, 'cursor-legacy-ultra': 200 };
+const GLM_BLEND = 0.4383;
+const DS_BLEND = 0.01464;
+const SONNET_BLEND = 0.4091;
+const DOUBAO_TOKEN_PER_POINT = 99.4;
+const DOUBAO_BLEND = 0.2833;
+
+function quantLane(planKey) {
+  if (TRAE_CN_CREDITS[planKey] != null) {
+    const tokens = TRAE_CN_CREDITS[planKey] / 390 * 1e6;
+    return {
+      model_key: 'glm-5.3', model_name: 'GLM-5.3', monthly_tokens: tokens,
+      monthly_api_usd: tokens * GLM_BLEND / 1e6,
+      dollar_basis: 'derived_model_api_price_estimate',
+      token_basis: 'TRAE 积分换算估算：GLM-5.3 忙时 0.39× → 390 积分/百万 Token（官方积分规则 + 公开实测）；API 等值按 GLM-5.3 混合价 $0.4383/M 估算。',
+    };
+  }
+  if (TRAE_INTL_USD[planKey] != null) {
+    const usd = TRAE_INTL_USD[planKey];
+    return {
+      model_key: 'glm-5.3', model_name: 'GLM-5.3', monthly_tokens: usd / GLM_BLEND * 1e6,
+      monthly_api_usd: usd,
+      dollar_basis: 'official_dollar_usage',
+      token_basis: 'TRAE International 官方 Dollar Usage $' + usd + '/月；按 GLM-5.3 混合价 $0.4383/M 折算 Token（估算）。',
+    };
+  }
+  if (QODER_CREDITS[planKey] != null) {
+    const tokens = QODER_CREDITS[planKey] / 600 * 1e6;
+    return {
+      model_key: 'glm-5.3', model_name: 'GLM-5.3', monthly_tokens: tokens,
+      monthly_api_usd: tokens * GLM_BLEND / 1e6,
+      dollar_basis: 'derived_model_api_price_estimate',
+      token_basis: 'Qoder Credits 换算估算：GLM-5.3 忙时 600 Credits/百万 Token（公开实测）；API 等值按 GLM-5.3 混合价 $0.4383/M 估算。',
+    };
+  }
+  if (DOUBAO_POINTS[planKey] != null) {
+    const tokens = DOUBAO_POINTS[planKey] * DOUBAO_TOKEN_PER_POINT;
+    return {
+      model_key: 'doubao-seed-2-1-pro-260915', model_name: 'Doubao Seed 2.1 Pro (260915)', monthly_tokens: tokens,
+      monthly_api_usd: tokens * DOUBAO_BLEND / 1e6,
+      dollar_basis: 'derived_model_api_price_estimate',
+      token_basis: '豆包算力点换算估算：标准约 340,000 点/月（公开实测），约 99.4 Token/点；加强/高级按官方 20×/50× 倍数；API 等值按 $0.2833/M 估算。',
+    };
+  }
+  if (WB_INTL_CREDITS[planKey] != null) {
+    const tokens = WB_INTL_CREDITS[planKey] / 2000 * 32.1e8;
+    return {
+      model_key: 'deepseek-v4.1-flash-1214', model_name: 'DeepSeek V4.1 Flash 1214', monthly_tokens: tokens,
+      monthly_api_usd: tokens * DS_BLEND / 1e6,
+      dollar_basis: 'derived_deepseek_reference_mix',
+      token_basis: 'WorkBuddy International Credits 按 WorkBuddy CN 2,000 积分档实测 32.1 亿 Token/月映射（估算）；API 等值按 DeepSeek 1214 参考混合价 $0.01464/M。',
+    };
+  }
+  if (CURSOR_LEGACY_USD[planKey] != null) {
+    const usd = CURSOR_LEGACY_USD[planKey];
+    return {
+      model_key: 'claude-sonnet-5.5', model_name: 'Claude Sonnet 5.5', monthly_tokens: usd / SONNET_BLEND * 1e6,
+      monthly_api_usd: usd,
+      dollar_basis: 'official_included_usage_estimate',
+      token_basis: 'Cursor 旧版官方 included usage $' + usd + '/月；按 Claude Sonnet 5.5 混合价 $0.4091/M 折算 Token（旧版为请求制，近似）。',
+    };
+  }
+  return null;
+}
+
+for (const it of items) {
+  const lane = quantLane(it.id);
+  if (!lane) continue;
+  it.lane = lane;
+  it.catalog.in_calculator = true;
+  it.catalog.app_only = true;
+  it.catalog.quota_estimate = true;
+  it.catalog.note = '官方目录套餐已补足量化（估算 lane，app_only=1）；应用内使用，默认需勾选“推荐时计入只能应用内使用的套餐”；量化依据见 docs/supplement-quant.md。';
+  it.catalog.quota_note = (it.catalog.quota_note || '').replace(/仅目录参考|不参与组合优化/g, '已补足量化估算（应用内使用）');
+}
+
+notes.push(
+  '2026-12-18 补足量化：Trae CN/Intl（8）、Qoder CN/Global（6）、豆包工作（3）、WorkBuddy 国际（3）、Cursor 旧版（3）共 23 个官方目录套餐已补成估算 lane（in_calculator=1、app_only=1、quota_estimate=1）；积分/Dollar Usage/Credits/算力点→Token 依据见 docs/supplement-quant.md。'
+);
+
 const out = {
   collected_at: '2026-12-17',
   schema: 'mixed supplement + catalog entries',

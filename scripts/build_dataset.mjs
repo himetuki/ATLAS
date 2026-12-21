@@ -589,6 +589,19 @@ try {
   extraPlanData = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'supplement', 'official_plans_extra.json'), 'utf8'));
   supplementItemsAll = supplementItemsAll.concat(extraPlanData.items || []);
 } catch (e) { /* optional */ }
+let newPlanData = { items: [], notes: [] };
+try {
+  newPlanData = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'supplement', 'official_plans_new.json'), 'utf8'));
+  supplementItemsAll = supplementItemsAll.concat(newPlanData.items || []);
+} catch (e) { /* optional */ }
+let ownStandardData = {};
+try {
+  ownStandardData = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'supplement', 'own_standard.json'), 'utf8'));
+} catch (e) { /* optional */ }
+let modelCoverageData = { plans: [] };
+try {
+  modelCoverageData = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'supplement', 'model_coverage_extra.json'), 'utf8'));
+} catch (e) { /* optional */ }
 
 const CURRENCY_PERIOD_LABEL = { month: '月付', quarter: '季付', year: '年付' };
 /** Normalise a billing cycle into {months, period, native_price, native_currency, price_usd, cny_price}. */
@@ -694,7 +707,8 @@ for (const grp of multimodelRaw.groups) {
       note = '旧版 Coding Plan 已逐步退场；现为 Token Plan。官方按 Credits 计费：Pro 200,000 Credits/月；本页 ModelDial 仍按 DeepSeek V4.1 Flash 1017 的 Token 实测折算额度。';
     }
     if (p.plan_key === 'ollama-team') {
-      priceNote = '团队共享套餐：按整团队计费，不对应单个个人账号；不纳入组合优化，仅作目录参考。';
+      priceNote = '团队共享套餐：按整团队计费，不对应单个个人账号；已补足量化（897 亿 Token/月，DeepSeek 1017 实测口径），可在需要团队方案时纳入计算，个人使用请慎选。';
+      note = '团队共享套餐：按整团队计费，不对应单个个人账号；已量化（DeepSeek V4.1 Flash 1017 实测口径 897 亿 Token/月）；纳入计算但不代表个人账号额度。';
     }
     if (p.plan_key === 'workbuddy-standard' || p.plan_key === 'workbuddy-advanced' || p.plan_key === 'workbuddy-flagship') {
       priceNote = 'ModelDial 展示的美元价为官方连续包月 7 折（¥70/¥140/¥700）折算；官方单次月付原价 ¥99/¥199/¥999，连续包年 ¥672/¥1,344/¥6,720。';
@@ -716,7 +730,7 @@ for (const grp of multimodelRaw.groups) {
       note, price_note: priceNote, recommended: false,
       catalog_order: 100 + EXTENDED_CATALOG.length, is_catalog: true,
       tier: 'extended', legacy: false, legacy_note: null,
-      in_calculator: p.plan_key !== 'ollama-team', source_table: 'multimodel',
+      in_calculator: true, source_table: 'multimodel',
       monthly_price: nativeMonthly, currency: nativeCurrency, monthly_subscription_usd: priceUsd,
       status: 'current', latest_source_date: '2026-12-12',
       source_urls: [...new Set(urls)],
@@ -738,7 +752,8 @@ for (const it of (extraPlanData.items || [])) {
     note: c.note || it.price_note, price_note: it.price_note, recommended: false,
     catalog_order: 200 + OFFICIAL_CATALOG.length, is_catalog: true,
     tier: 'official', legacy: !!c.legacy, legacy_note: c.legacy_note || null,
-    in_calculator: false, source_table: 'official-catalog', official_only: true,
+    in_calculator: c.in_calculator === true, source_table: 'official-catalog', official_only: c.in_calculator !== true,
+    app_only: c.app_only ? 1 : 0, quota_estimate: c.quota_estimate ? 1 : 0,
     monthly_price: c.monthly_price, currency: nativeCurrency, monthly_subscription_usd: round(monthlyUsd, 4),
     status: c.legacy ? 'legacy' : 'current', latest_source_date: '2026-12-17',
     source_urls: [it.source_url],
@@ -748,7 +763,33 @@ for (const it of (extraPlanData.items || [])) {
   });
 }
 
-const CATALOG = [...CORE_CATALOG, ...EXTENDED_CATALOG, ...OFFICIAL_CATALOG];
+// ---- New official plans (10 product families, app-only gating + MaaS/SCNet Token Plan) ----
+const NEW_CATALOG = [];
+for (const it of (newPlanData.items || [])) {
+  const c = it.catalog;
+  if (!c) continue;
+  const nativeCurrency = c.currency === 'CNY' ? 'CNY' : 'USD';
+  const monthlyUsd = nativeCurrency === 'CNY' ? c.monthly_price / FX_CNY_PER_USD : c.monthly_price;
+  const cycles = (c.billing || [{ months: 1, period: 'month', price: c.monthly_price }]).map((b) => normalizeBillingCycle(b, nativeCurrency));
+  NEW_CATALOG.push({
+    plan_key: c.plan_key, group_name: c.group_name, provider_code: c.provider_code,
+    raw_plan_label: it.plan_name, plan_name: c.plan_name, region: c.region,
+    note: c.note || it.price_note, price_note: it.price_note, recommended: false,
+    catalog_order: 300 + NEW_CATALOG.length, is_catalog: true,
+    tier: 'official', legacy: false, legacy_note: null,
+    in_calculator: c.in_calculator !== false, source_table: 'official-new', official_only: false,
+    monthly_price: c.monthly_price, currency: nativeCurrency, monthly_subscription_usd: round(monthlyUsd, 4),
+    status: 'current', latest_source_date: it.verified_at || '2026-12-18',
+    source_urls: [it.source_url],
+    promo_flag: c.promo_flag || 'unknown', promo_note: c.promo_note || '',
+    billing_options: cycles,
+    quota_note: c.quota_note || it.quota_note || '',
+    app_only: c.app_only ? 1 : 0,
+    quota_estimate: c.quota_estimate ? 1 : 0,
+  });
+}
+
+const CATALOG = [...CORE_CATALOG, ...EXTENDED_CATALOG, ...OFFICIAL_CATALOG, ...NEW_CATALOG];
 const catalogByRaw = new Map(CORE_CATALOG.map((c) => [`${c.group_name}|${c.raw_plan_label}`, c]));
 if (CORE_CATALOG.length !== 41) throw new Error(`core catalog must contain 41 plans, got ${CORE_CATALOG.length}`);
 if (EXTENDED_CATALOG.length !== 31) throw new Error(`extended catalog must contain 31 plans, got ${EXTENDED_CATALOG.length}`);
@@ -1052,6 +1093,184 @@ for (const grp of multimodelRaw.groups) {
   }
 }
 
+// ---- Extra model coverage for multi-model plans (OpenCode Go, Cline, Command Code, OpenDesign, SCNet) ----
+// Appends only missing model lanes; the measured ModelDial lanes remain untouched.
+for (const block of (modelCoverageData.plans || [])) {
+  const plan = planMap.get(block.plan_key);
+  if (!plan) continue;
+  const existing = new Set(subscriptionRows.filter((r) => r.plan_key === block.plan_key && r.model_key).map((r) => r.model_key));
+  for (const m of (block.models || [])) {
+    if (!m.model_key || existing.has(m.model_key)) continue;
+    const row = {
+      record_id: `mc-${block.plan_key}-${slug(m.model_key)}`,
+      plan_key: block.plan_key,
+      group_name: plan.group_name,
+      provider_code: plan.provider_code,
+      raw_plan_label: plan.plan_name,
+      plan_label_zh: plan.plan_name,
+      plan_label_en: plan.plan_name,
+      model_name_zh: m.model_name,
+      model_name_en: m.model_name,
+      model_key: m.model_key,
+      monthly_price: plan.monthly_price,
+      currency: plan.currency,
+      monthly_subscription_usd: plan.monthly_subscription_usd,
+      monthly_api_equivalent_usd: m.monthly_api_usd,
+      monthly_tokens: m.monthly_tokens,
+      weekly_tokens: null,
+      weekly_tokens_high: null,
+      weekly_api_equivalent_usd: null,
+      five_hour_tokens: null,
+      five_hour_api_equivalent_usd: null,
+      record_status: 'current',
+      archive: 0,
+      conflict: 0,
+      kind: 'estimate',
+      source_date: modelCoverageData.updated || '2026-12-18',
+      checked_at: null,
+      api_prices_checked_at: null,
+      source_url: (plan.source_urls && plan.source_urls[0]) || block.source_url || null,
+      token_source_url: m.source_url || block.source_url || null,
+      usage_source_url: m.source_url || block.source_url || null,
+      dollar_basis: `model_coverage_${m.quota_basis || 'estimate'}`,
+      token_basis: m.quota_basis || 'model_coverage_estimate',
+      token_bound: 'estimate',
+      evidence_type: 'model_coverage_supplement',
+      source_note: m.source_note || 'Multi-model plan coverage supplement (estimate).',
+      calc_active: 1,
+      calc_eligible: 1,
+      calc_historical: 0,
+      calc_period: 'month',
+      calc_work_time: 0,
+      work_time_supported: 0,
+      recommendation_supported: 0,
+      in_catalog: 1,
+      is_current: 1,
+      in_calculator: plan.in_calculator && m.model_key ? 1 : 0,
+      raw_json: JSON.stringify({
+        source_section: 'model_coverage_extra',
+        plan_key: block.plan_key,
+        model_key: m.model_key,
+        api_blend_usd_per_m: m.api_blend_usd_per_m,
+        quota_basis: m.quota_basis,
+        source_url: m.source_url || block.source_url,
+        source_note: m.source_note,
+      }),
+    };
+    subscriptionRows.push(row);
+    existing.add(m.model_key);
+  }
+  if ((block.models || []).length) plan.quota_estimate = 1;
+}
+
+// ---- New official plans: synthetic single-lane rows from official usage data ----
+for (const it of (newPlanData.items || [])) {
+  const c = it.catalog;
+  const lane = it.lane;
+  if (!c || !lane) continue;
+  const plan = planMap.get(c.plan_key);
+  if (!plan) throw new Error('missing new plan ' + c.plan_key);
+  const rawForNote = {
+    source_section: 'official-new-plans',
+    plan_name: it.plan_name,
+    quota_note: it.quota_note,
+    model_note: '以 ' + lane.model_name + ' 作为套餐评分代理；官方可用模型以应用/官方页为准。',
+    token_note_zh: lane.token_basis === 'official_tokens'
+      ? '官方 Token Plan 月度 Tokens。'
+      : (lane.token_basis === 'official_credits_to_tokens_estimate'
+        ? '官方按 Credits 计量；Token 按官方 Kimi-K2.6 示例 60,000 Credits≈3,500万 Tokens 折算（约 583.33 Tokens/Credit），不同模型倍率不同，属估算。'
+        : '仅应用内使用的官方积分/次数/用量折算估算：用官方加油包/积分包或订阅价作价值估值，再按参考 Token 价 $0.20/M 归一化；不是官方 Token 承诺。'),
+    sample_note_zh: '来源：' + it.source_url,
+  };
+  const row = {
+    record_id: `new-${c.plan_key}-${slug(lane.model_name) || lane.model_key}`,
+    plan_key: c.plan_key,
+    group_name: plan.group_name,
+    provider_code: c.provider_code,
+    raw_plan_label: it.plan_name,
+    plan_label_zh: it.plan_name,
+    plan_label_en: it.plan_name,
+    model_name_zh: lane.model_name,
+    model_name_en: lane.model_name,
+    model_key: lane.model_key,
+    monthly_price: plan.monthly_price,
+    currency: plan.currency,
+    monthly_subscription_usd: plan.monthly_subscription_usd,
+    monthly_api_equivalent_usd: lane.monthly_api_usd,
+    monthly_tokens: lane.monthly_tokens,
+    weekly_tokens: null,
+    weekly_tokens_high: null,
+    weekly_api_equivalent_usd: null,
+    five_hour_tokens: null,
+    five_hour_api_equivalent_usd: null,
+    record_status: 'current',
+    archive: 0,
+    conflict: 0,
+    kind: 'estimate',
+    source_date: it.verified_at || '2026-12-18',
+    checked_at: null,
+    api_prices_checked_at: null,
+    source_url: it.source_url,
+    token_source_url: it.source_url,
+    usage_source_url: it.source_url,
+    dollar_basis: lane.dollar_basis,
+    token_basis: lane.token_basis,
+    token_bound: 'estimate',
+    evidence_type: 'official_new_plan_estimate',
+    source_note: '官方套餐页/公告（新增套餐）',
+    calc_active: 1,
+    calc_eligible: 1,
+    calc_historical: 0,
+    calc_period: 'month',
+    calc_work_time: 0,
+    work_time_supported: 0,
+    recommendation_supported: 0,
+    in_catalog: 1,
+    is_current: 1,
+    in_calculator: plan.in_calculator ? 1 : 0,
+    app_only: plan.app_only ? 1 : 0,
+    quota_estimate: plan.quota_estimate ? 1 : 0,
+    raw_json: JSON.stringify(rawForNote),
+  };
+  subscriptionRows.push(row);
+}
+
+// Quantified official-catalog items (the former 23 official-only plans): one synthetic lane each.
+for (const it of (extraPlanData.items || [])) {
+  const c = it.catalog;
+  const lane = it.lane;
+  if (!c || !lane || c.in_calculator !== true) continue;
+  const plan = planMap.get(c.plan_key);
+  if (!plan) throw new Error('missing quantified official plan ' + c.plan_key);
+  const rawForNote = {
+    source_section: 'official-catalog-quantified',
+    plan_name: it.plan_name,
+    quota_note: it.quota_note,
+    token_note_zh: lane.token_basis,
+    sample_note_zh: '来源：' + it.source_url + '；' + (it.price_note || ''),
+  };
+  subscriptionRows.push({
+    record_id: `quant-${c.plan_key}-${slug(lane.model_name) || lane.model_key}`,
+    plan_key: c.plan_key, group_name: c.group_name, provider_code: c.provider_code,
+    raw_plan_label: it.plan_name, plan_label_zh: it.plan_name, plan_label_en: it.plan_name,
+    model_name_zh: lane.model_name, model_name_en: lane.model_name, model_key: lane.model_key,
+    monthly_price: plan.monthly_price, currency: plan.currency,
+    monthly_subscription_usd: plan.monthly_subscription_usd,
+    monthly_api_equivalent_usd: lane.monthly_api_usd, monthly_tokens: lane.monthly_tokens,
+    weekly_tokens: null, weekly_tokens_high: null, weekly_api_equivalent_usd: null,
+    five_hour_tokens: null, five_hour_api_equivalent_usd: null,
+    record_status: 'current', archive: 0, conflict: 0, kind: 'estimate',
+    source_date: it.verified_at || '2026-12-18', checked_at: null, api_prices_checked_at: null,
+    source_url: it.source_url, token_source_url: it.source_url, usage_source_url: it.source_url,
+    dollar_basis: lane.dollar_basis, token_basis: lane.token_basis, token_bound: 'estimate',
+    evidence_type: 'official_catalog_quantified_estimate', source_note: '官方目录套餐补足量化（2026-12-18）',
+    calc_active: 1, calc_eligible: 1, calc_historical: 0, calc_period: 'month', calc_work_time: 0,
+    work_time_supported: 0, recommendation_supported: 0, in_catalog: 1, is_current: 1,
+    in_calculator: plan.in_calculator ? 1 : 0, app_only: plan.app_only ? 1 : 0,
+    quota_estimate: plan.quota_estimate ? 1 : 0, raw_json: JSON.stringify(rawForNote),
+  });
+}
+
 // Mark retiring model lanes (official notice: Kimi K3 / K3-256K leave Kimi Code Plan 2026-12-18 20:00 UTC+8).
 for (const r of subscriptionRows) {
   r.retiring = 0;
@@ -1183,8 +1402,11 @@ for (const p of catalogPlans) {
   if (p.tier !== 'official' && !planRowCounts[p.plan_key]) throw new Error(`catalog plan ${p.plan_key} has no quota rows`);
   if (p.monthly_subscription_usd == null) throw new Error(`catalog plan ${p.plan_key} has no USD price`);
 }
-const officialOnlyCount = catalogPlans.filter((p) => p.tier === 'official').length;
-if (catalogPlans.length !== 72 + officialOnlyCount) throw new Error(`curated catalog mismatch: measured 72 + official ${officialOnlyCount}, got ${catalogPlans.length}`);
+const officialTierCount = catalogPlans.filter((p) => p.tier === 'official').length;
+const officialOnlyCount = catalogPlans.filter((p) => p.official_only).length;
+const newPlanCount = catalogPlans.filter((p) => p.source_table === 'official-new').length;
+if (catalogPlans.length !== 72 + officialTierCount) throw new Error(`curated catalog mismatch: measured 72 + official ${officialTierCount}, got ${catalogPlans.length}`);
+if (newPlanCount !== 27) throw new Error(`new official plans expected 27 tiers, got ${newPlanCount}`);
 
 // Mark rows used by the calculator: catalogue plan + specific model + a positive monthly token quota.
 // API equivalent may be null for Token-only extended plans (e.g. DeepSeek 1017 plans).
@@ -1225,6 +1447,10 @@ for (const r of laneRows) {
     legacy: plan.legacy ? 1 : 0,
     retiring: r.retiring ? 1 : 0,
     in_calculator: r.in_calculator ? 1 : 0,
+    app_only: plan.app_only ? 1 : 0,
+    quota_estimate: (plan.quota_estimate || r.quota_estimate) ? 1 : 0,
+    quota_basis: r.token_basis || null,
+    quota_note: plan.quota_note || '',
     api_derived: (r.dollar_basis === 'derived_same_model_core_blend' || r.dollar_basis === 'derived_deepseek_reference_mix') ? 1 : 0,
     api_basis: r.dollar_basis || null,
     model_key: r.model_key,
@@ -1316,6 +1542,13 @@ const sources = [
     fetched_at: new Date().toISOString(), sha256: null,
     notes: '23 official-only plans (Trae CN/INTL, Qoder CN/Global, 豆包工作伙伴, WorkBuddy INTL, Cursor legacy) collected 2026-12-17; no Token-level quota, kept out of the optimizer.',
   },
+  {
+    slug: 'official-supplement-new', name: 'Official new plans 2026-12-18', publisher: 'Xiaomi / Baidu / Meituan / SenseTime / iFlytek / JD Cloud / Huawei Cloud / SCNet',
+    url: 'docs/supplement-new.md', homepage: 'https://modeldial.com/subscriptions',
+    license: 'Public vendor pricing and help pages; quoted for research with source links',
+    fetched_at: new Date().toISOString(), sha256: null,
+    notes: '10 product families, 27 tiers: MiMo Desktop, DuMate, CatPaw, Raccoon, Loomy, JoyCode, CodeArts, MaaS Token Plan, SCNet Token Plan, OfficeAce. 19 app-only tiers; 8 MaaS/SCNet API tiers. App-only quotas are normalized estimates, not official token promises.',
+  },
 ];
 
 const datasetMeta = {
@@ -1345,6 +1578,11 @@ const datasetMeta = {
     extended_plans: catalogPlans.filter((p) => p.tier === 'extended').length,
     measured_plans: catalogPlans.filter((p) => p.tier !== 'official').length,
     official_only_plans: officialOnlyCount,
+    quantified_official_plans: catalogPlans.filter((p) => p.source_table === 'official-catalog' && p.in_calculator).length,
+    new_official_plans: newPlanCount,
+    app_only_plans: catalogPlans.filter((p) => p.app_only).length,
+    app_only_lanes: lanes.filter((l) => l.app_only).length,
+    quota_estimate_lanes: lanes.filter((l) => l.quota_estimate).length,
     legacy_plans: catalogPlans.filter((p) => p.legacy).length,
     retiring_lanes: lanes.filter((l) => l.retiring).length,
     promo_has: catalogPlans.filter((p) => p.promo_flag === 'has').length,
@@ -1406,6 +1644,7 @@ const calculatorData = {
     generated_at: fetchedAt,
   },
   work_types: workTypes,
+  own_standard: ownStandardData,
   plans: catalogPlans.map((p) => ({
     plan_key: p.plan_key, group_name: p.group_name, provider_code: p.provider_code,
     plan_name: p.plan_name, region: p.region, monthly_price: p.monthly_price,
@@ -1416,6 +1655,8 @@ const calculatorData = {
     tier: p.tier || 'core', legacy: p.legacy ? 1 : 0, legacy_note: p.legacy_note || null,
     in_calculator: p.in_calculator ? 1 : 0, source_table: p.source_table || 'core',
     official_only: p.official_only ? 1 : 0,
+    app_only: p.app_only ? 1 : 0,
+    quota_estimate: p.quota_estimate ? 1 : 0,
     promo_flag: p.promo_flag || 'unknown', promo_note: p.promo_note || '',
     billing_options: p.billing_options || [],
     quota_note: p.quota_note || '',

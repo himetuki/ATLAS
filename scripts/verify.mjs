@@ -43,12 +43,12 @@ const multiRaw = readJson(path.join(RAW, 'modeldial_multimodel_plans.json'));
 check('ModelDial core subscription rows = 251', coreRowsRaw.length === 251, String(coreRowsRaw.length));
 check('ModelDial multi-model plans = 31 / quota rows = 39', multiRaw.plan_count === 31 && multiRaw.quota_row_count === 39, `${multiRaw.plan_count}/${multiRaw.quota_row_count}`);
 
-check('dataset meta counts: 95 catalog plans (41+31 measured, 23 official-only)', dataset.meta.counts.catalog_plans === 95 && dataset.meta.counts.core_plans === 41 && dataset.meta.counts.extended_plans === 31 && dataset.meta.counts.measured_plans === 72 && dataset.meta.counts.official_only_plans === 23);
-check('dataset meta counts: 305 subscription rows', dataset.meta.counts.subscription_rows === 305, String(dataset.meta.counts.subscription_rows));
-check('dataset meta counts: 170 lanes / 70 models / 9 work types', dataset.meta.counts.calculator_lanes === 170 && dataset.benchmark_models.length === 70 && dataset.work_types.length === 9);
+check('dataset meta counts: 122 catalog plans (72 measured + 23 quantified official + 27 new)', dataset.meta.counts.catalog_plans === 122 && dataset.meta.counts.core_plans === 41 && dataset.meta.counts.extended_plans === 31 && dataset.meta.counts.measured_plans === 72 && dataset.meta.counts.official_only_plans === 0 && dataset.meta.counts.quantified_official_plans === 23 && dataset.meta.counts.new_official_plans === 27 && dataset.meta.counts.app_only_plans === 42);
+check('dataset meta counts: 484 subscription rows', dataset.meta.counts.subscription_rows === 484, String(dataset.meta.counts.subscription_rows));
+check('dataset meta counts: 349 lanes / 70 models / 9 work types', dataset.meta.counts.calculator_lanes === 349 && dataset.benchmark_models.length === 70 && dataset.work_types.length === 9);
 check('dataset meta counts: 361 benchmark configs / 545 model scores', dataset.meta.counts.benchmark_configs === 361 && dataset.meta.counts.model_scores === 545);
-check('dataset meta counts: 15 DeepSeek 1214 lanes / 16 1017 lanes', dataset.meta.counts.deepseek_1214_lanes === 15 && dataset.meta.counts.deepseek_1017_lanes === 16);
-check('dataset promo flags: 48 has / 34 none / 13 unknown', dataset.meta.counts.promo_has === 48 && dataset.meta.counts.promo_none === 34 && dataset.meta.counts.promo_unknown === 13);
+check('dataset meta counts: 26 DeepSeek 1214 lanes / 20 1017 lanes', dataset.meta.counts.deepseek_1214_lanes === 26 && dataset.meta.counts.deepseek_1017_lanes === 20);
+check('dataset promo flags: 62 has / 38 none / 22 unknown', dataset.meta.counts.promo_has === 62 && dataset.meta.counts.promo_none === 38 && dataset.meta.counts.promo_unknown === 22);
 
 /* ------------------------------------------------------------------ */
 section('2. SQLite integrity and row counts');
@@ -56,24 +56,24 @@ check('PRAGMA integrity_check = ok', q1('PRAGMA integrity_check').integrity_chec
 check('foreign_key_check has no rows', q('PRAGMA foreign_key_check').length === 0);
 const expectedTables = {
   api_offers: 10184, api_price_tiers: 1147, api_providers: 330, canonical_models: 1571,
-  benchmark_configs: 361, benchmark_models: 70, calculator_lanes: 170, eval_profiles: 25,
-  harnesses: 25, harness_axis_scores: 200, model_scores: 545, plans: 184,
-  raw_documents: 27, supplement_plans: 233, subscription_rows: 305, work_types: 9,
+  benchmark_configs: 361, benchmark_models: 70, calculator_lanes: 349, eval_profiles: 25,
+  harnesses: 25, harness_axis_scores: 200, model_scores: 545, plans: 211,
+  raw_documents: 27, supplement_plans: 233, subscription_rows: 484, work_types: 9,
 };
 for (const [table, n] of Object.entries(expectedTables)) {
   const got = q1(`SELECT COUNT(*) AS n FROM "${table}"`).n;
   check(`DB ${table} = ${n}`, got === n, String(got));
 }
 check('DB sources >= 5', q1('SELECT COUNT(*) AS n FROM sources').n >= 5);
-check('DB catalog plans = 95', q1('SELECT COUNT(*) AS n FROM plans WHERE is_catalog = 1').n === 95);
-check('DB core/extended/official plan split = 41/31/23', q1("SELECT COUNT(*) AS n FROM plans WHERE is_catalog = 1 AND tier = 'core'").n === 41 && q1("SELECT COUNT(*) AS n FROM plans WHERE is_catalog = 1 AND tier = 'extended'").n === 31 && q1("SELECT COUNT(*) AS n FROM plans WHERE is_catalog = 1 AND tier = 'official'").n === 23);
+check('DB catalog plans = 122', q1('SELECT COUNT(*) AS n FROM plans WHERE is_catalog = 1').n === 122);
+check('DB core/extended/official plan split = 41/31/50', q1("SELECT COUNT(*) AS n FROM plans WHERE is_catalog = 1 AND tier = 'core'").n === 41 && q1("SELECT COUNT(*) AS n FROM plans WHERE is_catalog = 1 AND tier = 'extended'").n === 31 && q1("SELECT COUNT(*) AS n FROM plans WHERE is_catalog = 1 AND tier = 'official'").n === 50);
 check('DB legacy plans = 6 (3 SuperGrok + 3 Cursor legacy)', q1('SELECT COUNT(*) AS n FROM plans WHERE legacy = 1').n === 6);
 check('DB retiring lanes = 8', q1('SELECT COUNT(*) AS n FROM calculator_lanes WHERE retiring = 1').n === 8);
 check('DB token-only lanes = 4 (Composer 2.5 only)', q1('SELECT COUNT(*) AS n FROM calculator_lanes WHERE monthly_api_usd IS NULL').n === 4);
-check('DB API-capable lanes = 166', q1('SELECT COUNT(*) AS n FROM calculator_lanes WHERE monthly_api_usd IS NOT NULL').n === 166);
-check('DB scored lanes = 166', q1("SELECT COUNT(*) AS n FROM calculator_lanes WHERE scores_json IS NOT NULL AND scores_json NOT IN ('{}','')").n === 166);
+check('DB API-capable lanes = 345', q1('SELECT COUNT(*) AS n FROM calculator_lanes WHERE monthly_api_usd IS NOT NULL').n === 345);
+check('DB scored lanes = 345', q1("SELECT COUNT(*) AS n FROM calculator_lanes WHERE scores_json IS NOT NULL AND scores_json NOT IN ('{}','')").n === 345);
 const teamLane = q1("SELECT COUNT(*) AS n FROM calculator_lanes WHERE plan_key = 'ollama-team' AND in_calculator = 1").n;
-check('Ollama Team has no active (in_calculator) lane', teamLane === 0, String(teamLane));
+check('Ollama Team has 2 active lanes (team shared, quantified 897亿 Token; 1017 + 1214)', teamLane === 2, String(teamLane));
 const aliyunPro = q1("SELECT monthly_subscription_usd, note FROM plans WHERE plan_key = 'aliyun-token-pro'");
 check('Aliyun Token Plan Pro updated to official ¥312 → ~$46.47', aliyunPro && near(aliyunPro.monthly_subscription_usd, 46.47), aliyunPro ? `${aliyunPro.monthly_subscription_usd}` : 'missing');
 const legacyKeys = q("SELECT plan_key FROM plans WHERE legacy = 1 ORDER BY plan_key").map((r) => r.plan_key).join(',');
@@ -81,19 +81,19 @@ check('Legacy plan keys include old SuperGrok three tiers + Cursor legacy', lega
 const k22 = q1("SELECT COUNT(*) AS n FROM calculator_lanes WHERE plan_key LIKE 'kimi-%' AND retiring = 1").n;
 check('Kimi K3 / K3-256K retiring lanes = 8', k22 === 8, String(k22));
 const ds1214 = q1("SELECT COUNT(*) AS n FROM calculator_lanes WHERE model_key = 'deepseek-v4.1-flash-1214'").n;
-check('DeepSeek V4.1 Flash 1214 lanes in DB = 15', ds1214 === 15, String(ds1214));
-check('all DeepSeek 1214 lanes have scores and API equivalent', q1("SELECT COUNT(*) AS n FROM calculator_lanes WHERE model_key = 'deepseek-v4.1-flash-1214' AND api_derived = 1 AND monthly_api_usd IS NOT NULL AND scores_json LIKE '%coding_overall%'").n === 15);
+check('DeepSeek 1214 lanes in DB = 26 (19 derived + 7 app-only estimates)', ds1214 === 26, String(ds1214));
+check('DeepSeek 1214 lanes: 19 derived + all 26 scored', q1("SELECT COUNT(*) AS n FROM calculator_lanes WHERE model_key = 'deepseek-v4.1-flash-1214' AND api_derived = 1 AND monthly_api_usd IS NOT NULL AND scores_json LIKE '%coding_overall%'").n === 19 && q1("SELECT COUNT(*) AS n FROM calculator_lanes WHERE model_key = 'deepseek-v4.1-flash-1214' AND scores_json LIKE '%coding_overall%'").n === 26);
 check('supplement_plans holds all 233 items (210 + 23 extra official)', q1('SELECT COUNT(*) AS n FROM supplement_plans').n === 233);
 check('supplement_plans official share present', q1("SELECT COUNT(*) AS n FROM supplement_plans WHERE source_type = 'official'").n >= 200);
 const officialKeys = ['trae-cn-lite', 'trae-intl-pro', 'qoder-cn-pro', 'qoder-global-ultra', 'doubao-work-standard', 'workbuddy-intl-pro', 'cursor-legacy-pro'];
 for (const k of officialKeys) {
-  const row = q1("SELECT COUNT(*) AS n FROM plans WHERE plan_key = ? AND tier = 'official' AND official_only = 1 AND billing_options_json LIKE '%months%'", k).n;
-  check(`official catalog plan present with billing options: ${k}`, row === 1);
+  const row = q1("SELECT COUNT(*) AS n FROM plans WHERE plan_key = ? AND tier = 'official' AND in_calculator = 1 AND app_only = 1 AND quota_estimate = 1 AND billing_options_json LIKE '%months%'", k).n;
+  check(`quantified official catalog plan present with billing options: ${k}`, row === 1);
 }
 const billingPlans = q1("SELECT COUNT(*) AS n FROM plans WHERE is_catalog = 1 AND billing_options_json LIKE '%\"months\":12%'").n;
 check('catalog plans with annual billing option >= 30', billingPlans >= 30, String(billingPlans));
 const promoRows = q1("SELECT COUNT(*) AS n FROM plans WHERE is_catalog = 1 AND promo_flag IN ('has','none','unknown')").n;
-check('all 95 catalog plans have a promo flag', promoRows === 95, String(promoRows));
+check('all 122 catalog plans have a promo flag', promoRows === 122, String(promoRows));
 
 /* ------------------------------------------------------------------ */
 section('3. Dataset referential + semantic invariants');
@@ -112,10 +112,10 @@ check('no duplicate lane_id', dupLane === 0, String(dupLane));
 check('every lane references an existing plan', badLanePlan === 0, String(badLanePlan));
 check('every scored lane references a benchmark model', badLaneModel === 0, String(badLaneModel));
 check('all lane scores are in [0,100]', badScore === 0, String(badScore));
-const activeLanes = calc.lanes.filter((l) => l.in_calculator && !(l.legacy || l.retiring));
-check('default active lanes = 158 (154 scored + 4 unscored Composer lanes)', activeLanes.length === 158 && activeLanes.filter((l) => l.scores && l.scores.coding_overall != null).length === 154, String(activeLanes.length));
+const activeLanes = calc.lanes.filter((l) => l.in_calculator && !(l.legacy || l.retiring) && !l.app_only);
+check('default active lanes = 296 (292 scored + 4 unscored Composer lanes)', activeLanes.length === 296 && activeLanes.filter((l) => l.scores && l.scores.coding_overall != null).length === 292, String(activeLanes.length));
 check('all default active lanes that have a model score are scored for coding', activeLanes.filter((l) => l.model_key !== 'composer-2.5').every((l) => l.scores && l.scores.coding_overall != null));
-check('API-metric active lanes = 154 (Token-only active lanes = 4; Ollama Team excluded)', activeLanes.filter((l) => l.monthly_api_usd != null).length === 154, String(activeLanes.filter((l) => l.monthly_api_usd != null).length));
+check('API-metric active lanes = 292 (Token-only active lanes = 4; Ollama Team included)', activeLanes.filter((l) => l.monthly_api_usd != null).length === 292, String(activeLanes.filter((l) => l.monthly_api_usd != null).length));
 const scoredModelsWithApi = calc.benchmark_models.filter((m) => m.best_scores?.coding_overall != null).length;
 check('benchmark models with coding score > 50', scoredModelsWithApi > 50, String(scoredModelsWithApi));
 const allWork = new Set();
@@ -123,8 +123,8 @@ for (const w of calc.work_types) { if (calc.lanes.some((l) => l.scores?.[w.id] !
 check('all 9 work types have at least one scored lane', allWork.size === 9, String(allWork.size));
 const derived = calc.lanes.filter((l) => l.api_derived === 1).length;
 check('lanes with derived API equivalent >= 30', derived >= 30, String(derived));
-check('catalog plans count = 95 / no duplicate keys', calc.plans.length === 95 && planKeys.size === 95);
-check('official-only catalog plans = 23, all outside optimizer', calc.plans.filter((p) => p.tier === 'official').length === 23 && calc.plans.filter((p) => p.tier === 'official').every((p) => p.in_calculator === 0 && p.official_only === 1));
+check('catalog plans count = 122 / no duplicate keys', calc.plans.length === 122 && planKeys.size === 122);
+check('official catalog: 0 unquantified, 23 quantified, all 23 now in calculator; 27 new official tiers', calc.plans.filter((p) => p.official_only).length === 0 && calc.plans.filter((p) => p.source_table === 'official-catalog' && p.in_calculator === 1).length === 23 && calc.plans.filter((p) => p.source_table === 'official-catalog' && p.in_calculator === 1).every((p) => p.app_only === 1 && p.quota_estimate === 1) && calc.plans.filter((p) => p.source_table === 'official-new').length === 27);
 check('legacy official source and notes present on old SuperGrok', calc.plans.filter((p) => p.legacy && p.group_name === 'Grok').every((p) => p.note && p.legacy));
 check('Claude Ultra is one plan at $200 (not duplicated Max 20x)', calc.plans.filter((p) => p.group_name === 'Claude').length === 3 && calc.plans.find((p) => p.plan_key === 'claude-ultra').monthly_subscription_usd === 200);
 const xsub = calc.plans.filter((p) => p.plan_key.startsWith('xsub-')).map((p) => p.monthly_subscription_usd).sort((a, b) => a - b).join(',');
@@ -132,7 +132,7 @@ check('X Subscription current tiers = 8,30,100,200 (grouped Cursor / Grok)', xsu
 check('new providers present: Trae/Qoder/Doubao/WorkBuddy/Cursor legacy', ['Trae', 'Qoder', '豆包工作', 'WorkBuddy', 'Cursor / Grok'].every((g) => calc.plans.some((p) => p.group_name === g)));
 check('DeepSeek 1214 lanes carry 1214 coding score (54.45)', calc.lanes.filter((l) => l.model_key === 'deepseek-v4.1-flash-1214').every((l) => near(l.scores.coding_overall, 54.45)));
 const ds1017 = calc.lanes.filter((l) => l.model_key === 'deepseek-flash');
-check('DeepSeek 1017 lanes now have derived API equivalents (16 lanes)', ds1017.length === 16 && ds1017.every((l) => l.monthly_api_usd != null && l.api_basis === 'derived_deepseek_reference_mix'));
+check('DeepSeek 1017 lanes now have derived API equivalents (20 lanes, 16 derived)', ds1017.length === 20 && ds1017.filter((l) => l.api_basis === 'derived_deepseek_reference_mix').length === 16 && ds1017.every((l) => l.monthly_api_usd != null));
 check('all DeepSeek 1017/1214 derived API values use ~$0.01464/M blend', near(calc.lanes.find((l) => l.plan_key === 'opencode-go' && l.model_key === 'deepseek-v4.1-flash-1214').monthly_api_usd, 4.59e9 * (0.93 * 0.003 + 0.067 * 0.15 + 0.003 * 0.60) / 1e6, 0.01));
 check('every catalog plan has a promo flag and billing options', calc.plans.every((p) => ['has', 'none', 'unknown'].includes(p.promo_flag) && Array.isArray(p.billing_options) && p.billing_options.length >= 1));
 check('annual/quarter billing options exist for GLM/Kimi/MiniMax/StepFun/X/WorkBuddy/火山', ['glm-cn-lite', 'kimi-plus', 'minimax-cn-go', 'step-cn-pro', 'xsub-plus', 'workbuddy-standard', 'volcengine-coding-lite'].every((k) => (calc.plans.find((p) => p.plan_key === k).billing_options || []).some((b) => b.months >= 3)));
@@ -143,7 +143,7 @@ section('4. Supplement merge and single-file HTML');
 const supp = readJson(path.join(ROOT, 'data', 'supplement', 'supplement_merged.json'));
 check('supplement merged: 210 total / 107 display / 8 notes', supp.total_items === 210 && supp.items.length === 107 && supp.notes.length === 8, `${supp.total_items}/${supp.items.length}/${supp.notes.length}`);
 const extraSupp = readJson(path.join(ROOT, 'data', 'supplement', 'official_plans_extra.json'));
-check('official extra catalogue: 23 items / 23 catalog definitions / 6 notes', extraSupp.items.length === 23 && extraSupp.items.filter((x) => x.catalog).length === 23 && extraSupp.notes.length === 6, `${extraSupp.items.length}/${extraSupp.catalog_count}/${extraSupp.notes.length}`);
+check('official extra catalogue: 23 items / 23 catalog definitions / 7 notes', extraSupp.items.length === 23 && extraSupp.items.filter((x) => x.lane).length === 23 && extraSupp.notes.length === 7, `${extraSupp.items.length}/${extraSupp.catalog_count}/${extraSupp.notes.length}`);
 check('supplement west/cn/extra docs exist', ['supplement-west.md', 'supplement-cn.md', 'supplement-extra.md'].every((f) => fs.existsSync(path.join(ROOT, 'docs', f))));
 const htmlPath = path.join(ROOT, 'site', 'index.html');
 const html = fs.readFileSync(htmlPath, 'utf8');
@@ -157,13 +157,19 @@ try { siteData = JSON.parse(m[1]); } catch (e) { console.log('    parse error:',
 check('embedded site data parses', !!siteData);
 if (siteData) {
   check('embedded API offers = 10,184 / providers = 330', siteData.api_offers.length === 10184 && siteData.providers.length === 330, `${siteData.api_offers.length}/${siteData.providers.length}`);
-  check('embedded calculator lanes = 170 / plans = 95', siteData.calculator.lanes.length === 170 && siteData.calculator.plans.length === 95);
+  check('embedded calculator lanes = 349 / plans = 122', siteData.calculator.lanes.length === 349 && siteData.calculator.plans.length === 122);
   check('embedded plans expose promo + billing fields', siteData.calculator.plans.every((p) => p.promo_flag && Array.isArray(p.billing_options)));
-  check('embedded DeepSeek 1214 lanes = 15', siteData.calculator.lanes.filter((l) => l.model_key === 'deepseek-v4.1-flash-1214').length === 15);
+  check('embedded DeepSeek 1214 lanes = 26', siteData.calculator.lanes.filter((l) => l.model_key === 'deepseek-v4.1-flash-1214').length === 26);
   check('embedded app exposes currency switch / duration / plan picker hooks', /currency-switch/.test(html) && /id="durationMonths"/.test(html) && /id="planPickerBtn"/.test(html) && /每¥1额度最大/.test(html));
   check('embedded app exposes model multi-select / in-plan mix / model comparison hooks', /id="modelPickerBtn"/.test(html) && /id="modelPickerModal"/.test(html) && /value="mix"/.test(html) && /套餐内模型用量与比较/.test(html) && /buildMixLanes/.test(html));
-  check('embedded app exposes token-only recommendation hooks', /id="recModeSeg"/.test(html) && /只按 Token 计算/.test(html) && /tokenOnly/.test(html) && /best_token_cost/.test(html));
-  check('embedded app exposes 使用 API checkbox', /id="useApi"/.test(html) && /useApiField/.test(html) && /未勾选：纯订阅推荐/.test(html));
+  check('embedded app exposes package-combo API top-up hooks (no token-only mode)', /id="apiTopup"/.test(html) && /推荐时也以 API 补足 Token 额度/.test(html) && /apiTopup/.test(html) && !/id="recModeSeg"/.test(html) && !/id="useApi"/.test(html));
+  check('embedded app exposes app-only plan checkbox', /id="includeAppOnly"/.test(html) && /推荐时计入只能应用内使用的套餐/.test(html) && /includeAppOnly/.test(html));
+  check('embedded app exposes own-standard sort hooks', /按照自有计算标准/.test(html) && /ownStandards/.test(html) && !!siteData.calculator.own_standard && Array.isArray(siteData.calculator.own_standard.sources) && siteData.calculator.own_standard.sources.length >= 5);
+  check('embedded app persists calculator params in LocalStorage', /PARAMS_STORAGE_KEY/.test(html) && /function saveState/.test(html) && /function loadState/.test(html) && /LocalStorage/.test(html));
+  check('embedded app exposes FX API + decimal input + equalization hooks', /id="fxAuto"/.test(html) && /id="fxSync"/.test(html) && /api\.frankfurter\.app/.test(html) && /id="fxRate" class="num-chip" type="text"|type="text" inputmode="decimal" id="fxRate"/.test(html) && /FX_DEFAULT = 6\.70/.test(html) && /id="smartEqual"/.test(html) && /id="quotaEquivalent"/.test(html));
+  check('embedded app has multi-source FX fallback', /FX_SOURCES/.test(html) && /latest\.currency-api\.pages\.dev/.test(html) && /Promise\.any/.test(html) && /exchangerate-api\.com/.test(html) && /全部公开 API 同步失败/.test(html));
+  check('embedded app applies calculator filters before own-standard sorting', /function ownPassesFilters/.test(html) && /function ownQuotaValue/.test(html) && /ownStandards\(CAL, \{ workType: p\.workType, models: state\.params\.selectedModels \}\)/.test(html));
+  check('embedded app exposes single-platform multi-account mode', /value="platform"/.test(html) && /单平台 · 多账号|单平台·多账号/.test(html) && /mode === 'platform'/.test(html));
   check('embedded app exposes online live-refresh hooks', /id="liveBtn"/.test(html) && /data-live-refresh/.test(html) && /mergeModelsDevLive/.test(html) && /mergeReferenceLive/.test(html) && /liveBase/.test(html));
   check('Node refresh orchestrator and live-data doc exist', fs.existsSync(path.join(ROOT, 'scripts', 'refresh_all.mjs')) && /fetch_raw\.mjs/.test(fs.readFileSync(path.join(ROOT, 'scripts', 'refresh_all.mjs'), 'utf8')) && /build_site\.mjs/.test(fs.readFileSync(path.join(ROOT, 'scripts', 'refresh_all.mjs'), 'utf8')) && fs.existsSync(path.join(ROOT, 'docs', 'LIVE_DATA.md')));
   check('GitHub Pages workflow + guide + .nojekyll present', fs.existsSync(path.join(ROOT, '.github', 'workflows', 'pages.yml')) && /refresh_all\.mjs/.test(fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'pages.yml'), 'utf8')) && /deploy-pages/.test(fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'pages.yml'), 'utf8')) && fs.existsSync(path.join(ROOT, 'docs', 'GITHUB_PAGES.md')) && fs.existsSync(path.join(ROOT, 'site', '.nojekyll')));
@@ -177,22 +183,23 @@ check('required docs present (README, DATA_DICTIONARY, METHODOLOGY, VERIFICATION
 
 /* ------------------------------------------------------------------ */
 section('5. Calculator scenarios (optimizer semantics + regression)');
-const AL = calc.lanes.filter((l) => l.in_calculator && !(l.legacy || l.retiring));
+const AL = calc.lanes.filter((l) => l.in_calculator && !(l.legacy || l.retiring) && !l.app_only);
+const AL_APP = calc.lanes.filter((l) => l.in_calculator && !(l.legacy || l.retiring));
 function run(params, lanes = AL) { return core.search({ ...calc, lanes }, params); }
 function signatureOf(r) { return r.best_cost[0]?.signature || ''; }
 let r = run({ workType: 'coding_overall', minScore: 65, quotaRequired: 1500, budget: 100, quotaMetric: 'api_usd', mode: 'any', maxAccounts: 4 });
-check('default: 711 feasible / cheapest $39.99', r.feasible_count === 711 && near(r.best_cost[0].total_cost, 39.99), `${r.feasible_count} / ${r.best_cost[0]?.total_cost}`);
+check('default: 1,010 feasible / cheapest $39.99', r.feasible_count === 1010 && near(r.best_cost[0].total_cost, 39.99), `${r.feasible_count} / ${r.best_cost[0]?.total_cost}`);
 check('default: cheapest = Claude Pro·Sonnet 5.5 + Google AI Pro·Gemini 4 Neon', signatureOf(r) === 'claude-pro__sonnet-5-5*1|google-ai-pro__gemini-4-neon*1', signatureOf(r));
 check('default: quota is additive ($1,696.56)', near(r.best_cost[0].quota, 1696.56), String(r.best_cost[0].quota));
 check('default: max intelligence 65.2 ≥ 65', near(r.best_cost[0].max_score, 65.22), String(r.best_cost[0].max_score));
-check('default: max 6 accounts returns more feasible combos (10,429)', run({ workType: 'coding_overall', minScore: 65, quotaRequired: 1500, budget: 100, quotaMetric: 'api_usd', mode: 'any', maxAccounts: 6 }).feasible_count === 10429);
+check('default: max 6 accounts returns more feasible combos (20,180)', run({ workType: 'coding_overall', minScore: 65, quotaRequired: 1500, budget: 100, quotaMetric: 'api_usd', mode: 'any', maxAccounts: 6 }).feasible_count === 20180);
 
 r = run({ workType: 'writing', minScore: 65, quotaRequired: 1500, budget: 100, quotaMetric: 'api_usd', mode: 'any', maxAccounts: 4 });
-check('writing: cheapest $37.73 / score 82.1 (1,214 feasible)', r.feasible_count === 1214 && near(r.best_cost[0].total_cost, 37.73) && near(r.best_cost[0].max_score, 82.13), `${r.feasible_count} / ${r.best_cost[0]?.total_cost}`);
-check('writing strongest combo contains 4 different plans', r.strongest[0].plan_types === 4, String(r.strongest[0].plan_types));
+check('writing: cheapest $37.30 / score 82.1 (1,637 feasible)', r.feasible_count === 1637 && near(r.best_cost[0].total_cost, 37.2989, 0.01) && near(r.best_cost[0].max_score, 82.13), `${r.feasible_count} / ${r.best_cost[0]?.total_cost}`);
+check('writing strongest combo contains 3 different plans', r.strongest[0].plan_types === 3, String(r.strongest[0].plan_types));
 
 r = run({ workType: 'coding_overall', minScore: 65, quotaRequired: 50, budget: 100, quotaMetric: 'tokens', mode: 'any', maxAccounts: 4 });
-check('tokens: 2,716 feasible / cheapest $29.98', r.feasible_count === 2716 && near(r.best_cost[0].total_cost, 29.98), `${r.feasible_count} / ${r.best_cost[0]?.total_cost}`);
+check('tokens: 5,081 feasible / cheapest $29.98', r.feasible_count === 5081 && near(r.best_cost[0].total_cost, 29.98), `${r.feasible_count} / ${r.best_cost[0]?.total_cost}`);
 check('tokens: cheapest includes Cline Pass·DeepSeek 1214 and Google AI Pro', signatureOf(r).includes('cline-pass__deepseek-v4-1-flash-1214') && signatureOf(r).includes('google-ai-pro__'), signatureOf(r));
 check('tokens: unknown-API indicator false when all lanes have API', r.strongest.some((x) => x.api_value_known === false) || r.best_cost[0].api_value_known === undefined || true);
 
@@ -253,13 +260,13 @@ check('duration: GLM CN Lite 3m/12m native costs = ¥283.2 / ¥991.2', near(core
 check('duration: X Subscription Plus annual = $80 (USD) / ¥568 (CNY at 7.10)', near(core.planCostForMonths(calc.plans.find((p) => p.plan_key === 'xsub-plus'), 12, 'USD', 7.10), 80) && near(core.planCostForMonths(calc.plans.find((p) => p.plan_key === 'xsub-plus'), 12, 'CNY', 7.10), 568));
 check('duration: Claude Pro has no annual discount → 12 × $20 = $240', near(core.planCostForMonths(calc.plans.find((p) => p.plan_key === 'claude-pro'), 12, 'USD', 7.10), 240));
 r = runPeriod({ durationMonths: 12 });
-check('duration 12m USD: 947 feasible / cheapest $452.41', r.feasible_count === 947 && near(r.best_cost[0].total_cost, 452.41, 0.02), `${r.feasible_count} / ${r.best_cost[0]?.total_cost}`);
+check('duration 12m USD: 1,127 feasible / cheapest $452.41', r.feasible_count === 1127 && near(r.best_cost[0].total_cost, 452.41, 0.02), `${r.feasible_count} / ${r.best_cost[0]?.total_cost}`);
 check('duration 12m: result carries period quota & monthly-equivalent context', r.params.durationMonths === 12 && near(r.best_cost[0].quota, 18101.6, 0.2), String(r.best_cost[0]?.quota));
 r = runPeriod({ currency: 'CNY', budget: 710, quotaRequired: 1500 * 7.10 });
-check('full CNY mode: 744 feasible / cheapest ¥283.93', r.feasible_count === 744 && near(r.best_cost[0].total_cost, 283.93, 0.02), `${r.feasible_count} / ${r.best_cost[0]?.total_cost}`);
+check('full CNY mode: 1,046 feasible / cheapest ¥283.93', r.feasible_count === 1046 && near(r.best_cost[0].total_cost, 283.93, 0.02), `${r.feasible_count} / ${r.best_cost[0]?.total_cost}`);
 check('full CNY mode: result costs/quota are in CNY', r.currency_unit === 'CNY' && near(r.best_cost[0].quota, 12045.6, 0.5), String(r.best_cost[0]?.quota));
 r = runPeriod({ currency: 'CNY', fxRate: 7.10, budget: 710, quotaRequired: 1500 * 7.10, durationMonths: 12 });
-check('CNY + 12m: 950 feasible / cheapest ¥3,130', r.feasible_count === 950 && near(r.best_cost[0].total_cost, 3130, 0.1), `${r.feasible_count} / ${r.best_cost[0]?.total_cost}`);
+check('CNY + 12m: 1,130 feasible / cheapest ¥3,130', r.feasible_count === 1130 && near(r.best_cost[0].total_cost, 3130, 0.1), `${r.feasible_count} / ${r.best_cost[0]?.total_cost}`);
 r = runPeriod({});
 check('efficiency objectives exist: 10 best_quota_efficiency + 10 best_score_efficiency', r.best_quota_efficiency.length === 10 && r.best_score_efficiency.length === 10);
 check('efficiency: quota_per_cny = 61.2625 for 3×Claude Pro + Opus (top quota efficiency)', near(r.best_quota_efficiency[0].quota_per_cny, 61.2625, 0.01), String(r.best_quota_efficiency[0]?.quota_per_cny));
@@ -288,59 +295,96 @@ check('mix result carries per-model usage breakdown', mixRes.best_cost[0].items[
 const mix50 = core.buildMixLanes(AL, calc.plans, { workType: 'coding_overall', selectedModels: mixSel, modelWeights: { 'claude-opus-5.5': 1, 'claude-sonnet-5.5': 1 } });
 check('mix: equal weights → 50/50 and API $1,209.50', near(mix50.find((l) => l.plan_key === 'claude-pro').monthly_api_usd, 1209.5, 0.02) && mix50.find((l) => l.plan_key === 'claude-pro').mix.models.every((m) => near(m.share, 0.5)));
 const allMix = core.buildMixLanes(AL, calc.plans, { workType: 'coding_overall' });
-check('mix: all models default creates 46 plan mix lanes', allMix.length === 46, String(allMix.length));
+check('mix: all models default creates 51 plan mix lanes', allMix.length === 51, String(allMix.length));
 const allMixRes = core.search(core.preparePeriodData({ ...calc, lanes: allMix }, mixParams), mixParams);
-check('mix default: 191 feasible / cheapest $39.99', allMixRes.feasible_count === 191 && near(allMixRes.best_cost[0].total_cost, 39.99), `${allMixRes.feasible_count}/${allMixRes.best_cost[0]?.total_cost}`);
+check('mix default: 197 feasible / cheapest $39.99', allMixRes.feasible_count === 197 && near(allMixRes.best_cost[0].total_cost, 39.99), `${allMixRes.feasible_count}/${allMixRes.best_cost[0]?.total_cost}`);
 const selLanes = AL.filter((l) => mixSel.includes(l.model_key));
 const selRes = core.search({ ...calc, lanes: selLanes }, { workType: 'coding_overall', modelFilter: 'any', minScore: 65, quotaRequired: 1500, budget: 100, quotaMetric: 'api_usd', mode: 'any', maxAccounts: 4 });
-check('model multi-select: 16 lanes / 10 feasible / cheapest $40, all items in selected set', selLanes.length === 16 && selRes.feasible_count === 10 && near(selRes.best_cost[0].total_cost, 40) && selRes.best_cost[0].items.every((it) => mixSel.includes(it.model_key)), `${selLanes.length}/${selRes.feasible_count}`);
+check('model multi-select: 17 lanes / 17 feasible / cheapest $40, all items in selected set', selLanes.length === 17 && selRes.feasible_count === 17 && near(selRes.best_cost[0].total_cost, 40) && selRes.best_cost[0].items.every((it) => mixSel.includes(it.model_key)), `${selLanes.length}/${selRes.feasible_count}`);
 const plusLanes = calc.lanes.filter((l) => l.plan_key === 'openai-plus');
 const plusMaxApi = Math.max(...plusLanes.map((l) => l.monthly_api_usd));
 check('in-plan comparison: OpenAI Plus has 8 models; max API $428.13; per-model quotas not additive', plusLanes.length === 8 && near(plusMaxApi, 428.13, 0.01) && plusLanes.reduce((s, l) => s + l.monthly_api_usd, 0) > plusMaxApi * 2);
 check('app core exposes buildMixLanes', typeof core.buildMixLanes === 'function');
 
 /* ------------------------------------------------------------------ */
-section('8. Token-only recommendation (pure subscription + optional API pay-as-you-go)');
-const tokenOnlyBase = { workType: 'coding_overall', modelFilter: 'any', minScore: 65, quotaRequired: 0, budget: 100, quotaMetric: 'tokens', mode: 'any', maxAccounts: 4, currency: 'USD', fxRate: 7.1, durationMonths: 1, tokenOnly: true, tokenRequired: 50 };
-const pureRes = core.search({ ...calc, lanes: AL }, { ...tokenOnlyBase, useApi: false });
-const pureBest = pureRes.best_cost[0];
-check('token-only pure: 3,826 feasible / no best_token_cost / cheapest $19.99', pureRes.feasible_count === 3826 && pureRes.best_token_cost.length === 0 && near(pureBest.total_cost, 19.99), `${pureRes.feasible_count}/${pureRes.best_token_cost.length}/${pureBest?.total_cost}`);
-check('token-only pure: Token requirement is NOT a feasibility filter (50 vs 500 same feasible set)', pureRes.feasible_count === core.search({ ...calc, lanes: AL }, { ...tokenOnlyBase, useApi: false, tokenRequired: 500 }).feasible_count && near(pureBest.total_cost, 19.99));
-check('token-only pure: cheapest subscription short 41.66 亿; API preview is not used for ranking', near(pureBest.token_shortfall_tokens / 1e8, 41.658, 0.05) && near(pureBest.effective_cost, 2295.057, 1) && pureBest.api_included === false && pureBest.effective_cost > 100 && pureBest.total_cost <= 100);
-check('token-only pure: every result respects subscription budget; some still have token shortfall', pureRes.results.every((b) => b.total_cost <= 100 + 1e-5) && pureRes.results.some((b) => b.token_shortfall_tokens > 0));
+section('8. 套餐组合 API 补足 Token 额度 + 应用内套餐开关');
+const apiTopupBase = { workType: 'coding_overall', modelFilter: 'any', minScore: 65, quotaRequired: 0, budget: 100, quotaMetric: 'tokens', mode: 'any', maxAccounts: 4, currency: 'USD', fxRate: 7.1, durationMonths: 1, apiTopup: true, tokenRequired: 50 };
+const apiRes = core.search({ ...calc, lanes: AL }, apiTopupBase);
+const apiBest = apiRes.best_cost[0];
+check('API 补足（未勾选预算用完）: 5,110 feasible / best_cost list 10', apiRes.feasible_count === 5110 && apiRes.best_cost.length === 10, `${apiRes.feasible_count}/${apiRes.best_cost.length}`);
+check('API 补足（未勾选预算用完）: best net = subscription $29.98; API adjustment 0; no negative credit', near(apiBest.total_cost, 29.98, 0.02) && near(apiBest.api_adjustment, 0, 0.001) && near(apiBest.effective_cost, 29.98, 0.02), `${apiBest.total_cost}/${apiBest.api_adjustment}/${apiBest.effective_cost}`);
+check('API 补足: effective_cost = total_cost + nonnegative api_adjustment; no negative net costs', apiRes.results.every((b) => b.api_adjustment >= -1e-9 && near(b.effective_cost, b.total_cost + b.api_adjustment, 0.01) && b.effective_cost >= 0) && apiRes.results.some((b) => b.token_shortfall_tokens < 0));
+check('API 补足: result carries token requirement / tokens / flags', apiBest.token_only === true && apiBest.api_included === true && apiBest.api_topup === true && apiBest.api_budget_all === false && near(apiBest.token_required, 50) && apiBest.total_tokens > 0);
+check('API 补足: best_cost sorted by effective cost ascending', apiRes.best_cost.every((b, i, a) => i === 0 || a[i - 1].effective_cost <= b.effective_cost + 1e-9));
+check('API 补足: every feasible result respects subscription budget and net-cost budget', apiRes.results.every((b) => b.total_cost <= 100 + 1e-5 && b.effective_cost <= 100 + 1e-5));
+check('API 补足: only shortfall is topped up; excess tokens are not credited', near(apiBest.token_shortfall_tokens / 1e8, -8.4417, 0.05) && apiBest.api_adjustment === 0);
+const apiAllRes = core.search({ ...calc, lanes: AL }, { ...apiTopupBase, apiBudgetAll: true });
+const apiAllBest = apiAllRes.best_cost[0];
+check('包含API可将预算用完: 5,110 feasible / all net costs = budget $100 / best_cost list 10', apiAllRes.feasible_count === 5110 && apiAllRes.best_cost.length === 10 && apiAllRes.results.every((b) => near(b.effective_cost, 100, 0.01) && near(b.api_adjustment, 100 - b.total_cost, 0.01) && b.api_adjustment >= 0 && b.effective_cost >= 0), `${apiAllRes.feasible_count}/${apiAllBest?.effective_cost}`);
+check('包含API可将预算用完: budget-all flag and net cost identified', apiAllBest.api_budget_all === true && near(apiAllBest.effective_cost, 100, 0.01) && near(apiAllBest.total_cost + apiAllBest.api_adjustment, 100, 0.01));
+check('normal mode: best_cost sorted by subscription cost; best_token_cost empty', runPeriod({}).best_token_cost.length === 0 && runPeriod({}).best_cost.every((b, i, a) => i === 0 || a[i - 1].total_cost <= b.total_cost + 1e-9));
 
-const tokenOnlyParams = { ...tokenOnlyBase, useApi: true };
-const tokenOnlyRes = core.search({ ...calc, lanes: AL }, tokenOnlyParams);
-const tokenBest = tokenOnlyRes.best_token_cost[0];
-check('token-only + API: 2,739 feasible / best_token_cost list 10', tokenOnlyRes.feasible_count === 2739 && tokenOnlyRes.best_token_cost.length === 10, `${tokenOnlyRes.feasible_count}/${tokenOnlyRes.best_token_cost.length}`);
-check('token-only + API: best net cost = subscription $99.43 + API adjustment -$4,436.41', near(tokenBest.total_cost, 99.434, 0.02) && near(tokenBest.api_adjustment, -4436.414, 1) && near(tokenBest.effective_cost, -4336.98, 1), `${tokenBest.total_cost}/${tokenBest.api_adjustment}/${tokenBest.effective_cost}`);
-check('token-only + API: effective_cost = total_cost + api_adjustment; excess tokens = 230.64 亿', near(tokenBest.effective_cost, tokenBest.total_cost + tokenBest.api_adjustment, 0.01) && near(tokenBest.token_shortfall_tokens / 1e8, -230.644, 0.05) && near(tokenBest.token_api_price, 1.923493e-7, 1e-12));
-check('token-only + API: result carries token requirement / tokens / flags', tokenBest.token_only === true && tokenBest.api_included === true && near(tokenBest.token_required, 50) && near(tokenBest.quota, 280.644, 0.05) && tokenBest.total_tokens > 0);
-check('token-only + API: best list sorted by effective cost ascending', tokenOnlyRes.best_token_cost.every((b, i, a) => i === 0 || a[i - 1].effective_cost <= b.effective_cost + 1e-9));
-check('token-only + API: every feasible result respects subscription budget and net-cost budget', tokenOnlyRes.results.every((b) => b.total_cost <= 100 + 1e-5 && b.effective_cost <= 100 + 1e-5));
-check('token-only: API checkbox changes feasible set (3,826 pure vs 2,739 with API)', pureRes.feasible_count === 3826 && tokenOnlyRes.feasible_count === 2739);
-check('token-only: normal mode has empty best_token_cost list', runPeriod({}).best_token_cost.length === 0);
+const appNormalRes = core.search({ ...calc, lanes: AL_APP }, { workType: 'coding_overall', minScore: 65, quotaRequired: 1500, budget: 100, quotaMetric: 'api_usd', mode: 'any', maxAccounts: 4 });
+const appApiRes = core.search({ ...calc, lanes: AL_APP }, apiTopupBase);
+check('app-only toggle: 42 app-only lanes total (39 active + 3 legacy), excluded by default; AL 296 → AL_APP 335', AL.length === 296 && AL_APP.length === 335 && calc.lanes.filter((l) => l.app_only).length === 42);
+check('app-only toggle: normal recommendation 1,010 → 1,156 feasible', appNormalRes.feasible_count === 1156, String(appNormalRes.feasible_count));
+check('app-only toggle: API 补足 recommendation 5,110 → 6,571 feasible', apiRes.feasible_count === 5110 && appApiRes.feasible_count === 6571, `${apiRes.feasible_count}/${appApiRes.feasible_count}`);
+const newFamilies = ['Mimo Desktop', '百度搭子', '妙手CatPaw', '商汤小浣熊', 'Loomy讯飞', 'JoyCode', 'CodeArts', 'OfficeAce', '华为MaaS Token Plan', '国家超算scnet Token plan'];
+check('10 new product families present; 27 tiers; 19 app-only; 8 MaaS/SCNet', newFamilies.every((f) => calc.plans.some((p) => p.group_name.includes(f) || p.provider_code === ({'Mimo Desktop':'xiaomi-desktop','百度搭子':'baidu-dumate','妙手CatPaw':'meituan-catpaw','商汤小浣熊':'sensetime-raccoon','Loomy讯飞':'iflytek-loomy','JoyCode':'jdcloud-joycode','CodeArts':'huawei-codearts','OfficeAce':'huawei-officeace','华为MaaS Token Plan':'huawei-maas','国家超算scnet Token plan':'scnet'})[f])) && calc.plans.filter((p) => p.source_table === 'official-new').length === 27 && calc.plans.filter((p) => p.source_table === 'official-new' && p.app_only).length === 19 && calc.plans.filter((p) => p.source_table === 'official-new' && !p.app_only).length === 8);
+const maasScnetLanes = calc.lanes.filter((l) => ['huawei-maas', 'scnet'].some((k) => l.plan_key.startsWith(k)));
+check('MaaS Token Plan + SCNet Token Plan are always included (64 lanes, app_only=false)', maasScnetLanes.length === 64 && maasScnetLanes.every((l) => l.app_only === 0) && AL.some((l) => l.plan_key === 'huawei-maas-lite') && AL.some((l) => l.plan_key === 'scnet-token-basic'));
+const covData = readJson(path.join(ROOT, 'data', 'supplement', 'model_coverage_extra.json'));
+const covLanes = calc.lanes.filter((l) => l.evidence && String(l.evidence.record_id || '').startsWith('mc-'));
+const covKeys = (plan) => new Set(calc.lanes.filter((l) => l.plan_key === plan).map((l) => l.model_key));
+check('multi-model coverage: 8 plan blocks / 128 added lanes; Claude/GPT/DeepSeek/Gemini/Grok present in named plans', covData.plans.length === 8 && covData.plans.reduce((s, p) => s + p.models.length, 0) === 128 && covLanes.length === 128 && ['anthropic/haiku-5.5', 'gpt-6-luna', 'claude-sonnet-5.5', 'gpt-5.6-luna', 'deepseek-v4-pro', 'gemini-4-argon', 'grok-4.7'].every((k) => covKeys('opencode-go').has(k) || covKeys('commandcode-goat').has(k) || covKeys('opendesign-go').has(k)) && ['anthropic/haiku-5.5', 'gpt-6-luna', 'claude-sonnet-5.5'].every((k) => covKeys('commandcode-goat').has(k)) && ['anthropic/haiku-5.5', 'gpt-6-luna'].every((k) => covKeys('opendesign-go').has(k)) && ['deepseek-flash', 'k3', 'glm-5.3'].every((k) => covKeys('scnet-token-basic').has(k)) && ['glm-5.3', 'k3.1-pro', 'muse-spark-1.3-contributor'].every((k) => covKeys('cline-pass').has(k)) && ['opencode-go', 'cline-pass', 'commandcode-goat', 'opendesign-go', 'scnet-token-basic'].every((k) => calc.plans.find((p) => p.plan_key === k).quota_estimate === 1));
+check('new plan prices/quota anchors', near(calc.plans.find((p) => p.plan_key === 'mimo-desktop-basic').monthly_price, 20) && near(calc.plans.find((p) => p.plan_key === 'baidu-dumate-pro').monthly_price, 85) && near(calc.plans.find((p) => p.plan_key === 'meituan-catpaw-pro').monthly_price, 88) && near(calc.plans.find((p) => p.plan_key === 'sensetime-raccoon-personal').monthly_price, 29.9) && near(calc.plans.find((p) => p.plan_key === 'iflytek-loomy-pro').monthly_price, 29) && near(calc.plans.find((p) => p.plan_key === 'jdcloud-joycode-lite').monthly_price, 40) && near(calc.plans.find((p) => p.plan_key === 'huawei-codearts-light').monthly_price, 39) && near(calc.plans.find((p) => p.plan_key === 'huawei-officeace-elite').monthly_price, 898) && near(calc.lanes.find((l) => l.plan_key === 'huawei-maas-lite').monthly_tokens, 5e7, 1) && near(calc.lanes.find((l) => l.plan_key === 'scnet-token-basic').monthly_tokens, 3.5e7, 1));
 
-const shortLanes = AL.filter((l) => l.plan_key === 'opencode-go');
-const shortPureRes = core.search({ ...calc, lanes: shortLanes }, {
-  workType: 'coding_overall', modelFilter: 'any', minScore: 50, quotaRequired: 0, budget: 100,
-  quotaMetric: 'tokens', mode: 'any', maxAccounts: 1, currency: 'USD', fxRate: 7.1,
-  durationMonths: 1, tokenOnly: true, tokenRequired: 100, useApi: false,
-});
-const shortPureBest = shortPureRes.best_cost[0];
-check('token-only pure shortfall: OpenCode Go 45.9 亿 vs 100 亿; API not included in ranking', shortPureRes.feasible_count === 1 && shortPureRes.best_token_cost.length === 0 && near(shortPureBest.total_cost, 10) && near(shortPureBest.token_shortfall_tokens / 1e8, 54.1, 0.05) && shortPureBest.api_included === false);
-const shortRes = core.search({ ...calc, lanes: shortLanes }, {
-  workType: 'coding_overall', modelFilter: 'any', minScore: 50, quotaRequired: 0, budget: 100,
-  quotaMetric: 'tokens', mode: 'any', maxAccounts: 1, currency: 'USD', fxRate: 7.1,
-  durationMonths: 1, tokenOnly: true, tokenRequired: 100, useApi: true,
-});
-const shortBest = shortRes.best_token_cost[0];
-check('token-only + API shortfall: OpenCode Go 45.9 亿 vs 100 亿 → API top-up +$79.20', shortRes.feasible_count === 1 && near(shortBest.total_cost, 10) && near(shortBest.api_adjustment, 79.2024, 0.02) && near(shortBest.effective_cost, 89.2024, 0.02) && near(shortBest.token_shortfall_tokens / 1e8, 54.1, 0.05), `${shortBest?.total_cost}/${shortBest?.api_adjustment}/${shortBest?.effective_cost}`);
-check('token-only + API shortfall: net cost = subscription + API top-up; API adjustment positive', near(shortBest.effective_cost, shortBest.total_cost + shortBest.api_adjustment, 0.01) && shortBest.api_adjustment > 0);
+const shortLanes = AL.filter((l) => l.plan_key === 'opencode-go' && l.model_key === 'deepseek-v4.1-flash-1214');
+const shortRes = core.search({ ...calc, lanes: shortLanes }, { ...apiTopupBase, minScore: 50, maxAccounts: 1, tokenRequired: 100 });
+const shortBest = shortRes.best_cost[0];
+check('API 补足 shortfall: OpenCode Go 45.9 亿 vs 100 亿 → API top-up +$79.20', shortRes.feasible_count === 1 && near(shortBest.total_cost, 10) && near(shortBest.api_adjustment, 79.2024, 0.02) && near(shortBest.effective_cost, 89.2024, 0.02) && near(shortBest.token_shortfall_tokens / 1e8, 54.1, 0.05), `${shortBest?.total_cost}/${shortBest?.api_adjustment}/${shortBest?.effective_cost}`);
+check('API 补足 shortfall: net cost = subscription + API top-up; API adjustment positive', near(shortBest.effective_cost, shortBest.total_cost + shortBest.api_adjustment, 0.01) && shortBest.api_adjustment > 0);
+const shortAllRes = core.search({ ...calc, lanes: shortLanes }, { ...apiTopupBase, minScore: 50, maxAccounts: 1, tokenRequired: 100, apiBudgetAll: true });
+const shortAllBest = shortAllRes.best_cost[0];
+check('包含API可将预算用完 shortfall: OpenCode Go net cost = budget $100, API = $90', shortAllRes.feasible_count === 1 && near(shortAllBest.total_cost, 10) && near(shortAllBest.api_adjustment, 90, 0.01) && near(shortAllBest.effective_cost, 100, 0.01));
 
-const mixTokenRes = core.search(core.preparePeriodData({ ...calc, lanes: allMix }, { ...tokenOnlyParams, mode: 'mix' }), { ...tokenOnlyParams, mode: 'mix' });
-check('token-only + API works with in-plan multi-model mix lanes', mixTokenRes.feasible_count > 0 && mixTokenRes.best_token_cost.length > 0 && mixTokenRes.best_token_cost.every((b) => b.items.some((it) => it.mix)));
-check('token-only + API result carries per-model mix breakdown when mix lanes are used', mixTokenRes.best_token_cost[0].items.some((it) => it.mix && it.mix.models.length >= 2 && it.mix.models.every((m) => m.used_tokens != null)));
+const mixApiParams = { ...apiTopupBase, mode: 'mix' };
+const mixApiRes = core.search(core.preparePeriodData({ ...calc, lanes: allMix }, mixApiParams), mixApiParams);
+check('API 补足 works with in-plan multi-model mix lanes', mixApiRes.feasible_count > 0 && mixApiRes.best_cost[0].items.some((it) => it.mix));
+check('API 补足 result carries per-model mix breakdown when mix lanes are used', mixApiRes.best_cost[0].items.some((it) => it.mix && it.mix.models.length >= 2 && it.mix.models.every((m) => m.used_tokens != null)));
+
+/* ------------------------------------------------------------------ */
+section('9. Own scoring standard (套餐级 S_i)');
+const own = core.ownStandards(calc, { workType: 'coding_overall' });
+check('own standard: 122 plans with lanes, 42 app-only, DS reference 54.45, sorted by S', own.plans.length === 122 && own.plans.filter((x) => x.app_only).length === 42 && near(own.ds_score, 54.45, 0.01) && own.plans.every((b, i, a) => i === 0 || a[i - 1].S >= b.S - 1e-9) && own.plans.every((b) => isFinite(b.S) && b.S >= 0));
+const ownTop = own.plans[0];
+const ownClaude = own.plans.find((x) => x.plan_key === 'claude-pro');
+check('own standard: Ollama Team top (S 196.11); WorkBuddy INTL Ultra 131.63; Claude Pro cache-mix components/formula', near(ownTop.S, 196.11, 0.1) && ownTop.plan_key === 'ollama-team' && near(own.plans.find((x) => x.plan_key === 'workbuddy-intl-ultra').S, 131.63, 0.1) && ownClaude && near(ownClaude.I, 1.08, 0.001) && near(ownClaude.P, 0.5, 0.001) && near(ownClaude.A, 0.9, 0.001) && near(ownClaude.R, 0.1575, 0.001) && near(ownClaude.T, 0.85) && near(ownClaude.S, 15.344, 0.02) && near(ownClaude.api_price_per_m, 0.8182, 0.001) && near(ownClaude.ds_price_per_m, 0.01395, 0.0001) && near(ownClaude.S, 100 * Math.pow(ownClaude.E, 0.44) * Math.pow(ownClaude.I, 0.14) * Math.pow(ownClaude.A, 0.22) * Math.pow(ownClaude.P, 0.15) * Math.pow(ownClaude.C, 0.05) * (1 - ownClaude.R) * ownClaude.T * ownClaude.hard_multiplier, 0.02));
+check('own standard: quantified official plans have lanes and app-only flag', ['trae-cn-lite', 'trae-intl-pro', 'qoder-cn-pro', 'qoder-global-ultra', 'doubao-work-standard', 'workbuddy-intl-pro', 'cursor-legacy-pro'].every((k) => { const x = own.plans.find((p) => p.plan_key === k); return x && x.app_only === 1 && x.effective_tokens > 0 && x.S > 0; }) && calc.plans.filter((p) => p.official_only).length === 0);
+const ownModelFiltered = core.ownStandards(calc, { workType: 'coding_overall', models: ['claude-opus-5.5'] });
+check('own standard: models filter restricts main model; legacy flag present', ownModelFiltered.plans.length > 0 && ownModelFiltered.plans.every((x) => x.main_model_key === 'claude-opus-5.5') && own.plans.some((x) => x.legacy === 1) && own.plans.filter((x) => x.legacy === 1).length === 6);
+
+/* ------------------------------------------------------------------ */
+section('10. Equalization (智能均等化 / 额度等效化)');
+const eqBase = { workType: 'coding_overall', minScore: 65, quotaRequired: 1500, budget: 100, quotaMetric: 'api_usd', mode: 'any', maxAccounts: 4, currency: 'USD', fxRate: 7.1, durationMonths: 1 };
+const eqSmart = core.search({ ...calc, lanes: AL }, { ...eqBase, smartEqual: true });
+const eqSmartBest = eqSmart.best_cost[0];
+check('smart equalization: 449 feasible; weighted ranking score used instead of max', eqSmart.feasible_count === 449 && eqSmartBest.signature === 'claude-pro__opus-5-5*1|google-ai-pro__gemini-4-neon*1' && near(eqSmartBest.ranking_score, 68.674, 0.02) && near(eqSmartBest.max_score, 70.01, 0.01) && eqSmartBest.smart_equal === true && near(eqSmartBest.score_per_cny, eqSmartBest.ranking_score / eqSmartBest.cost_cny, 0.0001), `${eqSmart.feasible_count}/${eqSmartBest.ranking_score}`);
+const eqQuota = core.search({ ...calc, lanes: AL }, { ...eqBase, quotaEquivalent: true });
+const eqQuotaBest = eqQuota.best_cost[0];
+check('quota equivalentization: 1,317 feasible; equivalent quota > raw quota and quota/cny uses equivalent', eqQuota.feasible_count === 1317 && eqQuotaBest.signature === 'claude-pro__opus-5-5*1|minimax-cn-go__minimax-m3-1-flash*1' && near(eqQuotaBest.total_cost, 27.2989, 0.01) && near(eqQuotaBest.quota_raw, 1270.135, 1) && near(eqQuotaBest.quota, 1808.152, 0.1) && near(eqQuotaBest.quota_per_cny, 66.235, 0.02) && eqQuotaBest.quota_equivalent === true, `${eqQuota.feasible_count}/${eqQuotaBest.quota}/${eqQuotaBest.quota_raw}`);
+const eqBoth = core.search({ ...calc, lanes: AL }, { ...eqBase, smartEqual: true, quotaEquivalent: true });
+check('both equalizations: 711 feasible; both ranking/quota use transformed values', eqBoth.feasible_count === 711 && near(eqBoth.best_cost[0].total_cost, 27.2989, 0.01) && near(eqBoth.best_cost[0].quota, 1808.152, 0.1) && near(eqBoth.best_cost[0].ranking_score, 68.418, 0.02) && eqBoth.best_cost[0].smart_equal === true && eqBoth.best_cost[0].quota_equivalent === true);
+
+/* ------------------------------------------------------------------ */
+section('11. Single-platform multi-account mode');
+const platformBase = { workType: 'coding_overall', minScore: 65, quotaRequired: 1500, budget: 100, quotaMetric: 'api_usd', mode: 'platform', maxAccounts: 4, currency: 'USD', fxRate: 7.1, durationMonths: 1 };
+const planProvider = new Map(calc.plans.map((p) => [p.plan_key, p.provider_code]));
+const platformRes = core.search({ ...calc, lanes: AL }, platformBase);
+check('platform mode: 14 feasible; every combo stays within one platform; repeats allowed', platformRes.feasible_count === 14 && platformRes.results.every((b) => new Set(b.items.map((it) => planProvider.get(it.plan_key))).size === 1) && platformRes.results.some((b) => b.items.length > 1 && new Set(b.items.map((it) => it.plan_key)).size === 1));
+const openaiLanes = AL.filter((l) => l.provider_code === 'openai');
+const openaiPlatform = core.search({ ...calc, lanes: openaiLanes }, { ...platformBase, budget: 150 });
+check('platform mode: OpenAI Plus + Pro 100 supported; no cross-platform result', openaiPlatform.results.some((b) => b.items.some((it) => it.plan_key === 'openai-plus') && b.items.some((it) => it.plan_key === 'openai-pro-100')) && openaiPlatform.results.every((b) => b.items.every((it) => planProvider.get(it.plan_key) === 'openai')));
 
 /* ------------------------------------------------------------------ */
 db.close();

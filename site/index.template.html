@@ -105,15 +105,24 @@
           </div>
 
           <div class="field">
-            <div class="field-label"><span class="lab">推荐方式</span><span class="hint">Recommendation</span></div>
-            <div class="seg" id="recModeSeg" role="group" aria-label="推荐方式">
-              <button type="button" class="active" data-rec="plan">套餐组合</button>
-              <button type="button" data-rec="token">只按 Token 计算</button>
+            <div class="field-label"><span class="lab">套餐组合</span><span class="hint">Plan mix</span></div>
+            <label class="check-row"><input type="checkbox" id="apiTopup"><span><b>推荐时也以 API 补足 Token 额度</b><small>勾选后采用 Token 口径：预算筛选只约束订阅费与 API 调整后净成本；API 只补足到「额度要求中的 Token 上限」，不预先把 Token 需求当作套餐可行性筛选。未勾选时保持原有套餐组合口径（按所选额度和智能门槛筛选，不计 API）。</small></span></label>
+            <div id="apiBudgetAllField" hidden style="margin-top:9px">
+              <label class="check-row"><input type="checkbox" id="apiBudgetAll"><span><b>包含API时可将预算用完</b><small>勾选后：API 将预算剩余部分用完，净成本 = 预算（套餐订阅费 + API 用剩余预算）；未勾选时：API 只补足 Token 缺口，不把剩余预算全部花掉，也不把多余 Token 折算为负数。</small></span></label>
             </div>
-            <p class="help" id="recModeHelp">默认：按套餐订阅费与额度/智能门槛筛选组合。</p>
-            <div id="useApiField" hidden style="margin-top:9px">
-              <label class="check-row"><input type="checkbox" id="useApi"><span><b>使用 API（按需付费）</b><small>未勾选：纯订阅推荐，Token 需求单独展示、不作为套餐筛选；勾选：Token 缺口按相应模型的 API 价补差、超出按 API 价折算，并把净成本计入排序与预算检查。</small></span></label>
-            </div>
+            <p class="help" id="apiTopupHelp">默认关闭：纯套餐组合推荐。打开后可用 API 补足 Token 缺口；未勾选「包含API时可将预算用完」时只补差，净成本不会为负。</p>
+          </div>
+
+          <div class="field">
+            <div class="field-label"><span class="lab">评分口径</span><span class="hint">Equalization</span></div>
+            <label class="check-row"><input type="checkbox" id="smartEqual"><span><b>智能均等化</b><small>勾选后：多套餐组合的「智能分」「每¥1智能最强」「每¥1效率」按各套餐内用于计算的模型的额度加权平均；不勾选：沿用最高分（单一强模型可拉高组合分）。</small></span></label>
+            <label class="check-row" style="margin-top:8px"><input type="checkbox" id="quotaEquivalent"><span><b>额度等效化</b><small>勾选后：多套餐组合的「额度」「每¥1额度最大」「每¥1效率」以组合内用于计算的模型的最低智能分为基准，各模型额度 × (智能分/最低智能分) 后求和；不勾选：沿用原始额度相加。</small></span></label>
+          </div>
+
+          <div class="field">
+            <div class="field-label"><span class="lab">应用内套餐</span><span class="hint">App-only plans</span></div>
+            <label class="check-row"><input type="checkbox" id="includeAppOnly"><span><b>推荐时计入只能应用内使用的套餐</b><small>默认关闭。打开后才把 Mimo Desktop、百度搭子、妙手CatPaw、商汤小浣熊、Loomy讯飞、JoyCode、CodeArts、OfficeAce 纳入推荐；这些套餐仅可在各自应用内使用，不能接入 API。华为 MaaS Token Plan、国家超算 SCNet Token Plan 不受此开关影响。</small></span></label>
+            <p class="help" id="appOnlyHelp">8 个产品族的应用内套餐默认不参与推荐；打开后按应用内用量估算值纳入，估算口径见套餐说明。</p>
           </div>
 
           <div class="field">
@@ -136,12 +145,15 @@
             </select>
             <p class="help">预算与额度要求仍按<b>每月</b>填写；结果顶部会汇总订阅期总额，并按官方可用的季付/年付价格取最低总价。</p>
             <div id="fxField" hidden style="margin-top:10px">
-              <div class="field-label"><label for="fxRate">USD → CNY 汇率</label><span class="hint">可调</span></div>
+              <div class="field-label"><label for="fxRate">USD → CNY 汇率</label><span class="hint">可调 · 支持小数</span></div>
               <div class="range-row">
                 <span class="quota-suffix">1 USD =</span>
-                <input type="number" id="fxRate" class="num-chip" min="1" max="20" step="0.01" value="7.10" aria-label="美元兑人民币汇率">
+                <input type="text" inputmode="decimal" id="fxRate" class="num-chip" value="6.70" aria-label="美元兑人民币汇率" autocomplete="off">
                 <span class="quota-suffix">CNY</span>
+                <button type="button" class="ghost-btn" id="fxSync" title="从公开外汇 API 获取最新 USD/CNY">同步最新汇率</button>
               </div>
+              <label class="check-row" style="margin-top:7px"><input type="checkbox" id="fxAuto" checked><span><b>自动使用公开 API 汇率</b><small>来源 Frankfurter（ECB 参考汇率）；页面加载时自动同步，失败则保留当前/默认 6.70。手动输入会切回手动模式。</small></span></label>
+              <p class="help" id="fxStatus">默认 1 USD = 6.70 CNY；自动模式会尝试同步公开 API。</p>
               <p class="help">仅用于全人民币换算（顶栏 ¥ CNY）；CN 原生人民币套餐直接使用官方人民币价。</p>
             </div>
           </div>
@@ -151,6 +163,7 @@
             <div class="mode-cards" role="radiogroup" aria-label="组合方式">
               <label class="mode-card"><input type="radio" name="mode" value="any" checked><b>自由组合</b><small>多套餐混搭，同款套餐也可多开账号</small></label>
               <label class="mode-card"><input type="radio" name="mode" value="repeat"><b>单一套餐 · 多账号</b><small>只买一种套餐，可买 1–N 份（不同账号）</small></label>
+              <label class="mode-card"><input type="radio" name="mode" value="platform"><b>单平台 · 多账号</b><small>同一平台下可组不同或相同套餐，如 GPT Plus + GPT Pro；不得跨平台</small></label>
               <label class="mode-card"><input type="radio" name="mode" value="single"><b>只买一份</b><small>只看单个套餐能否独立达标</small></label>
               <label class="mode-card"><input type="radio" name="mode" value="mix"><b>单套餐内多模型</b><small>一个账号使用一个套餐内的多种模型，按权重分配；各模型用量单独统计</small></label>
             </div>
@@ -173,7 +186,7 @@
 
           <div class="control-foot">
             <button type="button" class="ghost-btn" id="resetBtn">恢复默认参数</button>
-            <span class="auto-note">参数变化自动重算</span>
+            <span class="auto-note" title="参数自动保存在当前浏览器的 LocalStorage，刷新后恢复；更换浏览器/清除站点数据会丢失；恢复默认参数会覆盖保存值">参数变化自动重算 · LocalStorage 本地保存</span>
           </div>
         </aside>
 
@@ -328,7 +341,7 @@
       <button type="button" class="btn-mini" id="modelPickerActiveBtn">仅当前工作类型可用</button>
       <button type="button" class="btn-mini" id="modelPickerNoneBtn">清空</button>
     </div>
-    <p class="picker-note">勾选的模型才会参与优化。普通模式（自由组合 / 单一套餐多账号 / 只买一份）下，每个账号仍认领一个模型，多个模型在不同账号间配比；<b>“单套餐内多模型”</b>模式下，一个账号在同一套餐内按权重混合多个模型。权重仅在单套餐内多模型模式生效；份额会归一化。</p>
+    <p class="picker-note">勾选的模型才会参与优化。普通模式（自由组合 / 单一套餐多账号 / 单平台多账号 / 只买一份）下，每个账号仍认领一个模型，多个模型在不同账号间配比；<b>“单套餐内多模型”</b>模式下，一个账号在同一套餐内按权重混合多个模型。权重仅在单套餐内多模型模式生效；份额会归一化。</p>
     <div class="model-picker-list" id="modelPickerList"></div>
     <div class="modal-foot">
       <span id="modelPickerCount"></span>

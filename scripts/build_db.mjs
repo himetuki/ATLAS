@@ -305,6 +305,8 @@ CREATE TABLE plans (
   promo_note TEXT,
   billing_options_json TEXT,
   official_only INTEGER DEFAULT 0,
+  app_only INTEGER DEFAULT 0,
+  quota_estimate INTEGER DEFAULT 0,
   quota_note TEXT,
   status TEXT,
   latest_source_date TEXT,
@@ -400,6 +402,10 @@ CREATE TABLE calculator_lanes (
   legacy INTEGER DEFAULT 0,
   retiring INTEGER DEFAULT 0,
   in_calculator INTEGER DEFAULT 1,
+  app_only INTEGER DEFAULT 0,
+  quota_estimate INTEGER DEFAULT 0,
+  quota_basis TEXT,
+  quota_note TEXT,
   api_derived INTEGER DEFAULT 0,
   api_basis TEXT,
   model_key TEXT,
@@ -539,8 +545,8 @@ try {
 
   insertMany('eval_profiles', ['profile_id', 'group_name', 'model_id', 'task', 'effort', 'api_dollars', 'duration_ms', 'sample_count', 'duration_basis', 'evidence_hash', 'call_set_hash', 'result_id', 'source_snapshot_hash', 'raw_json'], dataset.eval_profiles);
 
-  insertMany('plans', ['plan_key', 'group_name', 'provider_code', 'raw_plan_label', 'plan_name', 'region', 'note', 'price_note', 'recommended', 'catalog_order', 'is_catalog', 'tier', 'legacy', 'legacy_note', 'in_calculator', 'source_table', 'monthly_price', 'currency', 'monthly_subscription_usd', 'cny_monthly_price', 'promo_flag', 'promo_note', 'billing_options_json', 'official_only', 'quota_note', 'status', 'latest_source_date', 'source_urls_json', 'raw_plan_keys_json'],
-    dataset.plans.map((p) => ({ ...p, recommended: p.recommended ? 1 : 0, is_catalog: p.is_catalog ? 1 : 0, legacy: p.legacy ? 1 : 0, in_calculator: p.in_calculator === 0 ? 0 : 1, official_only: p.official_only ? 1 : 0 })));
+  insertMany('plans', ['plan_key', 'group_name', 'provider_code', 'raw_plan_label', 'plan_name', 'region', 'note', 'price_note', 'recommended', 'catalog_order', 'is_catalog', 'tier', 'legacy', 'legacy_note', 'in_calculator', 'source_table', 'monthly_price', 'currency', 'monthly_subscription_usd', 'cny_monthly_price', 'promo_flag', 'promo_note', 'billing_options_json', 'official_only', 'app_only', 'quota_estimate', 'quota_note', 'status', 'latest_source_date', 'source_urls_json', 'raw_plan_keys_json'],
+    dataset.plans.map((p) => ({ ...p, recommended: p.recommended ? 1 : 0, is_catalog: p.is_catalog ? 1 : 0, legacy: p.legacy ? 1 : 0, in_calculator: p.in_calculator === 0 ? 0 : 1, official_only: p.official_only ? 1 : 0, app_only: p.app_only ? 1 : 0, quota_estimate: p.quota_estimate ? 1 : 0 })));
 
   insertMany('subscription_rows', [
     'record_id', 'plan_key', 'group_name', 'provider_code', 'raw_plan_label', 'plan_label_zh', 'plan_label_en',
@@ -556,11 +562,13 @@ try {
   const calcLanes = JSON.parse(fs.readFileSync(path.join(PROC, 'calculator_data.json'), 'utf8')).lanes;
   insertMany('calculator_lanes', [
     'lane_id', 'plan_key', 'plan_name', 'group_name', 'provider_code', 'region', 'plan_order',
-    'tier', 'legacy', 'retiring', 'in_calculator', 'api_derived', 'api_basis', 'model_key', 'model_name',
+    'tier', 'legacy', 'retiring', 'in_calculator', 'app_only', 'quota_estimate', 'quota_basis', 'quota_note', 'api_derived', 'api_basis', 'model_key', 'model_name',
     'price_usd', 'native_price', 'currency', 'monthly_api_usd', 'monthly_tokens', 'weekly_tokens', 'five_hour_tokens',
     'scores_json', 'api_ref_json', 'evidence_json', 'plan_note', 'plan_promo_flag', 'plan_promo_note', 'evidence_record_id',
   ], calcLanes.map((l) => ({
     ...l,
+    app_only: l.app_only ? 1 : 0,
+    quota_estimate: l.quota_estimate ? 1 : 0,
     scores_json: JSON.stringify(l.scores),
     api_ref_json: JSON.stringify(l.api_ref),
     evidence_json: JSON.stringify(l.evidence),

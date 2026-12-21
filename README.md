@@ -11,10 +11,10 @@
 
 | 文件 | 说明 |
 | --- | --- |
-| [`site/index.html`](site/index.html) | 单文件 HTML（约 2.0 MB）：计算器 + 套餐全景 + 10,184 条 API 价目 + 9 类智能榜 + 数据来源与 SQL 示例。离线可用，无外部请求。 |
-| [`db/ai_pricing.db`](db/ai_pricing.db) | SQLite 主数据库（约 33 MiB，19 张表 + 2 个视图）：API 全字段报价、95 个目录套餐（72 实测 + 23 官方目录）、170 条套餐×模型 lane、评测、Harness、官方补充价、原始文档快照。 |
+| [`site/index.html`](site/index.html) | 单文件 HTML（约 2.50 MB）：计算器 + 套餐全景 + 10,184 条 API 价目 + 9 类智能榜 + 数据来源与 SQL 示例。离线可用，无外部请求。 |
+| [`db/ai_pricing.db`](db/ai_pricing.db) | SQLite 主数据库（约 34.0 MiB，19 张表 + 2 个视图）：API 全字段报价、122 个目录套餐（72 实测 + 23 已量化官方目录 + 27 新收录官方档位）、349 条套餐×模型 lane、评测、Harness、官方补充价、原始文档快照。 |
 | [`data/processed/dataset.json`](data/processed/dataset.json) | 去除重型 API 表后的分析数据集：套餐、额度行、榜单配置、模型分数、工作负载画像。 |
-| [`data/processed/calculator_data.json`](data/processed/calculator_data.json) | 计算器紧凑数据集：95 个目录套餐、170 条 lane、70 个模型、9 个工作类型；含促销/周期价/原生人民币价字段。 |
+| [`data/processed/calculator_data.json`](data/processed/calculator_data.json) | 计算器紧凑数据集：122 个目录套餐、349 条 lane、70 个模型、9 个工作类型；含促销/周期价/原生人民币价/`app_only`/`quota_estimate` 字段与 `own_standard` 参数。 |
 | [`data/processed/api_offers.ndjson`](data/processed/api_offers.ndjson) 等 | 流式导出：`api_offers`（10,184）、`api_price_tiers`（1,147）、`api_canonical_models`（1,571）、`api_providers`（330）。 |
 | [`data/raw/`](data/raw/) | 全部原始快照与 `_fetch_manifest.json`（URL、抓取时间、字节数、SHA-256）。 |
 | [`data/supplement/`](data/supplement/) | 官方定价核验原始结果（west 79 条 + cn 131 条 + extra 23 条 = 233 条）与合并结果（107 条当前月付标准价）。 |
@@ -24,6 +24,11 @@
 | [`docs/VERIFICATION.md`](docs/VERIFICATION.md) | 自动校验与浏览器端到端验证记录。 |
 | [`docs/LIVE_DATA.md`](docs/LIVE_DATA.md) | 在线刷新可行性矩阵、CORS 实测、浏览器合并规则与 Node 全量重建方式。 |
 | [`docs/GITHUB_PAGES.md`](docs/GITHUB_PAGES.md) | GitHub Pages + Actions 部署/定时更新说明、首次启用步骤与边界。 |
+| [`docs/supplement-new.md`](docs/supplement-new.md) | 新收录 10 个产品族 / 27 档：价格、额度、应用内开关、估算口径与来源。 |
+| [`docs/own_standard.md`](docs/own_standard.md) | 自有计算标准 S_i：公式操作化、额度/速度/限速/降智/并发/透明度参数与来源、限制。 |
+| [`docs/supplement-quant.md`](docs/supplement-quant.md) | 原 23 个官方目录套餐的量化结果、积分/Credits/Dollar Usage/算力点→Token 依据与来源。 |
+| [`docs/supplement-coverage.md`](docs/supplement-coverage.md) | 多模型套餐模型覆盖补齐：OpenCode Go、Cline Pass、Command Code GOAT、OpenDesign Go、SCNet 的模型表、额度折算与来源。 |
+| [`data/supplement/own_standard.json`](data/supplement/own_standard.json) | 自有标准参数：参考常量、模型速度、provider 风险/并发/透明度、plan 覆写；可调整后重建。 |
 | [`.github/workflows/pages.yml`](.github/workflows/pages.yml) | GitHub Actions：每日/手动抓取重建 → verify → 发布 `site/` 到 Pages。 |
 | [`scripts/refresh_all.mjs`](scripts/refresh_all.mjs) | Node 全量刷新编排：抓取 → 解码 → 重建 DB/HTML → verify；可接任务计划程序/cron。 |
 
@@ -38,11 +43,11 @@
 | 规范模型（models.dev 去重） | 1,571 |
 | 阶梯 / 上下文档位价 | 1,147 |
 | ModelDial 实测套餐（当前目录） | 72（41 主力 + 31 多模型平台扩展） |
-| 官方目录套餐（不计入优化器） | 23（Trae 8、Qoder 6、豆包工作 3、WorkBuddy 国际 3、Cursor 旧版 3） |
-| 套餐目录合计 / 套餐组总数（含历史） | 95 / 184 |
-| 套餐×模型额度记录 | 305（核心 251 + 扩展 39 + 1214 镜像 15） |
-| 计算器 lane | 170（158 在役：154 已评分 + 4 未评分 Composer；另有 8 下线、3 旧 Grok、1 团队） |
-| DeepSeek V4.1 Flash 1214 镜像 lane | 15（1017 lane 16，含 1 个团队） |
+| 官方目录套餐（已补足量化，不再仅目录） | 23（Trae 8、Qoder 6、豆包工作 3、WorkBuddy 国际 3、Cursor 旧版 3）；全部加入计算但为 `app_only` |
+| 套餐目录合计 / 套餐组总数（含历史） | 122 / 211 |
+| 套餐×模型额度记录 | 484（核心 251 + 扩展 39 + 1214 镜像 15 + 新收录 27 + 官方目录补量化 23 + 团队/镜像 1 + 多模型覆盖补齐 128） |
+| 计算器 lane | 349（默认在役 296：292 已评分 + 4 未评分 Composer；另 42 应用内套餐默认排除、8 下线、6 旧订阅；应用内与旧订阅有重叠） |
+| DeepSeek V4.1 Flash 1214 镜像 lane | 26（1017 lane 20，含团队/覆盖补齐） |
 | 评测配置 / 模型×能力最高分 | 361 / 545 |
 | 能力维度（工作类型） | 9 |
 | 官方定价补充条目 | 233（107 条当前月付标准价展示在页面） |
@@ -96,13 +101,16 @@ ModelDial 公开数据许可为 **CC BY 4.0**（见 `/data-license`），使用�
 8. **Trae / Qoder / 豆包工作 / WorkBuddy 国际版 / Cursor 旧版补齐为官方目录**：Trae CN Lite/Pro/Pro+/Ultra 单月 ¥49/¥99/¥239/¥699（连续包月 ¥45/¥89/¥219/¥629，付费新客首月 Lite ¥39 / Pro ¥69，年付 ¥490/¥990/¥2,390/¥6,990）；Trae International $8/$20/$60/$200（年付 $80/$200/$600/$2,000）；Qoder CN ¥59/¥169、Qoder Global $10/$20/$60/$200；豆包订阅 ¥68/¥200/¥500（5×/20×/50× 免费版额度）；WorkBuddy 国际 Pro/Pro+/Ultra 连续包月 $10/$25/$100、年付 $96/$240/$960；Cursor 旧版 Pro/Pro+/Ultra $20/$60/$200（legacy）。这些套餐官方只公布 Credits / Dollar Usage / 免费版倍数，**不进入优化器**，但可在套餐全景查看、在套餐多选器里看到并标灰。详见 [supplement-extra.md](docs/supplement-extra.md)。
 9. **DeepSeek-V4.1-Flash-1214 补入计算器**：ModelDial 当前订阅页只给 1017 的实测 Token；本库给 15 个 DeepSeek 套餐增加 1214 模型档（`model_key = deepseek-v4.1-flash-1214`），Token 额度镜像 1017 实测值，评分用 1214 已达榜成绩（编程 54.45、写作 77.58），API 等值按 DeepSeek 1214 直连价（输入 $0.15 / 输出 $0.60 / 缓存读 $0.003 每百万）与参考编码负载（93% 缓存读、6.7% 未缓存输入、0.3% 输出，混合约 $0.01464/M）折算。1017 与 1214 扩展套餐因此都能在默认 API 口径下参与；1214 额度属镜像估算，已在 lane evidence 与文档注明。
 10. **WorkBuddy CN / 阿里云百炼 / 火山方舟改用原生人民币价**：WorkBuddy CN ¥70/¥140/¥700、阿里云百炼 ¥39/¥79/¥139/¥312（Pro 已按官方 2026-11-09 降价）、火山方舟 Coding Plan ¥40/¥200；同时保留美元参考价。火山方舟补入官方季付 9.7 折（¥116.4/¥582）与年付 9.5 折（¥456/¥2,280，活动至 2028-05-19，仅首个周期）。
-11. **新增计算器能力**：全站 USD/CNY 币种切换（默认 1 USD = 7.10 CNY，可调，CN 原生套餐直接用官方人民币价）、1/3/6/12/24 个月订阅时长（按官方季付/年付总额取最低组合）、套餐多选器（按厂商/套餐/模型搜索，可全选/清空/仅当前在役）、促销标记（有优惠 / 未见新订阅优惠 / 优惠待核实）与套餐全景优惠筛选、每¥1额度最大与每¥1智能最强两个新排序目标。
+11. **新增计算器能力**：全站 USD/CNY 币种切换（默认 1 USD = 6.70 CNY；CNY 下可用公开 API 同步最新汇率，也可直接输入小数如 6.71）、1/3/6/12/24 个月订阅时长（按官方季付/年付总额取最低组合）、套餐多选器（按厂商/套餐/模型搜索，可全选/清空/仅当前在役）、促销标记（有优惠 / 未见新订阅优惠 / 优惠待核实）与套餐全景优惠筛选、每¥1额度最大与每¥1智能最强两个新排序目标。
 12. **订阅时长与优惠数据**：GLM（季 8 折/年 7 折）、Kimi（年付 ¥948/¥1,908/¥6,708/¥13,428）、MiniMax（年付 10 个月价）、StepFun（季/年价）、MiMo（首购 88 折/年付 88 折/夜间 0.8×）、X Subscription 年付、WorkBuddy CN 年付、火山方舟季/年付已写入 `billing_options`；没有季/年价的套餐按月度价累加，不编造折扣。
 13. **模型多选与单套餐内多模型**：模型范围从单选升级为多选（28 个可选模型，可设置相对权重）。普通模式下所选模型只限制候选集合，不同账号/套餐之间可混搭；新增“单套餐内多模型”模式，一个账号使用同一套餐内的多个模型，按权重归一化为份额，单模型用量 = 份额 × 单模型全量额度，套餐合计额度为各模型用量之和（共享池不重复相加）。每个多模型结果展示套餐内各模型的用量、全量额度、Token、得分与份额；套餐全景每张实测卡片可展开“套餐内模型用量与比较”，按当前工作类型在套餐内模型之间比较 API 等值、Token、得分与相对最高额度。
-14. **只按 Token 计算推荐（纯订阅 / 使用 API 双口径）**：在原有套餐组合推荐之外新增“只按 Token 计算”推荐方式，并提供“使用 API（按需付费）”复选框。
-    - **Token 需求与预算筛选分开**：该方式下预算只约束套餐订阅费；Token 需求单独展示，不作为套餐可行性筛选。未勾选“使用 API”时保持纯订阅推荐口径（按订阅费排序），Token 总量与需求只做比较/提示；当预算内纯订阅推荐已完成但 Token 总量仍不足时，即“预算较多”场景，页面会提示可勾选“使用 API”。
-    - **勾选“使用 API”后**：Token 缺口按组合 Token 加权 API 价补差；套餐 Token 超出实际需求时，多余 Token 按 API 价折算为负数抵扣。净成本 = 订阅费 + API 调整；只有订阅费与净成本都 ≤ 预算时才进入“只按 Token 计算”列表，并按净成本升序。
-    - 示例：默认 50 亿 Token、$100 预算、编程 ≥65。未使用 API：3,826 种可行，纯订阅最省 $19.99（Token 8.3 亿，缺口 41.7 亿）；使用 API：2,739 种可行，净成本最低 -$4,336.98（订阅 $99.43 - 多余 Token 折算 $4,436.41）。仅 OpenCode Go、需求 100 亿：纯订阅 $10（缺口 54.1 亿）；使用 API 后 $10 + $79.20 = $89.20 净成本。
+14. **「套餐组合」下新增「推荐时也以 API 补足 Token 额度」**：移除原来的「只按 Token 计算」推荐方式；不再有独立的 Token 筛选模式或第 6 个标签页。
+    - **未勾选**：保持原有套餐组合口径，按所选额度（API 等值 / Token）与智能门槛筛选，预算只约束订阅费，不计 API。
+    - **勾选**：自动切到 Token 口径；Token 需求不先作为套餐可行性筛选；组合订阅费必须 ≤ 预算。API 只补足到「额度要求中的 Token 上限」：未勾选「包含API时可将预算用完」时，只对 Token 缺口补差，套餐超出需求不产生负数抵扣，净成本 = 订阅费 + API 补差，且订阅费与净成本都 ≤ 预算；勾选「包含API时可将预算用完」时，API 用掉预算剩余部分，净成本 = 预算（订阅费 + API 剩余预算），净成本不会为负。“最省钱”按净成本排序。默认参数下：未勾选 API 补足 601 种可行、最省 $39.99；勾选 API 补足且 50 亿 Token、$100 预算、编程 ≥65 时 3,113 种可行，未勾选预算用完时最省净成本 **$29.98**（API 补差 $0），勾选预算用完时所有方案净成本 = **$100**。仅 OpenCode Go、需求 100 亿：未勾选预算用完 $10 + $79.20 = $89.20；勾选预算用完 = $100（API 用剩余 $90）。
+15. **新增 10 个产品族 / 27 个官方档位 + 原 23 个官方目录补足量化**：Mimo Desktop（4）、百度搭子（2）、妙手CatPaw（1）、商汤小浣熊（1）、Loomy讯飞（1）、JoyCode（2）、CodeArts（4）、OfficeAce（4）为**仅应用内使用**，默认不参与推荐；勾选「推荐时计入只能应用内使用的套餐」后才纳入（19 条 lane）。华为 MaaS Token Plan（4，官方 Tokens）与国家超算 SCNet Token Plan（4，官方 Credits）不在该开关条件内，始终参与（8 条 lane）。原 Trae（8）、Qoder（6）、豆包工作（3）、WorkBuddy 国际（3）、Cursor 旧版（3）共 23 个「仅目录」官方套餐已补足量化并加入计算（`app_only=1`、`quota_estimate=1`，默认需勾选应用内套餐开关；Cursor 旧版还需勾选旧订阅）；Ollama Team（897 亿 Token/月）也补入计算，但仍标注团队共享。`official_only_plans` 现为 0。量化依据与来源见 [supplement-new.md](docs/supplement-new.md)、[supplement-quant.md](docs/supplement-quant.md)。
+16. **新增「按照自有计算标准」排序（套餐级 S_i）**：按 `S_i = 100 × E^0.44 × I^0.14 × A^0.22 × P^0.15 × C^0.05 × (1−R) × T` 评估套餐。e_cost 按**模型 API 价 + 87.1% 缓存输入 / 12.1% 未缓存输入 / 0.8% 输出**计算；等效 DeepSeek 用 **95% 缓存命中**（4.2% 输入 + 0.8% 输出），DS 混合参考价约 $0.01395/M。速度、限速、降智、并发、透明度采用公开报告 + provider 级保守估算（可调整 `data/supplement/own_standard.json`）；来源见 [own_standard.md](docs/own_standard.md)。**该标签先按当前参数筛选再按 S_i 排序**：预算（套餐月费）、智能门槛、额度要求（当前口径）、工作类型、模型/套餐选择、应用内套餐与旧订阅开关都会在排序前生效；核心池 122 个套餐，默认参数下筛选后 3 个（首选 S≈21.90）。放宽预算/额度/门槛或打开开关后才会出现 Ollama Team（S≈196.11）、WorkBuddy 国际 Ultra（S≈131.63）等大额度套餐。
+17. **新增「智能均等化」「额度等效化」复选框**：勾选「智能均等化」后，多套餐组合的智能分、每¥1智能最强、每¥1效率按各模型档位的额度加权平均（不再由单一强模型拉高）；勾选「额度等效化」后，组合额度按组合内最低智能分作基准，各模型额度 ×（模型智能分 / 最低分）后求和（Token 口径按 Token 额度；API 口径同理按 API 等值额度），并用于额度/每¥1额度效率排序与额度门槛。均不勾选时保持既有最高分/原始额度相加算法。
+18. **多模型套餐模型覆盖补齐**：OpenCode Go、Cline Pass、Command Code GOAT、OpenDesign Go、SCNet 国家超算 5 个产品共 8 个套餐块新增 128 条模型 lane，覆盖 Claude Haiku/Sonnet、GPT-6/5.6 Luna、Gemini、Grok、DeepSeek、GLM、Kimi、Qwen、MiniMax、MiMo 等；不覆盖原有 ModelDial 实测 DeepSeek/GLM lane。OpenCode Go 使用官方模型目录与 per-model monthly usage；Cline/Command/OpenDesign 按实测 DeepSeek 共享额度与模型参考价估算；SCNet 按官方 Credits 示例估算。详见 [supplement-coverage.md](docs/supplement-coverage.md)。
 
 > 注意：ModelDial 主表里的 Kimi 四档是**中国站人民币价折美元**；国际站 $19/$39/$99/$199 作为官方补充记录，不与主表混用。GLM、MiMo、MiniMax、StepFun 的国内/国际分档均按原地区保留。全人民币模式下，CN 原生套餐使用官方人民币价，USD 套餐按可调汇率换算。
 
@@ -129,18 +137,21 @@ ModelDial 公开数据许可为 **CC BY 4.0**（见 `/data-license`），使用�
 - **组合最高智能** = 组合内所有 lane 在工作类型上的最高分（难题交给最强模型）。
 - **合计额度** = 各账号额度相加；**月支出** = 各账号月费相加（≤ 预算）；订阅期总额 = 每月预算 × 时长，逐套餐按可用季付/年付周期取最低总价后累加。
 - **默认口径**：未达智能门槛的 lane 仍可承接简单/批量任务，其额度计入；勾选“仅统计达标模型额度”后仅达标 lane 计入。
-- **组合方式**：自由组合（多套餐 + 同款多账号）/ 单一套餐多账号 / 只买一份 / 单套餐内多模型（一个账号内按权重混合多种模型）。
+- **组合方式**：自由组合（多套餐 + 同款多账号）/ 单一套餐多账号 / **单平台·多账号**（同一平台内可组合不同或相同套餐，如 GPT Plus + GPT Pro，禁止跨平台）/ 只买一份 / 单套餐内多模型（一个账号内按权重混合多种模型）。
 - **模型多选**：模型范围可多选（可搜索、全选、清空、仅当前工作类型可用），每个模型可设相对权重。普通模式下每个账号仍认领一个模型，所选模型在不同账号/套餐之间配比；权重仅在“单套餐内多模型”模式生效。
 - **套餐内模型计量与比较**：多模型结果的每个套餐列出各模型份额、单模型全量额度、本次分配用量（API 等值 / Token）与得分；套餐全景每张实测卡片可展开“套餐内模型用量与比较”，按当前工作类型比较套餐内各模型的 API 等值、Token、得分与相对最高额度。计量以套餐内单个模型为单位，不把共享池的多个模型额度相加；比较只在本套餐模型之间进行。
 - **额度单位**：API 等值 USD/月（默认，更可比）或 亿 Token/月。DeepSeek 1017/1214 扩展套餐已按参考负载折算 API 等值，两种口径都能参与。
-- **币种**：顶栏一键切换全站 USD / CNY；默认汇率 7.10，可调。CN 原生人民币套餐（GLM/Kimi/MiMo/StepFun/MiniMax/WorkBuddy CN/阿里云百炼/火山方舟等）在 CNY 模式直接用官方人民币价；USD 套餐按汇率换算。
+- **币种与汇率**：顶栏一键切换全站 USD / CNY；默认 1 USD = 6.70 CNY，可直接输入小数（6.71）；CNY 模式下可勾选「自动使用公开 API 汇率」或点击「同步最新汇率」，从 Frankfurter（ECB 参考汇率）获取最新 USD/CNY；公开 API 不可用时保留当前/默认 6.70。CN 原生人民币套餐在 CNY 模式直接用官方人民币价；USD 套餐按汇率换算。
 - **套餐多选**：默认全部可计算套餐；可按厂商/套餐/模型搜索并多选，只让选中的套餐参与优化。官方目录（Trae/Qoder/豆包工作/WorkBuddy 国际/Cursor 旧版）可见但标灰，不参与优化。
-- **排序目标**：最省钱、额度最大、智能最强、每¥1额度最大、每¥1智能最强。效率按组合订阅期总价换算成人民币后计算（API 等值：¥等值/¥1；Token：亿 Token/¥1；智能：分/¥1）。
-- **只按 Token 计算推荐**：在控制面板的“推荐方式”切换，并提供“使用 API（按需付费）”复选框。Token 需求与预算筛选分开：预算只筛订阅费，Token 需求不参与可行性筛选；未勾选“使用 API”时保持纯订阅推荐（按订阅费排序，Token 需求单独展示）；勾选后 Token 缺口按 API 价补差、超出按 API 价折算，净成本 = 订阅费 + API 调整，并要求订阅费与净成本都 ≤ 预算，结果新增“只按 Token 计算”标签页按净成本排序。适用预算较多或 Token 用量不固定的用户；它是经济净值模型，不是可提现或返还的现金。
+- **排序目标**：最省钱、额度最大、智能最强、每¥1额度最大、每¥1智能最强、**按照自有计算标准**（套餐级 S_i）。效率按组合订阅期总价换算成人民币后计算（API 等值：¥等值/¥1；Token：亿 Token/¥1；智能：分/¥1）。自有标准详见 [own_standard.md](docs/own_standard.md)：S_i 是套餐级评分，该标签**先按当前参数筛选**（预算/智能门槛/额度/模型/套餐选择/应用内/旧订阅），再只比较单套餐；组合推荐使用其他标签页。
+- **套餐组合 + API 补足 Token 额度**：控制面板“套餐组合”下的「推荐时也以 API 补足 Token 额度」复选框（默认关闭）。未勾选时保持原有套餐组合口径；勾选后自动切 Token 口径，API 只补足到「额度要求中的 Token 上限」：未勾选「包含API时可将预算用完」时只补 Token 缺口，净成本 = 订阅费 + API 补差（不为负），预算约束订阅费与净成本；勾选「包含API时可将预算用完」时 API 用掉预算剩余部分，净成本 = 预算。不再有独立 Token 推荐模式或第 6 个标签页。
+- **应用内套餐开关**：「推荐时计入只能应用内使用的套餐」默认关闭；打开后才把 Mimo Desktop、百度搭子、妙手CatPaw、商汤小浣熊、Loomy讯飞、JoyCode、CodeArts、OfficeAce 共 19 档纳入推荐。MaaS Token Plan、SCNet Token Plan 始终参与。应用内档位无法接入 API，估算口径见 [supplement-new.md](docs/supplement-new.md)。
+- **参数自动保存（LocalStorage）**：预算、额度、工作类型、智能门槛、币种、汇率、订阅时长、推荐/API 补足/应用内套餐/旧订阅开关、套餐与模型选择、模型权重、排序标签等保存到当前浏览器的 `atlas_params_v1`，刷新页面后自动恢复；点击「恢复默认参数」会覆盖保存值回默认。换浏览器、换域名或清除站点数据不会保留；file://、隐私模式或禁用存储时页面仍可用但不持久化。
+- **智能均等化 / 额度等效化**：两个复选框默认关闭。智能均等化：组合智能分 = 各模型档位智能分按额度加权平均（每¥1智能、每¥1效率同步使用加权分）；额度等效化：组合额度 = 各模型档位额度 ×（该模型智能分 / 组合内最低智能分）之和（用于额度、每¥1额度、门槛与效率）；两者都关闭时保持原最高分与原始额度相加。
 - **优惠标记**：`has` 有优惠 / `none` 未见新订阅优惠 / `unknown` 待核实；套餐全景可按此筛选，卡片显示优惠说明。
 - 搜索：按（订阅期总价，额度，评分）做 Pareto 去支配，再在预算与账号数上限下枚举多重组合；页面会显示可行组合数、去支配后候选数与求解耗时。
 
-默认示例（USD、1 个月）：编程综合 ≥ 65 分、月额度 $1,500 API 等值、预算 $100、最多 4 个账号 → **$39.99/月**：Claude Pro（Sonnet 5.5，负责走量）+ Google AI Pro（Gemini 4 Neon，负责难题），合计 $1,696.56 API 等值额度。全 CNY 默认参数下（汇率 7.10，预算 ¥710、额度 ¥10,650）→ **¥283.93/月**，同组合；12 个月 USD → **$452.41/年**（季/年付折扣生效）。
+默认示例（USD、1 个月）：编程综合 ≥ 65 分、月额度 $1,500 API 等值、预算 $100、最多 4 个账号 → **601 种可行，$39.99/月**：Claude Pro（Sonnet 5.5，负责走量）+ Google AI Pro（Gemini 4 Neon，负责难题），合计 $1,696.56 API 等值额度。全 CNY 默认参数下（汇率 7.10，预算 ¥710、额度 ¥10,650）→ **¥283.93/月**，同组合；12 个月 USD → **$452.41/年**（季/年付折扣生效）。
 
 ---
 
@@ -168,7 +179,7 @@ WHERE s.work_type = 'writing' ORDER BY s.score DESC LIMIT 10;
 node scripts/fetch_raw.mjs            # 抓取公开接口 → data/raw/（需要网络；ModelDial 快照仍以本次 raw 为准）
 node scripts/extract_embedded.mjs     # 解码 ModelDial chunk 中的订阅数据
 python scripts/extract_multimodel.py  # 解析 13 个扩展平台分区
-node scripts/build_extra_plans.mjs    # 生成 23 个官方目录套餐 JSON（Trae/Qoder/豆包/WorkBuddy 国际/Cursor 旧版）
+node scripts/build_extra_plans.mjs    # 生成 23 个官方目录套餐 JSON（含补量化 lane；Trae/Qoder/豆包/WorkBuddy 国际/Cursor 旧版）
 node scripts/merge_supplement.mjs     # 合并 west+cn 官方核验 JSON（需 data/supplement/official_plans_*.json）
 node scripts/build_dataset.mjs        # 清洗、映射、生成 dataset.json / calculator_data.json（含促销/周期/原生人民币价）
 node scripts/build_db.mjs             # 生成 db/ai_pricing.db
@@ -191,9 +202,9 @@ node scripts/refresh_all.mjs --no-fetch # 仅用当前 data/raw 重建
 
 ## 验证摘要
 
-- `node scripts/verify.mjs`：**172 项通过 / 0 失败**（详见 [VERIFICATION.md](docs/VERIFICATION.md)）。
-- 浏览器端到端：已用本地静态服务 + 真实浏览器验证 5 个页签、计算器参数联动（工作类型、模型多选与权重、智能门槛、额度、预算、组合方式、账号数、严格口径、旧订阅开关、订阅时长、USD/CNY 切换、汇率输入、推荐方式切换与“使用 API”复选框）、套餐多选器（搜索/全选/清空/仅当前在役/应用）、单套餐内多模型模式与套餐内模型用量明细、套餐全景“套餐内模型用量与比较”、只按 Token 计算的纯订阅/使用 API 双口径与净成本/API 调整/缺口余量展示、空结果诊断、API 搜索/分页与币种表头、榜单“用于计算”跳转、套餐优惠筛选与官方目录卡片、桌面与移动端布局。
-- 自动检查包含：SQLite `integrity_check = ok`、外键无孤儿、行数对账、lane 唯一性/引用完整性、DeepSeek 1214 镜像 lane、官方目录 23 项、促销/周期字段、HTML 完全离线（无外部 script/link）、内嵌数据解析、关键数值断言、9 个工作类型 smoke test，以及订阅时长（GLM/X/Claude）、全人民币、效率排序、套餐多选过滤、单套餐内多模型（权重归一化、单模型用量、套餐合计不重复累加）、模型多选过滤、只按 Token 计算（补差/折算、净成本、预算约束、混合模式）的单元断言。
+- `node scripts/verify.mjs`：**192 项通过 / 0 失败**（详见 [VERIFICATION.md](docs/VERIFICATION.md)）。
+- 浏览器端到端：已用本地静态服务 + 真实浏览器验证 5 个页签、计算器参数联动（工作类型、模型多选与权重、智能门槛、额度、预算、组合方式、账号数、严格口径、旧订阅开关、应用内套餐开关、API 补足 Token 额度开关、订阅时长、USD/CNY 切换、汇率输入）、套餐多选器、单套餐内多模型模式与套餐内模型用量明细、套餐全景“套餐内模型用量与比较”、API 补足 Token 额度的净成本/缺口余量/排序、按照自有计算标准（S_i 套餐级排序）、空结果诊断、API 搜索/分页与币种表头、榜单“用于计算”跳转、套餐优惠筛选、新收录官方档位与应用内/额度估算标签、桌面与移动端布局。
+- 自动检查包含：SQLite `integrity_check = ok`、外键无孤儿、行数对账、lane 唯一性/引用完整性、DeepSeek 1214 镜像 lane、原 23 项官方目录已补量化（app_only + quota_estimate + lane）、新收录 10 产品族/27 档（19 应用内 + 8 MaaS/SCNet）、促销/周期字段、HTML 完全离线（无外部 script/link）、内嵌数据解析、关键数值断言、9 个工作类型 smoke test，以及订阅时长（GLM/X/Claude）、全人民币、效率排序、套餐多选过滤、单套餐内多模型、模型多选过滤、API 补足 Token 额度（补差/折算、净成本、预算约束、混合模式）、应用内套餐开关（601→831 / 3,113→4,690）、自有标准（122 套餐/42 应用内/公式锚点）的单元断言。
 
 ---
 
@@ -201,11 +212,11 @@ node scripts/refresh_all.mjs --no-fetch # 仅用当前 data/raw 重建
 
 - 套餐额度是 ModelDial 的实测/估算（Token 或 API 等值），**不是账单或官方承诺**；同套餐不同模型通常共享额度池/限频/地区规则，本工具按“每账号认领一个模型档位”保守估算组合，不保证同时全额提取。
 - 扩展套餐的 Grok 4.7 / Claude Opus 5.5 的 API 等值按同模型主力套餐混合单价中位数推算（`api_derived = 1`）；DeepSeek V4.1 Flash 1017 与 1214 的扩展套餐按 DeepSeek 1214 直连价与参考编码负载估算 API 等值（约 $0.01464/M tokens，属估算）。**1214 的套餐 Token 额度是 1017 实测额度的镜像估算**，官方并未单独承诺每个套餐都支持 1214 或给出同等额度；使用前请确认套餐实际可用模型。
-- 官方目录 23 个套餐（Trae/Qoder/豆包工作/WorkBuddy 国际/Cursor 旧版）只公布 Credits / Dollar Usage / 免费版倍数，没有与 Token 或 API 等值的公开换算，故不进入优化器；它们的价格、周期、优惠与额度说明仍完整入库并可在套餐全景查看。
+- 原 23 个官方目录套餐（Trae/Qoder/豆包工作/WorkBuddy 国际/Cursor 旧版）官方只公布积分/Dollar Usage/免费版倍数/请求数；现已用公开实测帖与官方倍数补成估算 lane（`app_only=1`、`quota_estimate=1`），并非官方 Token 承诺；它们只能应用内使用，默认不参与推荐，需勾选应用内套餐开关（Cursor 旧版还需旧订阅开关）。Ollama Team 已补入计算但仍是团队共享；Composer 2.5 仍无能力评分。量化依据见 [supplement-quant.md](docs/supplement-quant.md)。
 - 订阅时长按官方季付/年付总额取最低组合；未公布季/年价的套餐按月度价累加，不推定折扣。首月/首购优惠写入 `promo_note`，不用于订阅期最低价计算（避免把一次性优惠当作长期价格）；年付价按官方总额，MiMo 年付 88 折按官方折扣率推算并已在文档注明。
-- 全人民币模式的默认汇率为 1 USD = 7.10 CNY（可调）；CN 原生套餐使用官方人民币价，USD 套餐按汇率换算。API 价目表也随顶栏币种切换，原始 USD 报价保留在单元格 title 中。
+- 全人民币模式的默认汇率为 1 USD = 6.70 CNY（可调/可自动同步公开 API）；CN 原生套餐使用官方人民币价，USD 套餐按汇率换算。API 价目表也随顶栏币种切换，原始 USD 报价保留在单元格 title 中。
 - 单套餐内多模型的用量是**份额 × 单模型全量额度**的估算：它假设套餐额度池在不同模型间按份额分配；实际扣减按模型单价/缓存/工具调用计算，可能偏离。共享额度池不能被重复相加；多模型结果的套餐合计是各模型分配用量之和，不是各模型全量额度之和。权重仅决定份额，不代表官方允许的模型路由或计费比例。
-- 只按 Token 计算的 API 调整是**估算净值**：组合 Token 加权 API 价取 `total_api_usd / total_tokens`，并假设差额可在同一模型/同一加权价格上按 API 补买或折算。套餐 Token 超出需求时，多余 Token 的 API 价值会以负数抵扣，因此净成本可能为负；这不是现金返还或可提现收益。未勾选“使用 API”时不计 API 调整；勾选后 API 调整才进入预算与排序。Token 需求不是套餐可行性筛选，预算筛选与 Token 用量筛选分开。
+- **API 补足 Token 额度的调整是估算**：组合 Token 加权 API 价取 `total_api_usd / total_tokens`，并假设缺口可按同一加权价格补买。未勾选「包含API时可将预算用完」时只补缺口，不把多余 Token 折算为负数，剩余预算不强制花掉；勾选时 API 使用预算剩余部分，净成本 = 预算，但套餐仍须能在该预算内补足到 Token 上限。只在勾选「推荐时也以 API 补足 Token 额度」时进入预算与排序；该模式下预算约束订阅费与净成本，Token 需求不先作为套餐可行性筛选。应用内套餐的积分/请求额度是目录归一化估算，不是官方 Token 承诺，且不能接入 API。
 - 浏览器在线刷新只覆盖 models.dev 与 ModelDial reference 榜单；订阅套餐、官方目录、ModelDial 主站 overview/harness 需 Node 全量重建（无 CORS 或需解析 HTML）。刷新结果不持久化，页面重载后回到内嵌快照并再次按节流拉取。测试环境若 TLS/网络受限，可用 `?liveBase=` 指向自建只读代理。
 - 优惠标记只反映调研时官方页面的记录，不构成购买承诺；活动期限、地区、学生认证、新用户资格等以官方结算页为准。
 - Composer 2.5 暂无公开评测成绩，仅作为 X Subscription 套餐展示，不参与智能优化；Ollama Team 为团队共享，不纳入个人组合。

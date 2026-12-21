@@ -1,0 +1,428 @@
+{
+  "schema": "own-standard-v1",
+  "updated_at": "2026-12-18",
+  "title": "自有计算标准（套餐级 S_i）",
+  "reference": {
+    "ds_model_key": "deepseek-v4.1-flash-1214",
+    "ds_api_price_per_m": 0.01464,
+    "ds_baseline_tokens_yi": 50,
+    "v_ref": 50,
+    "concurrency_ref": 4,
+    "score_scale": 100
+  },
+  "model_speeds": {
+    "LongCat-2.5": 45,
+    "claude-fable-5.1": 58,
+    "claude-fable-5.2": 58,
+    "claude-opus-5.5": 55,
+    "claude-sonnet-5.5": 65,
+    "composer-2.5": 50,
+    "deepseek-flash": 50,
+    "deepseek-v4.1-flash-1214": 50,
+    "gemini-4-carbon": 90,
+    "gemini-4-hydrogen": 80,
+    "gemini-4-neon": 85,
+    "glm-5.3": 55,
+    "glm-5.3-flash": 70,
+    "glm-5.4": 60,
+    "gpt-5.6-sol": 65,
+    "gpt-6-astra": 75,
+    "gpt-6-sol": 70,
+    "gpt-6.1-sol": 75,
+    "gpt-6.1-terra": 65,
+    "gpt-6.2-astra": 80,
+    "gpt-6.2-sol": 75,
+    "gpt-6.3-astra": 85,
+    "grok-4.7": 70,
+    "k3.1-pro": 60,
+    "mimo-v2.6-flash": 65,
+    "mimo-v2.6-pro": 55,
+    "minimax-m3.1-flash": 70,
+    "minimax-m4": 65,
+    "step-5": 55
+  },
+  "provider_metrics": {
+    "openai": {
+      "throttle_freq": 0.2,
+      "throttle_sev": 0.3,
+      "degrade_freq": 0.25,
+      "degrade_sev": 0.35,
+      "ban_rate": 0.02,
+      "concurrency": 1,
+      "transparency": 0.85
+    },
+    "anthropic": {
+      "throttle_freq": 0.25,
+      "throttle_sev": 0.4,
+      "degrade_freq": 0.35,
+      "degrade_sev": 0.45,
+      "ban_rate": 0.02,
+      "concurrency": 1,
+      "transparency": 0.85
+    },
+    "google": {
+      "throttle_freq": 0.1,
+      "throttle_sev": 0.2,
+      "degrade_freq": 0.08,
+      "degrade_sev": 0.2,
+      "ban_rate": 0.01,
+      "concurrency": 1,
+      "transparency": 0.85
+    },
+    "deepseek": {
+      "throttle_freq": 0.2,
+      "throttle_sev": 0.3,
+      "degrade_freq": 0.1,
+      "degrade_sev": 0.25,
+      "ban_rate": 0.02,
+      "concurrency": 2,
+      "transparency": 0.85
+    },
+    "zhipu": {
+      "throttle_freq": 0.35,
+      "throttle_sev": 0.35,
+      "degrade_freq": 0.2,
+      "degrade_sev": 0.25,
+      "ban_rate": 0.02,
+      "concurrency": 1,
+      "transparency": 0.85
+    },
+    "moonshot": {
+      "throttle_freq": 0.25,
+      "throttle_sev": 0.3,
+      "degrade_freq": 0.1,
+      "degrade_sev": 0.2,
+      "ban_rate": 0.02,
+      "concurrency": 2,
+      "transparency": 0.85
+    },
+    "minimax": {
+      "throttle_freq": 0.2,
+      "throttle_sev": 0.3,
+      "degrade_freq": 0.15,
+      "degrade_sev": 0.25,
+      "ban_rate": 0.03,
+      "concurrency": 2,
+      "transparency": 0.6
+    },
+    "xiaomi": {
+      "throttle_freq": 0.15,
+      "throttle_sev": 0.25,
+      "degrade_freq": 0.1,
+      "degrade_sev": 0.2,
+      "ban_rate": 0.02,
+      "concurrency": 2,
+      "transparency": 0.85
+    },
+    "stepfun": {
+      "throttle_freq": 0.15,
+      "throttle_sev": 0.25,
+      "degrade_freq": 0.08,
+      "degrade_sev": 0.2,
+      "ban_rate": 0.02,
+      "concurrency": 1,
+      "transparency": 0.85
+    },
+    "xai": {
+      "throttle_freq": 0.25,
+      "throttle_sev": 0.35,
+      "degrade_freq": 0.15,
+      "degrade_sev": 0.3,
+      "ban_rate": 0.04,
+      "concurrency": 1,
+      "transparency": 0.85
+    },
+    "github": {
+      "throttle_freq": 0.4,
+      "throttle_sev": 0.35,
+      "degrade_freq": 0.2,
+      "degrade_sev": 0.3,
+      "ban_rate": 0.05,
+      "concurrency": 1,
+      "transparency": 0.6
+    },
+    "factory": {
+      "throttle_freq": 0.15,
+      "throttle_sev": 0.25,
+      "degrade_freq": 0.1,
+      "degrade_sev": 0.25,
+      "ban_rate": 0.03,
+      "concurrency": 1,
+      "transparency": 0.85
+    },
+    "devin": {
+      "throttle_freq": 0.15,
+      "throttle_sev": 0.25,
+      "degrade_freq": 0.1,
+      "degrade_sev": 0.25,
+      "ban_rate": 0.03,
+      "concurrency": 1,
+      "transparency": 0.85
+    },
+    "kiro": {
+      "throttle_freq": 0.15,
+      "throttle_sev": 0.25,
+      "degrade_freq": 0.1,
+      "degrade_sev": 0.25,
+      "ban_rate": 0.03,
+      "concurrency": 1,
+      "transparency": 0.85
+    },
+    "workbuddy": {
+      "throttle_freq": 0.25,
+      "throttle_sev": 0.3,
+      "degrade_freq": 0.15,
+      "degrade_sev": 0.3,
+      "ban_rate": 0.03,
+      "concurrency": 1,
+      "transparency": 0.85
+    },
+    "aliyun": {
+      "throttle_freq": 0.3,
+      "throttle_sev": 0.3,
+      "degrade_freq": 0.15,
+      "degrade_sev": 0.25,
+      "ban_rate": 0.03,
+      "concurrency": 1,
+      "transparency": 0.85
+    },
+    "volcengine": {
+      "throttle_freq": 0.15,
+      "throttle_sev": 0.25,
+      "degrade_freq": 0.08,
+      "degrade_sev": 0.2,
+      "ban_rate": 0.02,
+      "concurrency": 2,
+      "transparency": 0.85
+    },
+    "opencode": {
+      "throttle_freq": 0.2,
+      "throttle_sev": 0.25,
+      "degrade_freq": 0.1,
+      "degrade_sev": 0.2,
+      "ban_rate": 0.02,
+      "concurrency": 2,
+      "transparency": 0.85
+    },
+    "commandcode": {
+      "throttle_freq": 0.2,
+      "throttle_sev": 0.25,
+      "degrade_freq": 0.1,
+      "degrade_sev": 0.2,
+      "ban_rate": 0.02,
+      "concurrency": 1,
+      "transparency": 0.85
+    },
+    "cline": {
+      "throttle_freq": 0.15,
+      "throttle_sev": 0.25,
+      "degrade_freq": 0.08,
+      "degrade_sev": 0.2,
+      "ban_rate": 0.02,
+      "concurrency": 1,
+      "transparency": 0.85
+    },
+    "opendesign": {
+      "throttle_freq": 0.15,
+      "throttle_sev": 0.25,
+      "degrade_freq": 0.08,
+      "degrade_sev": 0.2,
+      "ban_rate": 0.02,
+      "concurrency": 1,
+      "transparency": 0.85
+    },
+    "ollama": {
+      "throttle_freq": 0.15,
+      "throttle_sev": 0.25,
+      "degrade_freq": 0.05,
+      "degrade_sev": 0.2,
+      "ban_rate": 0.01,
+      "concurrency": 1,
+      "transparency": 0.85
+    },
+    "xiaomi-desktop": {
+      "throttle_freq": 0.15,
+      "throttle_sev": 0.25,
+      "degrade_freq": 0.1,
+      "degrade_sev": 0.2,
+      "ban_rate": 0.02,
+      "concurrency": 1,
+      "transparency": 0.85
+    },
+    "baidu-dumate": {
+      "throttle_freq": 0.2,
+      "throttle_sev": 0.3,
+      "degrade_freq": 0.15,
+      "degrade_sev": 0.25,
+      "ban_rate": 0.03,
+      "concurrency": 1,
+      "transparency": 0.85
+    },
+    "meituan-catpaw": {
+      "throttle_freq": 0.2,
+      "throttle_sev": 0.3,
+      "degrade_freq": 0.15,
+      "degrade_sev": 0.25,
+      "ban_rate": 0.03,
+      "concurrency": 1,
+      "transparency": 0.85
+    },
+    "sensetime-raccoon": {
+      "throttle_freq": 0.15,
+      "throttle_sev": 0.25,
+      "degrade_freq": 0.1,
+      "degrade_sev": 0.2,
+      "ban_rate": 0.02,
+      "concurrency": 1,
+      "transparency": 0.85
+    },
+    "iflytek-loomy": {
+      "throttle_freq": 0.2,
+      "throttle_sev": 0.3,
+      "degrade_freq": 0.15,
+      "degrade_sev": 0.25,
+      "ban_rate": 0.03,
+      "concurrency": 1,
+      "transparency": 0.85
+    },
+    "jdcloud-joycode": {
+      "throttle_freq": 0.25,
+      "throttle_sev": 0.3,
+      "degrade_freq": 0.15,
+      "degrade_sev": 0.25,
+      "ban_rate": 0.03,
+      "concurrency": 1,
+      "transparency": 0.85
+    },
+    "huawei-codearts": {
+      "throttle_freq": 0.15,
+      "throttle_sev": 0.25,
+      "degrade_freq": 0.1,
+      "degrade_sev": 0.2,
+      "ban_rate": 0.02,
+      "concurrency": 1,
+      "transparency": 0.85
+    },
+    "huawei-officeace": {
+      "throttle_freq": 0.15,
+      "throttle_sev": 0.25,
+      "degrade_freq": 0.1,
+      "degrade_sev": 0.2,
+      "ban_rate": 0.02,
+      "concurrency": 1,
+      "transparency": 0.85
+    },
+    "huawei-maas": {
+      "throttle_freq": 0.05,
+      "throttle_sev": 0.1,
+      "degrade_freq": 0.02,
+      "degrade_sev": 0.05,
+      "ban_rate": 0.005,
+      "concurrency": 2,
+      "transparency": 1
+    },
+    "scnet": {
+      "throttle_freq": 0.1,
+      "throttle_sev": 0.2,
+      "degrade_freq": 0.05,
+      "degrade_sev": 0.1,
+      "ban_rate": 0.01,
+      "concurrency": 2,
+      "transparency": 1
+    }
+  },
+  "plan_overrides": {
+    "huawei-codearts-light": {
+      "concurrency": 2
+    },
+    "huawei-codearts-enjoy": {
+      "concurrency": 5
+    },
+    "huawei-codearts-premium": {
+      "concurrency": 25
+    },
+    "huawei-codearts-elite": {
+      "concurrency": 25
+    },
+    "huawei-maas-lite": {
+      "concurrency": 2
+    },
+    "huawei-maas-standard": {
+      "concurrency": 2
+    },
+    "huawei-maas-pro": {
+      "concurrency": 2
+    },
+    "huawei-maas-max": {
+      "concurrency": 2
+    },
+    "scnet-token-basic": {
+      "concurrency": 2
+    },
+    "scnet-token-standard": {
+      "concurrency": 2
+    },
+    "scnet-token-advanced": {
+      "concurrency": 2
+    },
+    "scnet-token-flagship": {
+      "concurrency": 2
+    }
+  },
+  "notes": [
+    "S_i = 100 × E^0.44 × I^0.14 × A^0.22 × P^0.15 × C^0.05 × (1-R) × T；硬门槛：封号率>0.10→0；降智频率×严重度>0.20→×0.5；限速频率×严重度>0.35→×0.5；智能分<0.85×DS→×0.3。",
+    "E = (实际月可用等效任务量 / DS基准任务量) × e；实际月可用 Token = min(月额度, 周额度×52/12, 5小时额度×144)；DS基准 = 50亿 Token/月；app-only 套餐用其月度估算 Token。",
+    "e = e_cost^0.65 × e_speed^0.35；e_cost = DS 混合价 $0.01464/M ÷ 套餐主模型混合 API 价（monthly_api_usd/monthly_tokens）；e_speed = clip(正常态速度/50, 0.70, 1.30)。e_cost 不额外截断，可能超出题述约 0.5–2 的常见范围。",
+    "I = min(1.08, 套餐主力模型智能分 / DS-V4.1-Flash-1214 同工作类型智能分)；主力模型取当前工作类型得分最高的 lane（同分取 Token 较多者）。",
+    "A = 1 - 限速频率×严重度；R = max(降智频率×严重度, 封号率)；P = clip(10/月费USD,0.25,2)；C = clip(实际并发/4,0.5,3)；T = 1透明/0.85部分透明/0.60不透明。",
+    "速度、限速、降智、封号率、并发、透明度为公开资料不足时的保守估算（provider 级），不是官方 SLA；CodeArts 并发取官方个人版云端 Agent 并发（2/5/25/25）；MaaS/SCNet 采用 API 类低风险假设；其余未公开并发默认 1–2。",
+    "可调整 data/supplement/own_standard.json 后重跑 build_dataset/build_site；评分结果会随参数变化。"
+  ],
+  "sources": [
+    {
+      "name": "Artificial Analysis — LLM API Providers Leaderboard",
+      "url": "https://artificialanalysis.ai/leaderboards/providers",
+      "note": "模型/服务商输出速度、延迟、价格参考（2026）。"
+    },
+    {
+      "name": "中国信通院《大模型词元服务性能监测报告（2026年）》",
+      "url": "https://mp.weixin.qq.com/s/YzVNXaUApgQkwSg9syl1tQ",
+      "note": "2026年8月国内模型平均 TPS 78.23、国外 112.82；用于速度基准的合理性校验。"
+    },
+    {
+      "name": "InfoQ — Claude Code 史诗级负优化",
+      "url": "https://www.infoq.cn/article/mqW0bszWH0fC8oBDcsax",
+      "note": "Claude Code 思考深度下降/质量回退的公开报告，用于降智风险估计。"
+    },
+    {
+      "name": "网易 — GPT-5.6 Sol 思考预算 960→128",
+      "url": "https://m.163.com/dy/article/L1RDB4040511ABV6.html",
+      "note": "OpenAI/Codex 降智争议与推理预算调整，用于降智风险估计。"
+    },
+    {
+      "name": "搜狐 — 智谱AI公布补偿方案",
+      "url": "https://www.sohu.com/a/989135562_161795",
+      "note": "GLM-5 发布后排队、延迟、限售与透明度问题，用于限速/透明度估计。"
+    },
+    {
+      "name": "InfoQ — Copilot 从无限到全面限",
+      "url": "https://www.infoq.cn/article/U3BlkMiBlgWgLiKFth4N",
+      "note": "GitHub Copilot 使用上限与不公开数值，用于透明度/限速估计。"
+    },
+    {
+      "name": "Cocoloop — Cursor 老次数用户慢速池变化",
+      "url": "https://www.cocoloop.cn/t/topic/27774",
+      "note": "Cursor 慢速池/限速社区反馈，用于限速估计。"
+    },
+    {
+      "name": "benchlm.ai — AI Coding Plans (Dec 2026)",
+      "url": "https://benchlm.ai/coding-plans",
+      "note": "套餐公开限制/额度汇总（含 5 小时/周窗口与 API out 口径），用于额度→Token 交叉核验。"
+    },
+    {
+      "name": "Kimi Code 模型帮助",
+      "url": "https://www.kimi.com/help/kimi-code/models",
+      "note": "Kimi K3/K2.8/K2.7 速度与调用限制说明。"
+    }
+  ]
+}

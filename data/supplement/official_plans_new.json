@@ -1,0 +1,1714 @@
+{
+  "collected_at": "2026-12-18",
+  "schema": "official-new-plans-v1",
+  "notes": [
+    "10 个缺失产品族，共 27 个可购买档位（官方多档位拆分为独立计划）。",
+    "8 个产品（Mimo Desktop、百度搭子、妙手CatPaw、商汤小浣熊、Loomy讯飞、JoyCode、CodeArts、OfficeAce）为仅应用内使用，catalog.app_only=true；华为 MaaS Token Plan 与 SCNet Token Plan 为 API/Token Plan，app_only=false。",
+    "应用内套餐的月度 Token/API 等值是目录归一化估算：优先用官方积分/次数与官方加油包价格估值，再按参考 Token 价 $0.20/M 折算；没有官方 Token 承诺。",
+    "MaaS Token Plan 使用官方 Tokens；SCNet Token Plan 使用官方 Credits，并按官方 Kimi-K2.6 示例折算 Tokens（估算）。",
+    "所有价格/权益以官方结算页为准；活动价、首购价、积分赠送与地区资格可能变化。"
+  ],
+  "items": [
+    {
+      "id": 1,
+      "product_family": "Mimo Desktop",
+      "provider": "Xiaomi MiMo",
+      "plan_name": "Mimo Desktop · 入门",
+      "region": "GLOBAL",
+      "price": 20,
+      "currency": "USD",
+      "billing_period": "month",
+      "price_note": "连续包月 $20/月；连续包年 9 折（约 $216/年）；以官方结算页为准。",
+      "models": [
+        "MiMo-V2.6-Pro",
+        "MiMo-V2.6-Flash",
+        "MiMo-V2.6-Pro-UltraSpeed（高阶/尊享）"
+      ],
+      "quota_note": "1× 用量额度；官方未公布绝对 Token 数；仅限 MiMo Desktop 客户端内使用。",
+      "features": [
+        "仅 MiMo Desktop 内使用",
+        "Office/网页文件",
+        "图片生成",
+        "音乐编曲",
+        "视频剪辑",
+        "多任务并行"
+      ],
+      "status": "current",
+      "source_url": "https://mimo-ai.xiaomimimo.com/pricing/",
+      "source_type": "official",
+      "verified_at": "2026-12-18",
+      "confidence": "medium",
+      "catalog": {
+        "plan_key": "mimo-desktop-basic",
+        "group_name": "Xiaomi MiMo Desktop",
+        "provider_code": "xiaomi-desktop",
+        "plan_name": "入门",
+        "region": "GLOBAL",
+        "tier": "official",
+        "monthly_price": 20,
+        "currency": "USD",
+        "billing": [
+          {
+            "months": 1,
+            "period": "month",
+            "price": 20
+          },
+          {
+            "months": 12,
+            "period": "year",
+            "price": 216
+          }
+        ],
+        "promo_flag": "has",
+        "promo_note": "连续包年 9 折；高阶/尊享含 UltraSpeed。",
+        "quota_note": "1× 用量额度；官方未公布绝对 Token 数；仅限 MiMo Desktop 客户端内使用。",
+        "note": "仅 MiMo Desktop 客户端内使用，不能用于其他 AI 工具；官方只公布相对用量倍数，未公布绝对 Token 数。本目录用订阅价作为应用内用量价值估算，并按参考 Token 价 $0.20/M 归一化；不是官方 Token 承诺。",
+        "app_only": true,
+        "quota_estimate": true,
+        "in_calculator": true,
+        "source_table": "official-new"
+      },
+      "lane": {
+        "model_key": "mimo-v2.6-pro",
+        "model_name": "MiMo-V2.6-Pro",
+        "monthly_tokens": 100000000,
+        "monthly_api_usd": 20,
+        "token_basis": "app_value_estimate",
+        "dollar_basis": "app_value_estimate",
+        "quota_estimate": true
+      }
+    },
+    {
+      "id": 2,
+      "product_family": "Mimo Desktop",
+      "provider": "Xiaomi MiMo",
+      "plan_name": "Mimo Desktop · 进阶",
+      "region": "GLOBAL",
+      "price": 60,
+      "currency": "USD",
+      "billing_period": "month",
+      "price_note": "连续包月 $60/月；连续包年 9 折（约 $648/年）；以官方结算页为准。",
+      "models": [
+        "MiMo-V2.6-Pro",
+        "MiMo-V2.6-Flash",
+        "MiMo-V2.6-Pro-UltraSpeed（高阶/尊享）"
+      ],
+      "quota_note": "约 3× 用量额度；官方未公布绝对 Token 数；仅限 MiMo Desktop 客户端内使用。",
+      "features": [
+        "仅 MiMo Desktop 内使用",
+        "Office/网页文件",
+        "图片生成",
+        "音乐编曲",
+        "视频剪辑",
+        "多任务并行"
+      ],
+      "status": "current",
+      "source_url": "https://mimo-ai.xiaomimimo.com/pricing/",
+      "source_type": "official",
+      "verified_at": "2026-12-18",
+      "confidence": "medium",
+      "catalog": {
+        "plan_key": "mimo-desktop-plus",
+        "group_name": "Xiaomi MiMo Desktop",
+        "provider_code": "xiaomi-desktop",
+        "plan_name": "进阶",
+        "region": "GLOBAL",
+        "tier": "official",
+        "monthly_price": 60,
+        "currency": "USD",
+        "billing": [
+          {
+            "months": 1,
+            "period": "month",
+            "price": 60
+          },
+          {
+            "months": 12,
+            "period": "year",
+            "price": 648
+          }
+        ],
+        "promo_flag": "has",
+        "promo_note": "连续包年 9 折；高阶/尊享含 UltraSpeed。",
+        "quota_note": "约 3× 用量额度；官方未公布绝对 Token 数；仅限 MiMo Desktop 客户端内使用。",
+        "note": "仅 MiMo Desktop 客户端内使用，不能用于其他 AI 工具；官方只公布相对用量倍数，未公布绝对 Token 数。本目录用订阅价作为应用内用量价值估算，并按参考 Token 价 $0.20/M 归一化；不是官方 Token 承诺。",
+        "app_only": true,
+        "quota_estimate": true,
+        "in_calculator": true,
+        "source_table": "official-new"
+      },
+      "lane": {
+        "model_key": "mimo-v2.6-pro",
+        "model_name": "MiMo-V2.6-Pro",
+        "monthly_tokens": 300000000,
+        "monthly_api_usd": 60,
+        "token_basis": "app_value_estimate",
+        "dollar_basis": "app_value_estimate",
+        "quota_estimate": true
+      }
+    },
+    {
+      "id": 3,
+      "product_family": "Mimo Desktop",
+      "provider": "Xiaomi MiMo",
+      "plan_name": "Mimo Desktop · 高阶",
+      "region": "GLOBAL",
+      "price": 200,
+      "currency": "USD",
+      "billing_period": "month",
+      "price_note": "连续包月 $200/月；连续包年 9 折（约 $2160/年）；以官方结算页为准。",
+      "models": [
+        "MiMo-V2.6-Pro",
+        "MiMo-V2.6-Flash",
+        "MiMo-V2.6-Pro-UltraSpeed（高阶/尊享）"
+      ],
+      "quota_note": "约 12× 用量额度；含 MiMo-V2.6-Pro-UltraSpeed；官方未公布绝对 Token 数；仅限 MiMo Desktop 客户端内使用。",
+      "features": [
+        "仅 MiMo Desktop 内使用",
+        "Office/网页文件",
+        "图片生成",
+        "音乐编曲",
+        "视频剪辑",
+        "多任务并行"
+      ],
+      "status": "current",
+      "source_url": "https://mimo-ai.xiaomimimo.com/pricing/",
+      "source_type": "official",
+      "verified_at": "2026-12-18",
+      "confidence": "medium",
+      "catalog": {
+        "plan_key": "mimo-desktop-pro",
+        "group_name": "Xiaomi MiMo Desktop",
+        "provider_code": "xiaomi-desktop",
+        "plan_name": "高阶",
+        "region": "GLOBAL",
+        "tier": "official",
+        "monthly_price": 200,
+        "currency": "USD",
+        "billing": [
+          {
+            "months": 1,
+            "period": "month",
+            "price": 200
+          },
+          {
+            "months": 12,
+            "period": "year",
+            "price": 2160
+          }
+        ],
+        "promo_flag": "has",
+        "promo_note": "连续包年 9 折；高阶/尊享含 UltraSpeed。",
+        "quota_note": "约 12× 用量额度；含 MiMo-V2.6-Pro-UltraSpeed；官方未公布绝对 Token 数；仅限 MiMo Desktop 客户端内使用。",
+        "note": "仅 MiMo Desktop 客户端内使用，不能用于其他 AI 工具；官方只公布相对用量倍数，未公布绝对 Token 数。本目录用订阅价作为应用内用量价值估算，并按参考 Token 价 $0.20/M 归一化；不是官方 Token 承诺。",
+        "app_only": true,
+        "quota_estimate": true,
+        "in_calculator": true,
+        "source_table": "official-new"
+      },
+      "lane": {
+        "model_key": "mimo-v2.6-pro",
+        "model_name": "MiMo-V2.6-Pro",
+        "monthly_tokens": 1000000000,
+        "monthly_api_usd": 200,
+        "token_basis": "app_value_estimate",
+        "dollar_basis": "app_value_estimate",
+        "quota_estimate": true
+      }
+    },
+    {
+      "id": 4,
+      "product_family": "Mimo Desktop",
+      "provider": "Xiaomi MiMo",
+      "plan_name": "Mimo Desktop · 尊享",
+      "region": "GLOBAL",
+      "price": 400,
+      "currency": "USD",
+      "billing_period": "month",
+      "price_note": "连续包月 $400/月；连续包年 9 折（约 $4320/年）；以官方结算页为准。",
+      "models": [
+        "MiMo-V2.6-Pro",
+        "MiMo-V2.6-Flash",
+        "MiMo-V2.6-Pro-UltraSpeed（高阶/尊享）"
+      ],
+      "quota_note": "约 30× 用量额度；含 MiMo-V2.6-Pro-UltraSpeed；官方未公布绝对 Token 数；仅限 MiMo Desktop 客户端内使用。",
+      "features": [
+        "仅 MiMo Desktop 内使用",
+        "Office/网页文件",
+        "图片生成",
+        "音乐编曲",
+        "视频剪辑",
+        "多任务并行"
+      ],
+      "status": "current",
+      "source_url": "https://mimo-ai.xiaomimimo.com/pricing/",
+      "source_type": "official",
+      "verified_at": "2026-12-18",
+      "confidence": "medium",
+      "catalog": {
+        "plan_key": "mimo-desktop-max",
+        "group_name": "Xiaomi MiMo Desktop",
+        "provider_code": "xiaomi-desktop",
+        "plan_name": "尊享",
+        "region": "GLOBAL",
+        "tier": "official",
+        "monthly_price": 400,
+        "currency": "USD",
+        "billing": [
+          {
+            "months": 1,
+            "period": "month",
+            "price": 400
+          },
+          {
+            "months": 12,
+            "period": "year",
+            "price": 4320
+          }
+        ],
+        "promo_flag": "has",
+        "promo_note": "连续包年 9 折；高阶/尊享含 UltraSpeed。",
+        "quota_note": "约 30× 用量额度；含 MiMo-V2.6-Pro-UltraSpeed；官方未公布绝对 Token 数；仅限 MiMo Desktop 客户端内使用。",
+        "note": "仅 MiMo Desktop 客户端内使用，不能用于其他 AI 工具；官方只公布相对用量倍数，未公布绝对 Token 数。本目录用订阅价作为应用内用量价值估算，并按参考 Token 价 $0.20/M 归一化；不是官方 Token 承诺。",
+        "app_only": true,
+        "quota_estimate": true,
+        "in_calculator": true,
+        "source_table": "official-new"
+      },
+      "lane": {
+        "model_key": "mimo-v2.6-pro",
+        "model_name": "MiMo-V2.6-Pro",
+        "monthly_tokens": 2000000000,
+        "monthly_api_usd": 400,
+        "token_basis": "app_value_estimate",
+        "dollar_basis": "app_value_estimate",
+        "quota_estimate": true
+      }
+    },
+    {
+      "id": 5,
+      "product_family": "百度搭子",
+      "provider": "百度",
+      "plan_name": "百度搭子 · Pro（25,000积分/月）",
+      "region": "CN",
+      "price": 85,
+      "currency": "CNY",
+      "billing_period": "month",
+      "price_note": "单月 ¥85/月；连续包月首月 ¥19.9、次月起 ¥65/月；单月 ¥85。",
+      "models": [
+        "百度 DuMate 全量产品功能",
+        "更多 SOTA 模型（以应用内为准）"
+      ],
+      "quota_note": "25,000 积分/月；积分 1 个月有效、到期清零；增量包 ¥10/5,000 积分。",
+      "features": [
+        "仅百度搭子 App 内使用",
+        "AI 对话与任务处理",
+        "更多 SOTA 模型",
+        "专业版 Comate IDE（部分档位）"
+      ],
+      "status": "current",
+      "source_url": "https://cloud.baidu.com/doc/Dumate/s/nmnevrk0l",
+      "source_type": "official",
+      "verified_at": "2026-12-18",
+      "confidence": "medium",
+      "catalog": {
+        "plan_key": "baidu-dumate-pro",
+        "group_name": "百度搭子 DuMate",
+        "provider_code": "baidu-dumate",
+        "plan_name": "Pro（25,000积分/月）",
+        "region": "CN",
+        "tier": "official",
+        "monthly_price": 85,
+        "currency": "CNY",
+        "billing": [
+          {
+            "months": 1,
+            "period": "month",
+            "price": 85
+          }
+        ],
+        "promo_flag": "has",
+        "promo_note": "连续包月首月 ¥19.9、次月起 ¥65/月；单月 ¥85。",
+        "quota_note": "25,000 积分/月；积分 1 个月有效、到期清零；增量包 ¥10/5,000 积分。",
+        "note": "仅百度搭子应用内使用。积分按官方增量包 ¥10/5,000 积分估值，再按参考 Token 价 $0.20/M 归一化；不是官方 Token 数。",
+        "app_only": true,
+        "quota_estimate": true,
+        "in_calculator": true,
+        "source_table": "official-new"
+      },
+      "lane": {
+        "model_key": "deepseek-v4.1-flash-1214",
+        "model_name": "DeepSeek V4.1 Flash (1214)",
+        "monthly_tokens": 35211268,
+        "monthly_api_usd": 7.0423,
+        "token_basis": "app_value_estimate",
+        "dollar_basis": "app_value_estimate",
+        "quota_estimate": true
+      }
+    },
+    {
+      "id": 6,
+      "product_family": "百度搭子",
+      "provider": "百度",
+      "plan_name": "百度搭子 · Max（100,000积分/月）",
+      "region": "CN",
+      "price": 219,
+      "currency": "CNY",
+      "billing_period": "month",
+      "price_note": "单月 ¥219/月；连续包月首月 ¥89.9、次月起 ¥189/月；单月 ¥219。",
+      "models": [
+        "百度 DuMate 全量产品功能",
+        "更多 SOTA 模型（以应用内为准）"
+      ],
+      "quota_note": "100,000 积分/月；积分 1 个月有效、到期清零；增量包 ¥10/5,000 积分。",
+      "features": [
+        "仅百度搭子 App 内使用",
+        "AI 对话与任务处理",
+        "更多 SOTA 模型",
+        "专业版 Comate IDE（部分档位）"
+      ],
+      "status": "current",
+      "source_url": "https://cloud.baidu.com/doc/Dumate/s/nmnevrk0l",
+      "source_type": "official",
+      "verified_at": "2026-12-18",
+      "confidence": "medium",
+      "catalog": {
+        "plan_key": "baidu-dumate-max",
+        "group_name": "百度搭子 DuMate",
+        "provider_code": "baidu-dumate",
+        "plan_name": "Max（100,000积分/月）",
+        "region": "CN",
+        "tier": "official",
+        "monthly_price": 219,
+        "currency": "CNY",
+        "billing": [
+          {
+            "months": 1,
+            "period": "month",
+            "price": 219
+          }
+        ],
+        "promo_flag": "has",
+        "promo_note": "连续包月首月 ¥89.9、次月起 ¥189/月；单月 ¥219。",
+        "quota_note": "100,000 积分/月；积分 1 个月有效、到期清零；增量包 ¥10/5,000 积分。",
+        "note": "仅百度搭子应用内使用。积分按官方增量包 ¥10/5,000 积分估值，再按参考 Token 价 $0.20/M 归一化；不是官方 Token 数。",
+        "app_only": true,
+        "quota_estimate": true,
+        "in_calculator": true,
+        "source_table": "official-new"
+      },
+      "lane": {
+        "model_key": "deepseek-v4.1-flash-1214",
+        "model_name": "DeepSeek V4.1 Flash (1214)",
+        "monthly_tokens": 140845070,
+        "monthly_api_usd": 28.169,
+        "token_basis": "app_value_estimate",
+        "dollar_basis": "app_value_estimate",
+        "quota_estimate": true
+      }
+    },
+    {
+      "id": 7,
+      "product_family": "妙手CatPaw",
+      "provider": "美团",
+      "plan_name": "妙手CatPaw · 专业版",
+      "region": "CN",
+      "price": 88,
+      "currency": "CNY",
+      "billing_period": "month",
+      "price_note": "专业版 ¥88/月；另有免费体验版（200 积分/月）；新用户赠送积分以官方活动为准。",
+      "models": [
+        "LongCat-2.0",
+        "DeepSeek 等国产模型（以应用内为准）"
+      ],
+      "quota_note": "4,000 积分/月（另有 200 基础积分；活动加赠以官方为准）；体验版 200 积分/月；加量包以应用内价格为准。",
+      "features": [
+        "仅妙手/CatPaw 应用内使用",
+        "托管 Agent 平台",
+        "多 Agent 协同",
+        "跨会话记忆",
+        "技能录制"
+      ],
+      "status": "current",
+      "source_url": "https://catpaw.com/",
+      "source_type": "official",
+      "verified_at": "2026-12-18",
+      "confidence": "medium",
+      "catalog": {
+        "plan_key": "meituan-catpaw-pro",
+        "group_name": "美团妙手 CatPaw",
+        "provider_code": "meituan-catpaw",
+        "plan_name": "专业版",
+        "region": "CN",
+        "tier": "official",
+        "monthly_price": 88,
+        "currency": "CNY",
+        "billing": [
+          {
+            "months": 1,
+            "period": "month",
+            "price": 88
+          }
+        ],
+        "promo_flag": "unknown",
+        "promo_note": "限时活动可能加赠积分，以下单页为准。",
+        "quota_note": "4,000 积分/月（另有 200 基础积分；活动加赠以官方为准）；体验版 200 积分/月；加量包以应用内价格为准。",
+        "note": "仅妙手/CatPaw 应用内使用；未开放外部 API。官方未公布统一积分→Token 折算，目录按订阅价作为应用内用量价值估算并按 $0.20/M 归一化；评分以 LongCat-2.5 作代理（应用内置 LongCat-2.0）。",
+        "app_only": true,
+        "quota_estimate": true,
+        "in_calculator": true,
+        "source_table": "official-new"
+      },
+      "lane": {
+        "model_key": "LongCat-2.5",
+        "model_name": "LongCat-2.5",
+        "monthly_tokens": 61972000,
+        "monthly_api_usd": 12.3944,
+        "token_basis": "app_value_estimate",
+        "dollar_basis": "app_value_estimate",
+        "quota_estimate": true
+      }
+    },
+    {
+      "id": 8,
+      "product_family": "商汤小浣熊",
+      "provider": "商汤",
+      "plan_name": "商汤小浣熊 · 个人升级版",
+      "region": "CN",
+      "price": 29.9,
+      "currency": "CNY",
+      "billing_period": "month",
+      "price_note": "月付 ¥29.9/月；年付 ¥199/年（约 ¥16.6/月）。",
+      "models": [
+        "标准模型",
+        "升级模型（以应用内为准）"
+      ],
+      "quota_note": "每日 500 积分 + 额外 10,000 积分/月（按 30 天估算月度可用 25,000 积分）；日积分次日清零；加油包 ¥9.9/1,500 积分、¥19.9/3,500 积分。",
+      "features": [
+        "仅小浣熊应用内使用",
+        "AI 对话",
+        "PPT 创意模式",
+        "文件上传 20 个/对话",
+        "知识库 10GB"
+      ],
+      "status": "current",
+      "source_url": "https://xiaohuanxiong.com/zh-Hant/pricing",
+      "source_type": "official",
+      "verified_at": "2026-12-18",
+      "confidence": "medium",
+      "catalog": {
+        "plan_key": "sensetime-raccoon-personal",
+        "group_name": "商汤小浣熊",
+        "provider_code": "sensetime-raccoon",
+        "plan_name": "个人升级版",
+        "region": "CN",
+        "tier": "official",
+        "monthly_price": 29.9,
+        "currency": "CNY",
+        "billing": [
+          {
+            "months": 1,
+            "period": "month",
+            "price": 29.9
+          },
+          {
+            "months": 12,
+            "period": "year",
+            "price": 199
+          }
+        ],
+        "promo_flag": "has",
+        "promo_note": "年付 ¥199，折合约 ¥16.6/月。",
+        "quota_note": "每日 500 积分 + 额外 10,000 积分/月（按 30 天估算月度可用 25,000 积分）；日积分次日清零；加油包 ¥9.9/1,500 积分、¥19.9/3,500 积分。",
+        "note": "仅小浣熊应用内使用（企业版有 Open API，个人升级版不支持 API）。积分按官方加油包 ¥19.9/3,500 积分估值，月度积分按 10,000 + 500×30 估算；按 $0.20/M 参考价归一化，不是官方 Token 数。",
+        "app_only": true,
+        "quota_estimate": true,
+        "in_calculator": true,
+        "source_table": "official-new"
+      },
+      "lane": {
+        "model_key": "glm-5.3",
+        "model_name": "GLM-5.3",
+        "monthly_tokens": 100100604,
+        "monthly_api_usd": 20.0201,
+        "token_basis": "app_value_estimate",
+        "dollar_basis": "app_value_estimate",
+        "quota_estimate": true
+      }
+    },
+    {
+      "id": 9,
+      "product_family": "Loomy讯飞",
+      "provider": "科大讯飞",
+      "plan_name": "Loomy讯飞 · Pro",
+      "region": "CN",
+      "price": 29,
+      "currency": "CNY",
+      "billing_period": "month",
+      "price_note": "Pro ¥29/月或 ¥298/年；团队版 ¥99/人/月；企业版定制。部分渠道同时存在积分包口径，以下单页为准。",
+      "models": [
+        "DeepSeek V4 Flash",
+        "讯飞星火等（以应用内为准）"
+      ],
+      "quota_note": "Pro 权益：每日标准/深度任务额度以应用内为准；官方另有积分包（历史参考 ¥109/2 万、¥249/4.8 万、¥499/10 万积分）。",
+      "features": [
+        "仅 Loomy 应用内使用",
+        "桌面操作/文件读写",
+        "定时触发",
+        "知识库",
+        "官方插件"
+      ],
+      "status": "current",
+      "source_url": "https://loomy.xunfei.cn/",
+      "source_type": "official",
+      "verified_at": "2026-12-18",
+      "confidence": "medium",
+      "catalog": {
+        "plan_key": "iflytek-loomy-pro",
+        "group_name": "讯飞 Loomy",
+        "provider_code": "iflytek-loomy",
+        "plan_name": "Pro",
+        "region": "CN",
+        "tier": "official",
+        "monthly_price": 29,
+        "currency": "CNY",
+        "billing": [
+          {
+            "months": 1,
+            "period": "month",
+            "price": 29
+          },
+          {
+            "months": 12,
+            "period": "year",
+            "price": 298
+          }
+        ],
+        "promo_flag": "has",
+        "promo_note": "年付 ¥298；具体任务/积分额度以客户端为准。",
+        "quota_note": "Pro 权益：每日标准/深度任务额度以应用内为准；官方另有积分包（历史参考 ¥109/2 万、¥249/4.8 万、¥499/10 万积分）。",
+        "note": "仅 Loomy 应用内使用；官方存在订阅与积分包两种口径。目录按 Pro 订阅价作为应用内用量价值估算，并按 $0.20/M 参考价归一化；不是官方 Token 数。",
+        "app_only": true,
+        "quota_estimate": true,
+        "in_calculator": true,
+        "source_table": "official-new"
+      },
+      "lane": {
+        "model_key": "deepseek-v4.1-flash-1214",
+        "model_name": "DeepSeek V4.1 Flash (1214)",
+        "monthly_tokens": 20422500,
+        "monthly_api_usd": 4.0845,
+        "token_basis": "app_value_estimate",
+        "dollar_basis": "app_value_estimate",
+        "quota_estimate": true
+      }
+    },
+    {
+      "id": 10,
+      "product_family": "JoyCode",
+      "provider": "京东云",
+      "plan_name": "JoyCode · Lite Coding Plan",
+      "region": "CN",
+      "price": 40,
+      "currency": "CNY",
+      "billing_period": "month",
+      "price_note": "常规月付 ¥40/月；新用户首月 ¥7.9（限量，续费恢复常规价）。",
+      "models": [
+        "Kimi-K2.5",
+        "GLM-5",
+        "MiniMax-M2.5",
+        "DeepSeek-V3.2 等（以套餐页为准）"
+      ],
+      "quota_note": "每订阅月最多约 18,000 次请求；5 小时/周/月窗口限制（以京东云页面为准）。",
+      "features": [
+        "Coding Plan",
+        "兼容 Claude Code/Cursor 等工具",
+        "多模型切换",
+        "京东云 JoyBuilder 生态"
+      ],
+      "status": "current",
+      "source_url": "https://docs.jdcloud.com/cn/jdaip/PackageOverview",
+      "source_type": "official",
+      "verified_at": "2026-12-18",
+      "confidence": "medium",
+      "catalog": {
+        "plan_key": "jdcloud-joycode-lite",
+        "group_name": "京东云 JoyCode",
+        "provider_code": "jdcloud-joycode",
+        "plan_name": "Lite Coding Plan",
+        "region": "CN",
+        "tier": "official",
+        "monthly_price": 40,
+        "currency": "CNY",
+        "billing": [
+          {
+            "months": 1,
+            "period": "month",
+            "price": 40
+          }
+        ],
+        "promo_flag": "has",
+        "promo_note": "新用户首月 ¥7.9，仅首次购买且数量有限；续费 ¥40/月。",
+        "quota_note": "每订阅月最多约 18,000 次请求；5 小时/周/月窗口限制（以京东云页面为准）。",
+        "note": "京东云 JoyCode/Coding Plan。官方未公布请求→Token 换算；目录按常规月付价作为应用内用量价值估算并按 $0.20/M 归一化，评分以 GLM-5.3 作代理；不是官方 Token 数。",
+        "app_only": true,
+        "quota_estimate": true,
+        "in_calculator": true,
+        "source_table": "official-new"
+      },
+      "lane": {
+        "model_key": "glm-5.3",
+        "model_name": "GLM-5.3",
+        "monthly_tokens": 28169000,
+        "monthly_api_usd": 5.6338,
+        "token_basis": "app_value_estimate",
+        "dollar_basis": "app_value_estimate",
+        "quota_estimate": true
+      }
+    },
+    {
+      "id": 11,
+      "product_family": "JoyCode",
+      "provider": "京东云",
+      "plan_name": "JoyCode · Pro Coding Plan",
+      "region": "CN",
+      "price": 200,
+      "currency": "CNY",
+      "billing_period": "month",
+      "price_note": "常规月付 ¥200/月；新用户首月 ¥39.9（限量，续费恢复常规价）。",
+      "models": [
+        "Kimi-K2.5",
+        "GLM-5",
+        "MiniMax-M2.5",
+        "DeepSeek-V3.2 等（以套餐页为准）"
+      ],
+      "quota_note": "每订阅月最多约 90,000 次请求；5 小时/周/月窗口限制（以京东云页面为准）。",
+      "features": [
+        "Coding Plan",
+        "兼容 Claude Code/Cursor 等工具",
+        "多模型切换",
+        "京东云 JoyBuilder 生态"
+      ],
+      "status": "current",
+      "source_url": "https://docs.jdcloud.com/cn/jdaip/PackageOverview",
+      "source_type": "official",
+      "verified_at": "2026-12-18",
+      "confidence": "medium",
+      "catalog": {
+        "plan_key": "jdcloud-joycode-pro",
+        "group_name": "京东云 JoyCode",
+        "provider_code": "jdcloud-joycode",
+        "plan_name": "Pro Coding Plan",
+        "region": "CN",
+        "tier": "official",
+        "monthly_price": 200,
+        "currency": "CNY",
+        "billing": [
+          {
+            "months": 1,
+            "period": "month",
+            "price": 200
+          }
+        ],
+        "promo_flag": "has",
+        "promo_note": "新用户首月 ¥39.9，仅首次购买且数量有限；续费 ¥200/月。",
+        "quota_note": "每订阅月最多约 90,000 次请求；5 小时/周/月窗口限制（以京东云页面为准）。",
+        "note": "京东云 JoyCode/Coding Plan。官方未公布请求→Token 换算；目录按常规月付价作为应用内用量价值估算并按 $0.20/M 归一化，评分以 GLM-5.3 作代理；不是官方 Token 数。",
+        "app_only": true,
+        "quota_estimate": true,
+        "in_calculator": true,
+        "source_table": "official-new"
+      },
+      "lane": {
+        "model_key": "glm-5.3",
+        "model_name": "GLM-5.3",
+        "monthly_tokens": 140845000,
+        "monthly_api_usd": 28.169,
+        "token_basis": "app_value_estimate",
+        "dollar_basis": "app_value_estimate",
+        "quota_estimate": true
+      }
+    },
+    {
+      "id": 12,
+      "product_family": "CodeArts",
+      "provider": "华为云",
+      "plan_name": "CodeArts · 个人轻享版",
+      "region": "CN",
+      "price": 39,
+      "currency": "CNY",
+      "billing_period": "month",
+      "price_note": "个人轻享版 ¥39/月；每月 800 积分；以华为云结算页为准。",
+      "models": [
+        "主流模型（以应用内为准）"
+      ],
+      "quota_note": "800 积分/月；另有每日签到积分（以活动规则为准）；个人积分包 ¥50/1,000 积分。",
+      "features": [
+        "仅应用内使用",
+        "云端 Agent",
+        "代码库索引",
+        "鸿蒙/代码质量专家"
+      ],
+      "status": "current",
+      "source_url": "https://support.huaweicloud.com/price-codeartsagent/codeartsagent_billing_0029.html",
+      "source_type": "official",
+      "verified_at": "2026-12-18",
+      "confidence": "medium",
+      "catalog": {
+        "plan_key": "huawei-codearts-light",
+        "group_name": "华为云 CodeArts",
+        "provider_code": "huawei-codearts",
+        "plan_name": "个人轻享版",
+        "region": "CN",
+        "tier": "official",
+        "monthly_price": 39,
+        "currency": "CNY",
+        "billing": [
+          {
+            "months": 1,
+            "period": "month",
+            "price": 39
+          }
+        ],
+        "promo_flag": "unknown",
+        "promo_note": "活动期间新用户/签到积分及具体权益以官方页面为准。",
+        "quota_note": "800 积分/月；另有每日签到积分（以活动规则为准）；个人积分包 ¥50/1,000 积分。",
+        "note": "仅华为云 CodeArts 应用内使用。华为云码道 CodeArts 代码智能体；主流模型以应用内为准。积分按官方个人积分包 ¥50/1,000 积分估值，并按 $0.20/M 参考价归一化；不是官方 Token 数。",
+        "app_only": true,
+        "quota_estimate": true,
+        "in_calculator": true,
+        "source_table": "official-new"
+      },
+      "lane": {
+        "model_key": "glm-5.3",
+        "model_name": "GLM-5.3",
+        "monthly_tokens": 28169014,
+        "monthly_api_usd": 5.6338,
+        "token_basis": "app_value_estimate",
+        "dollar_basis": "app_value_estimate",
+        "quota_estimate": true
+      }
+    },
+    {
+      "id": 13,
+      "product_family": "CodeArts",
+      "provider": "华为云",
+      "plan_name": "CodeArts · 个人畅享版",
+      "region": "CN",
+      "price": 98,
+      "currency": "CNY",
+      "billing_period": "month",
+      "price_note": "个人畅享版 ¥98/月；每月 2,000 积分；以华为云结算页为准。",
+      "models": [
+        "主流模型（以应用内为准）"
+      ],
+      "quota_note": "2,000 积分/月；另有每日签到积分（以活动规则为准）；个人积分包 ¥50/1,000 积分。",
+      "features": [
+        "仅应用内使用",
+        "云端 Agent",
+        "代码库索引",
+        "鸿蒙/代码质量专家"
+      ],
+      "status": "current",
+      "source_url": "https://support.huaweicloud.com/price-codeartsagent/codeartsagent_billing_0029.html",
+      "source_type": "official",
+      "verified_at": "2026-12-18",
+      "confidence": "medium",
+      "catalog": {
+        "plan_key": "huawei-codearts-enjoy",
+        "group_name": "华为云 CodeArts",
+        "provider_code": "huawei-codearts",
+        "plan_name": "个人畅享版",
+        "region": "CN",
+        "tier": "official",
+        "monthly_price": 98,
+        "currency": "CNY",
+        "billing": [
+          {
+            "months": 1,
+            "period": "month",
+            "price": 98
+          }
+        ],
+        "promo_flag": "unknown",
+        "promo_note": "活动期间新用户/签到积分及具体权益以官方页面为准。",
+        "quota_note": "2,000 积分/月；另有每日签到积分（以活动规则为准）；个人积分包 ¥50/1,000 积分。",
+        "note": "仅华为云 CodeArts 应用内使用。华为云码道 CodeArts 代码智能体；主流模型以应用内为准。积分按官方个人积分包 ¥50/1,000 积分估值，并按 $0.20/M 参考价归一化；不是官方 Token 数。",
+        "app_only": true,
+        "quota_estimate": true,
+        "in_calculator": true,
+        "source_table": "official-new"
+      },
+      "lane": {
+        "model_key": "glm-5.3",
+        "model_name": "GLM-5.3",
+        "monthly_tokens": 70422535,
+        "monthly_api_usd": 14.0845,
+        "token_basis": "app_value_estimate",
+        "dollar_basis": "app_value_estimate",
+        "quota_estimate": true
+      }
+    },
+    {
+      "id": 14,
+      "product_family": "CodeArts",
+      "provider": "华为云",
+      "plan_name": "CodeArts · 个人优享版",
+      "region": "CN",
+      "price": 198,
+      "currency": "CNY",
+      "billing_period": "month",
+      "price_note": "个人优享版 ¥198/月；每月 4,000 积分；以华为云结算页为准。",
+      "models": [
+        "主流模型（以应用内为准）"
+      ],
+      "quota_note": "4,000 积分/月；另有每日签到积分（以活动规则为准）；个人积分包 ¥50/1,000 积分。",
+      "features": [
+        "仅应用内使用",
+        "云端 Agent",
+        "代码库索引",
+        "鸿蒙/代码质量专家"
+      ],
+      "status": "current",
+      "source_url": "https://support.huaweicloud.com/price-codeartsagent/codeartsagent_billing_0029.html",
+      "source_type": "official",
+      "verified_at": "2026-12-18",
+      "confidence": "medium",
+      "catalog": {
+        "plan_key": "huawei-codearts-premium",
+        "group_name": "华为云 CodeArts",
+        "provider_code": "huawei-codearts",
+        "plan_name": "个人优享版",
+        "region": "CN",
+        "tier": "official",
+        "monthly_price": 198,
+        "currency": "CNY",
+        "billing": [
+          {
+            "months": 1,
+            "period": "month",
+            "price": 198
+          }
+        ],
+        "promo_flag": "unknown",
+        "promo_note": "活动期间新用户/签到积分及具体权益以官方页面为准。",
+        "quota_note": "4,000 积分/月；另有每日签到积分（以活动规则为准）；个人积分包 ¥50/1,000 积分。",
+        "note": "仅华为云 CodeArts 应用内使用。华为云码道 CodeArts 代码智能体；主流模型以应用内为准。积分按官方个人积分包 ¥50/1,000 积分估值，并按 $0.20/M 参考价归一化；不是官方 Token 数。",
+        "app_only": true,
+        "quota_estimate": true,
+        "in_calculator": true,
+        "source_table": "official-new"
+      },
+      "lane": {
+        "model_key": "glm-5.3",
+        "model_name": "GLM-5.3",
+        "monthly_tokens": 140845070,
+        "monthly_api_usd": 28.169,
+        "token_basis": "app_value_estimate",
+        "dollar_basis": "app_value_estimate",
+        "quota_estimate": true
+      }
+    },
+    {
+      "id": 15,
+      "product_family": "CodeArts",
+      "provider": "华为云",
+      "plan_name": "CodeArts · 个人尊享版",
+      "region": "CN",
+      "price": 898,
+      "currency": "CNY",
+      "billing_period": "month",
+      "price_note": "个人尊享版 ¥898/月；每月 18,000 积分；以华为云结算页为准。",
+      "models": [
+        "主流模型（以应用内为准）"
+      ],
+      "quota_note": "18,000 积分/月；另有每日签到积分（以活动规则为准）；个人积分包 ¥50/1,000 积分。",
+      "features": [
+        "仅应用内使用",
+        "云端 Agent",
+        "代码库索引",
+        "鸿蒙/代码质量专家"
+      ],
+      "status": "current",
+      "source_url": "https://support.huaweicloud.com/price-codeartsagent/codeartsagent_billing_0029.html",
+      "source_type": "official",
+      "verified_at": "2026-12-18",
+      "confidence": "medium",
+      "catalog": {
+        "plan_key": "huawei-codearts-elite",
+        "group_name": "华为云 CodeArts",
+        "provider_code": "huawei-codearts",
+        "plan_name": "个人尊享版",
+        "region": "CN",
+        "tier": "official",
+        "monthly_price": 898,
+        "currency": "CNY",
+        "billing": [
+          {
+            "months": 1,
+            "period": "month",
+            "price": 898
+          }
+        ],
+        "promo_flag": "unknown",
+        "promo_note": "活动期间新用户/签到积分及具体权益以官方页面为准。",
+        "quota_note": "18,000 积分/月；另有每日签到积分（以活动规则为准）；个人积分包 ¥50/1,000 积分。",
+        "note": "仅华为云 CodeArts 应用内使用。华为云码道 CodeArts 代码智能体；主流模型以应用内为准。积分按官方个人积分包 ¥50/1,000 积分估值，并按 $0.20/M 参考价归一化；不是官方 Token 数。",
+        "app_only": true,
+        "quota_estimate": true,
+        "in_calculator": true,
+        "source_table": "official-new"
+      },
+      "lane": {
+        "model_key": "glm-5.3",
+        "model_name": "GLM-5.3",
+        "monthly_tokens": 633802817,
+        "monthly_api_usd": 126.7606,
+        "token_basis": "app_value_estimate",
+        "dollar_basis": "app_value_estimate",
+        "quota_estimate": true
+      }
+    },
+    {
+      "id": 16,
+      "product_family": "OfficeAce",
+      "provider": "华为云",
+      "plan_name": "OfficeAce · 个人轻享版",
+      "region": "CN",
+      "price": 39,
+      "currency": "CNY",
+      "billing_period": "month",
+      "price_note": "个人轻享版 ¥39/月；每月 800 积分；以华为云结算页为准。",
+      "models": [
+        "主流模型（以应用内为准）"
+      ],
+      "quota_note": "800 积分/月；另有每日签到积分（以活动规则为准）；个人积分包 ¥50/1,000 积分。",
+      "features": [
+        "仅应用内使用",
+        "AI 办公",
+        "PPT/文档生成",
+        "图片创作",
+        "模板权益"
+      ],
+      "status": "current",
+      "source_url": "https://www.huaweicloud.com/notice/20261113115214666.html",
+      "source_type": "official",
+      "verified_at": "2026-12-18",
+      "confidence": "medium",
+      "catalog": {
+        "plan_key": "huawei-officeace-light",
+        "group_name": "华为云 OfficeAce",
+        "provider_code": "huawei-officeace",
+        "plan_name": "个人轻享版",
+        "region": "CN",
+        "tier": "official",
+        "monthly_price": 39,
+        "currency": "CNY",
+        "billing": [
+          {
+            "months": 1,
+            "period": "month",
+            "price": 39
+          }
+        ],
+        "promo_flag": "unknown",
+        "promo_note": "活动期间新用户/签到积分及具体权益以官方页面为准。",
+        "quota_note": "800 积分/月；另有每日签到积分（以活动规则为准）；个人积分包 ¥50/1,000 积分。",
+        "note": "仅华为云 OfficeAce 应用内使用。华为云 OfficeAce 办公智能体；主流模型以应用内为准。积分按官方个人积分包 ¥50/1,000 积分估值，并按 $0.20/M 参考价归一化；不是官方 Token 数。",
+        "app_only": true,
+        "quota_estimate": true,
+        "in_calculator": true,
+        "source_table": "official-new"
+      },
+      "lane": {
+        "model_key": "glm-5.3",
+        "model_name": "GLM-5.3",
+        "monthly_tokens": 28169014,
+        "monthly_api_usd": 5.6338,
+        "token_basis": "app_value_estimate",
+        "dollar_basis": "app_value_estimate",
+        "quota_estimate": true
+      }
+    },
+    {
+      "id": 17,
+      "product_family": "OfficeAce",
+      "provider": "华为云",
+      "plan_name": "OfficeAce · 个人畅享版",
+      "region": "CN",
+      "price": 98,
+      "currency": "CNY",
+      "billing_period": "month",
+      "price_note": "个人畅享版 ¥98/月；每月 2,000 积分；以华为云结算页为准。",
+      "models": [
+        "主流模型（以应用内为准）"
+      ],
+      "quota_note": "2,000 积分/月；另有每日签到积分（以活动规则为准）；个人积分包 ¥50/1,000 积分。",
+      "features": [
+        "仅应用内使用",
+        "AI 办公",
+        "PPT/文档生成",
+        "图片创作",
+        "模板权益"
+      ],
+      "status": "current",
+      "source_url": "https://www.huaweicloud.com/notice/20261113115214666.html",
+      "source_type": "official",
+      "verified_at": "2026-12-18",
+      "confidence": "medium",
+      "catalog": {
+        "plan_key": "huawei-officeace-enjoy",
+        "group_name": "华为云 OfficeAce",
+        "provider_code": "huawei-officeace",
+        "plan_name": "个人畅享版",
+        "region": "CN",
+        "tier": "official",
+        "monthly_price": 98,
+        "currency": "CNY",
+        "billing": [
+          {
+            "months": 1,
+            "period": "month",
+            "price": 98
+          }
+        ],
+        "promo_flag": "unknown",
+        "promo_note": "活动期间新用户/签到积分及具体权益以官方页面为准。",
+        "quota_note": "2,000 积分/月；另有每日签到积分（以活动规则为准）；个人积分包 ¥50/1,000 积分。",
+        "note": "仅华为云 OfficeAce 应用内使用。华为云 OfficeAce 办公智能体；主流模型以应用内为准。积分按官方个人积分包 ¥50/1,000 积分估值，并按 $0.20/M 参考价归一化；不是官方 Token 数。",
+        "app_only": true,
+        "quota_estimate": true,
+        "in_calculator": true,
+        "source_table": "official-new"
+      },
+      "lane": {
+        "model_key": "glm-5.3",
+        "model_name": "GLM-5.3",
+        "monthly_tokens": 70422535,
+        "monthly_api_usd": 14.0845,
+        "token_basis": "app_value_estimate",
+        "dollar_basis": "app_value_estimate",
+        "quota_estimate": true
+      }
+    },
+    {
+      "id": 18,
+      "product_family": "OfficeAce",
+      "provider": "华为云",
+      "plan_name": "OfficeAce · 个人优享版",
+      "region": "CN",
+      "price": 198,
+      "currency": "CNY",
+      "billing_period": "month",
+      "price_note": "个人优享版 ¥198/月；每月 4,000 积分；以华为云结算页为准。",
+      "models": [
+        "主流模型（以应用内为准）"
+      ],
+      "quota_note": "4,000 积分/月；另有每日签到积分（以活动规则为准）；个人积分包 ¥50/1,000 积分。",
+      "features": [
+        "仅应用内使用",
+        "AI 办公",
+        "PPT/文档生成",
+        "图片创作",
+        "模板权益"
+      ],
+      "status": "current",
+      "source_url": "https://www.huaweicloud.com/notice/20261113115214666.html",
+      "source_type": "official",
+      "verified_at": "2026-12-18",
+      "confidence": "medium",
+      "catalog": {
+        "plan_key": "huawei-officeace-premium",
+        "group_name": "华为云 OfficeAce",
+        "provider_code": "huawei-officeace",
+        "plan_name": "个人优享版",
+        "region": "CN",
+        "tier": "official",
+        "monthly_price": 198,
+        "currency": "CNY",
+        "billing": [
+          {
+            "months": 1,
+            "period": "month",
+            "price": 198
+          }
+        ],
+        "promo_flag": "unknown",
+        "promo_note": "活动期间新用户/签到积分及具体权益以官方页面为准。",
+        "quota_note": "4,000 积分/月；另有每日签到积分（以活动规则为准）；个人积分包 ¥50/1,000 积分。",
+        "note": "仅华为云 OfficeAce 应用内使用。华为云 OfficeAce 办公智能体；主流模型以应用内为准。积分按官方个人积分包 ¥50/1,000 积分估值，并按 $0.20/M 参考价归一化；不是官方 Token 数。",
+        "app_only": true,
+        "quota_estimate": true,
+        "in_calculator": true,
+        "source_table": "official-new"
+      },
+      "lane": {
+        "model_key": "glm-5.3",
+        "model_name": "GLM-5.3",
+        "monthly_tokens": 140845070,
+        "monthly_api_usd": 28.169,
+        "token_basis": "app_value_estimate",
+        "dollar_basis": "app_value_estimate",
+        "quota_estimate": true
+      }
+    },
+    {
+      "id": 19,
+      "product_family": "OfficeAce",
+      "provider": "华为云",
+      "plan_name": "OfficeAce · 个人尊享版",
+      "region": "CN",
+      "price": 898,
+      "currency": "CNY",
+      "billing_period": "month",
+      "price_note": "个人尊享版 ¥898/月；每月 18,000 积分；以华为云结算页为准。",
+      "models": [
+        "主流模型（以应用内为准）"
+      ],
+      "quota_note": "18,000 积分/月；另有每日签到积分（以活动规则为准）；个人积分包 ¥50/1,000 积分。",
+      "features": [
+        "仅应用内使用",
+        "AI 办公",
+        "PPT/文档生成",
+        "图片创作",
+        "模板权益"
+      ],
+      "status": "current",
+      "source_url": "https://www.huaweicloud.com/notice/20261113115214666.html",
+      "source_type": "official",
+      "verified_at": "2026-12-18",
+      "confidence": "medium",
+      "catalog": {
+        "plan_key": "huawei-officeace-elite",
+        "group_name": "华为云 OfficeAce",
+        "provider_code": "huawei-officeace",
+        "plan_name": "个人尊享版",
+        "region": "CN",
+        "tier": "official",
+        "monthly_price": 898,
+        "currency": "CNY",
+        "billing": [
+          {
+            "months": 1,
+            "period": "month",
+            "price": 898
+          }
+        ],
+        "promo_flag": "unknown",
+        "promo_note": "活动期间新用户/签到积分及具体权益以官方页面为准。",
+        "quota_note": "18,000 积分/月；另有每日签到积分（以活动规则为准）；个人积分包 ¥50/1,000 积分。",
+        "note": "仅华为云 OfficeAce 应用内使用。华为云 OfficeAce 办公智能体；主流模型以应用内为准。积分按官方个人积分包 ¥50/1,000 积分估值，并按 $0.20/M 参考价归一化；不是官方 Token 数。",
+        "app_only": true,
+        "quota_estimate": true,
+        "in_calculator": true,
+        "source_table": "official-new"
+      },
+      "lane": {
+        "model_key": "glm-5.3",
+        "model_name": "GLM-5.3",
+        "monthly_tokens": 633802817,
+        "monthly_api_usd": 126.7606,
+        "token_basis": "app_value_estimate",
+        "dollar_basis": "app_value_estimate",
+        "quota_estimate": true
+      }
+    },
+    {
+      "id": 20,
+      "product_family": "华为MaaS Token Plan",
+      "provider": "华为云",
+      "plan_name": "华为MaaS Token Plan · Lite",
+      "region": "CN",
+      "price": 59,
+      "currency": "CNY",
+      "billing_period": "month",
+      "price_note": "Lite ¥59/月；每订阅月 50 百万 Tokens；以华为云结算页为准。",
+      "models": [
+        "GLM-5.3",
+        "DeepSeek-V4.1-Flash-1017",
+        "其他 MaaS Token Plan 支持模型"
+      ],
+      "quota_note": "50 百万 Tokens/月（50,000,000 Tokens）；通用 Token 统一抵扣，不区分输入/输出/缓存命中；需专用 Base URL。",
+      "features": [
+        "可用于 CodeArts/OfficeAce/Claude Code/OpenClaw 等",
+        "Token Plan 专用 Base URL",
+        "不区分输入/输出统一抵扣"
+      ],
+      "status": "current",
+      "source_url": "https://support.huaweicloud.com/price-maas/price-maas-0035.html",
+      "source_type": "official",
+      "verified_at": "2026-12-18",
+      "confidence": "medium",
+      "catalog": {
+        "plan_key": "huawei-maas-lite",
+        "group_name": "华为云 MaaS Token Plan",
+        "provider_code": "huawei-maas",
+        "plan_name": "Lite",
+        "region": "CN",
+        "tier": "official",
+        "monthly_price": 59,
+        "currency": "CNY",
+        "billing": [
+          {
+            "months": 1,
+            "period": "month",
+            "price": 59
+          }
+        ],
+        "promo_flag": "none",
+        "promo_note": "官方定价页未见首购折扣；以结算页为准。",
+        "quota_note": "50 百万 Tokens/月（50,000,000 Tokens）；通用 Token 统一抵扣，不区分输入/输出/缓存命中；需专用 Base URL。",
+        "note": "华为云 MaaS Token Plan（面向个人开发者；企业暂不支持）。官方 Token 额度；API 等值按参考价 $0.20/M 估算，仅用于目录比较，不是官方 API 账单。",
+        "app_only": false,
+        "quota_estimate": false,
+        "in_calculator": true,
+        "source_table": "official-new"
+      },
+      "lane": {
+        "model_key": "glm-5.3",
+        "model_name": "GLM-5.3",
+        "monthly_tokens": 50000000,
+        "monthly_api_usd": 10,
+        "token_basis": "official_tokens",
+        "dollar_basis": "reference_token_price_0_20_per_m",
+        "quota_estimate": false
+      }
+    },
+    {
+      "id": 21,
+      "product_family": "华为MaaS Token Plan",
+      "provider": "华为云",
+      "plan_name": "华为MaaS Token Plan · Standard",
+      "region": "CN",
+      "price": 149,
+      "currency": "CNY",
+      "billing_period": "month",
+      "price_note": "Standard ¥149/月；每订阅月 130 百万 Tokens；以华为云结算页为准。",
+      "models": [
+        "GLM-5.3",
+        "DeepSeek-V4.1-Flash-1017",
+        "其他 MaaS Token Plan 支持模型"
+      ],
+      "quota_note": "130 百万 Tokens/月（130,000,000 Tokens）；通用 Token 统一抵扣，不区分输入/输出/缓存命中；需专用 Base URL。",
+      "features": [
+        "可用于 CodeArts/OfficeAce/Claude Code/OpenClaw 等",
+        "Token Plan 专用 Base URL",
+        "不区分输入/输出统一抵扣"
+      ],
+      "status": "current",
+      "source_url": "https://support.huaweicloud.com/price-maas/price-maas-0035.html",
+      "source_type": "official",
+      "verified_at": "2026-12-18",
+      "confidence": "medium",
+      "catalog": {
+        "plan_key": "huawei-maas-standard",
+        "group_name": "华为云 MaaS Token Plan",
+        "provider_code": "huawei-maas",
+        "plan_name": "Standard",
+        "region": "CN",
+        "tier": "official",
+        "monthly_price": 149,
+        "currency": "CNY",
+        "billing": [
+          {
+            "months": 1,
+            "period": "month",
+            "price": 149
+          }
+        ],
+        "promo_flag": "none",
+        "promo_note": "官方定价页未见首购折扣；以结算页为准。",
+        "quota_note": "130 百万 Tokens/月（130,000,000 Tokens）；通用 Token 统一抵扣，不区分输入/输出/缓存命中；需专用 Base URL。",
+        "note": "华为云 MaaS Token Plan（面向个人开发者；企业暂不支持）。官方 Token 额度；API 等值按参考价 $0.20/M 估算，仅用于目录比较，不是官方 API 账单。",
+        "app_only": false,
+        "quota_estimate": false,
+        "in_calculator": true,
+        "source_table": "official-new"
+      },
+      "lane": {
+        "model_key": "glm-5.3",
+        "model_name": "GLM-5.3",
+        "monthly_tokens": 130000000,
+        "monthly_api_usd": 26,
+        "token_basis": "official_tokens",
+        "dollar_basis": "reference_token_price_0_20_per_m",
+        "quota_estimate": false
+      }
+    },
+    {
+      "id": 22,
+      "product_family": "华为MaaS Token Plan",
+      "provider": "华为云",
+      "plan_name": "华为MaaS Token Plan · Pro",
+      "region": "CN",
+      "price": 399,
+      "currency": "CNY",
+      "billing_period": "month",
+      "price_note": "Pro ¥399/月；每订阅月 380 百万 Tokens；以华为云结算页为准。",
+      "models": [
+        "GLM-5.3",
+        "DeepSeek-V4.1-Flash-1017",
+        "其他 MaaS Token Plan 支持模型"
+      ],
+      "quota_note": "380 百万 Tokens/月（380,000,000 Tokens）；通用 Token 统一抵扣，不区分输入/输出/缓存命中；需专用 Base URL。",
+      "features": [
+        "可用于 CodeArts/OfficeAce/Claude Code/OpenClaw 等",
+        "Token Plan 专用 Base URL",
+        "不区分输入/输出统一抵扣"
+      ],
+      "status": "current",
+      "source_url": "https://support.huaweicloud.com/price-maas/price-maas-0035.html",
+      "source_type": "official",
+      "verified_at": "2026-12-18",
+      "confidence": "medium",
+      "catalog": {
+        "plan_key": "huawei-maas-pro",
+        "group_name": "华为云 MaaS Token Plan",
+        "provider_code": "huawei-maas",
+        "plan_name": "Pro",
+        "region": "CN",
+        "tier": "official",
+        "monthly_price": 399,
+        "currency": "CNY",
+        "billing": [
+          {
+            "months": 1,
+            "period": "month",
+            "price": 399
+          }
+        ],
+        "promo_flag": "none",
+        "promo_note": "官方定价页未见首购折扣；以结算页为准。",
+        "quota_note": "380 百万 Tokens/月（380,000,000 Tokens）；通用 Token 统一抵扣，不区分输入/输出/缓存命中；需专用 Base URL。",
+        "note": "华为云 MaaS Token Plan（面向个人开发者；企业暂不支持）。官方 Token 额度；API 等值按参考价 $0.20/M 估算，仅用于目录比较，不是官方 API 账单。",
+        "app_only": false,
+        "quota_estimate": false,
+        "in_calculator": true,
+        "source_table": "official-new"
+      },
+      "lane": {
+        "model_key": "glm-5.3",
+        "model_name": "GLM-5.3",
+        "monthly_tokens": 380000000,
+        "monthly_api_usd": 76,
+        "token_basis": "official_tokens",
+        "dollar_basis": "reference_token_price_0_20_per_m",
+        "quota_estimate": false
+      }
+    },
+    {
+      "id": 23,
+      "product_family": "华为MaaS Token Plan",
+      "provider": "华为云",
+      "plan_name": "华为MaaS Token Plan · Max",
+      "region": "CN",
+      "price": 799,
+      "currency": "CNY",
+      "billing_period": "month",
+      "price_note": "Max ¥799/月；每订阅月 880 百万 Tokens；以华为云结算页为准。",
+      "models": [
+        "GLM-5.3",
+        "DeepSeek-V4.1-Flash-1017",
+        "其他 MaaS Token Plan 支持模型"
+      ],
+      "quota_note": "880 百万 Tokens/月（880,000,000 Tokens）；通用 Token 统一抵扣，不区分输入/输出/缓存命中；需专用 Base URL。",
+      "features": [
+        "可用于 CodeArts/OfficeAce/Claude Code/OpenClaw 等",
+        "Token Plan 专用 Base URL",
+        "不区分输入/输出统一抵扣"
+      ],
+      "status": "current",
+      "source_url": "https://support.huaweicloud.com/price-maas/price-maas-0035.html",
+      "source_type": "official",
+      "verified_at": "2026-12-18",
+      "confidence": "medium",
+      "catalog": {
+        "plan_key": "huawei-maas-max",
+        "group_name": "华为云 MaaS Token Plan",
+        "provider_code": "huawei-maas",
+        "plan_name": "Max",
+        "region": "CN",
+        "tier": "official",
+        "monthly_price": 799,
+        "currency": "CNY",
+        "billing": [
+          {
+            "months": 1,
+            "period": "month",
+            "price": 799
+          }
+        ],
+        "promo_flag": "none",
+        "promo_note": "官方定价页未见首购折扣；以结算页为准。",
+        "quota_note": "880 百万 Tokens/月（880,000,000 Tokens）；通用 Token 统一抵扣，不区分输入/输出/缓存命中；需专用 Base URL。",
+        "note": "华为云 MaaS Token Plan（面向个人开发者；企业暂不支持）。官方 Token 额度；API 等值按参考价 $0.20/M 估算，仅用于目录比较，不是官方 API 账单。",
+        "app_only": false,
+        "quota_estimate": false,
+        "in_calculator": true,
+        "source_table": "official-new"
+      },
+      "lane": {
+        "model_key": "glm-5.3",
+        "model_name": "GLM-5.3",
+        "monthly_tokens": 880000000,
+        "monthly_api_usd": 176,
+        "token_basis": "official_tokens",
+        "dollar_basis": "reference_token_price_0_20_per_m",
+        "quota_estimate": false
+      }
+    },
+    {
+      "id": 24,
+      "product_family": "国家超算scnet Token plan",
+      "provider": "国家超算互联网",
+      "plan_name": "国家超算scnet Token plan · 基础版",
+      "region": "CN",
+      "price": 27,
+      "currency": "CNY",
+      "billing_period": "month",
+      "price_note": "基础版 限时活动价 ¥27/月；原价与续费以超算互联网结算页为准。",
+      "models": [
+        "GLM-5.3",
+        "DeepSeek-V4.1-Flash-1017",
+        "Kimi-K3",
+        "Qwen3.8-Max",
+        "MiniMax-M3 等（以 Token Plan 页面为准）"
+      ],
+      "quota_note": "60,000 Credits/月；Token 按平台规则折算为 Credits 抵扣；官方示例：60,000 Credits 约合 3,500 万 Tokens（Kimi-K2.6，仅供参考）。",
+      "features": [
+        "兼容 OpenAI/Anthropic",
+        "OpenClaw/Claude Code/Cursor 等工具",
+        "Token Plan 专属 API Key（sk-tp-）"
+      ],
+      "status": "current",
+      "source_url": "https://www.scnet.cn/ui/mall/mobile/service/llm",
+      "source_type": "official",
+      "verified_at": "2026-12-18",
+      "confidence": "medium",
+      "catalog": {
+        "plan_key": "scnet-token-basic",
+        "group_name": "国家超算互联网 SCNet",
+        "provider_code": "scnet",
+        "plan_name": "基础版",
+        "region": "CN",
+        "tier": "official",
+        "monthly_price": 27,
+        "currency": "CNY",
+        "billing": [
+          {
+            "months": 1,
+            "period": "month",
+            "price": 27
+          }
+        ],
+        "promo_flag": "has",
+        "promo_note": "限时活动价；原价、续费价及活动期限以结算页为准。",
+        "quota_note": "60,000 Credits/月；Token 按平台规则折算为 Credits 抵扣；官方示例：60,000 Credits 约合 3,500 万 Tokens（Kimi-K2.6，仅供参考）。",
+        "note": "国家超算互联网 SCNet Token Plan（个人版）。官方按 Credits 计量；Token 估算按官方 Kimi-K2.6 示例 60,000 Credits ≈ 3,500 万 Tokens 折算（约 583.33 Tokens/Credit），不同模型倍率不同，仅作目录比较；API 等值按 $0.20/M 参考价估算。",
+        "app_only": false,
+        "quota_estimate": true,
+        "in_calculator": true,
+        "source_table": "official-new"
+      },
+      "lane": {
+        "model_key": "glm-5.3",
+        "model_name": "GLM-5.3",
+        "monthly_tokens": 35000000,
+        "monthly_api_usd": 7,
+        "token_basis": "official_credits_to_tokens_estimate",
+        "dollar_basis": "reference_token_price_0_20_per_m",
+        "quota_estimate": true
+      }
+    },
+    {
+      "id": 25,
+      "product_family": "国家超算scnet Token plan",
+      "provider": "国家超算互联网",
+      "plan_name": "国家超算scnet Token plan · 标准版",
+      "region": "CN",
+      "price": 106,
+      "currency": "CNY",
+      "billing_period": "month",
+      "price_note": "标准版 限时活动价 ¥106/月；原价与续费以超算互联网结算页为准。",
+      "models": [
+        "GLM-5.3",
+        "DeepSeek-V4.1-Flash-1017",
+        "Kimi-K3",
+        "Qwen3.8-Max",
+        "MiniMax-M3 等（以 Token Plan 页面为准）"
+      ],
+      "quota_note": "240,000 Credits/月；Token 按平台规则折算为 Credits 抵扣；官方示例：60,000 Credits 约合 3,500 万 Tokens（Kimi-K2.6，仅供参考）。",
+      "features": [
+        "兼容 OpenAI/Anthropic",
+        "OpenClaw/Claude Code/Cursor 等工具",
+        "Token Plan 专属 API Key（sk-tp-）"
+      ],
+      "status": "current",
+      "source_url": "https://www.scnet.cn/ui/mall/mobile/service/llm",
+      "source_type": "official",
+      "verified_at": "2026-12-18",
+      "confidence": "medium",
+      "catalog": {
+        "plan_key": "scnet-token-standard",
+        "group_name": "国家超算互联网 SCNet",
+        "provider_code": "scnet",
+        "plan_name": "标准版",
+        "region": "CN",
+        "tier": "official",
+        "monthly_price": 106,
+        "currency": "CNY",
+        "billing": [
+          {
+            "months": 1,
+            "period": "month",
+            "price": 106
+          }
+        ],
+        "promo_flag": "has",
+        "promo_note": "限时活动价；原价、续费价及活动期限以结算页为准。",
+        "quota_note": "240,000 Credits/月；Token 按平台规则折算为 Credits 抵扣；官方示例：60,000 Credits 约合 3,500 万 Tokens（Kimi-K2.6，仅供参考）。",
+        "note": "国家超算互联网 SCNet Token Plan（个人版）。官方按 Credits 计量；Token 估算按官方 Kimi-K2.6 示例 60,000 Credits ≈ 3,500 万 Tokens 折算（约 583.33 Tokens/Credit），不同模型倍率不同，仅作目录比较；API 等值按 $0.20/M 参考价估算。",
+        "app_only": false,
+        "quota_estimate": true,
+        "in_calculator": true,
+        "source_table": "official-new"
+      },
+      "lane": {
+        "model_key": "glm-5.3",
+        "model_name": "GLM-5.3",
+        "monthly_tokens": 140000000,
+        "monthly_api_usd": 28,
+        "token_basis": "official_credits_to_tokens_estimate",
+        "dollar_basis": "reference_token_price_0_20_per_m",
+        "quota_estimate": true
+      }
+    },
+    {
+      "id": 26,
+      "product_family": "国家超算scnet Token plan",
+      "provider": "国家超算互联网",
+      "plan_name": "国家超算scnet Token plan · 高级版",
+      "region": "CN",
+      "price": 278,
+      "currency": "CNY",
+      "billing_period": "month",
+      "price_note": "高级版 限时活动价 ¥278/月；原价与续费以超算互联网结算页为准。",
+      "models": [
+        "GLM-5.3",
+        "DeepSeek-V4.1-Flash-1017",
+        "Kimi-K3",
+        "Qwen3.8-Max",
+        "MiniMax-M3 等（以 Token Plan 页面为准）"
+      ],
+      "quota_note": "600,000 Credits/月；Token 按平台规则折算为 Credits 抵扣；官方示例：60,000 Credits 约合 3,500 万 Tokens（Kimi-K2.6，仅供参考）。",
+      "features": [
+        "兼容 OpenAI/Anthropic",
+        "OpenClaw/Claude Code/Cursor 等工具",
+        "Token Plan 专属 API Key（sk-tp-）"
+      ],
+      "status": "current",
+      "source_url": "https://www.scnet.cn/ui/mall/mobile/service/llm",
+      "source_type": "official",
+      "verified_at": "2026-12-18",
+      "confidence": "medium",
+      "catalog": {
+        "plan_key": "scnet-token-advanced",
+        "group_name": "国家超算互联网 SCNet",
+        "provider_code": "scnet",
+        "plan_name": "高级版",
+        "region": "CN",
+        "tier": "official",
+        "monthly_price": 278,
+        "currency": "CNY",
+        "billing": [
+          {
+            "months": 1,
+            "period": "month",
+            "price": 278
+          }
+        ],
+        "promo_flag": "has",
+        "promo_note": "限时活动价；原价、续费价及活动期限以结算页为准。",
+        "quota_note": "600,000 Credits/月；Token 按平台规则折算为 Credits 抵扣；官方示例：60,000 Credits 约合 3,500 万 Tokens（Kimi-K2.6，仅供参考）。",
+        "note": "国家超算互联网 SCNet Token Plan（个人版）。官方按 Credits 计量；Token 估算按官方 Kimi-K2.6 示例 60,000 Credits ≈ 3,500 万 Tokens 折算（约 583.33 Tokens/Credit），不同模型倍率不同，仅作目录比较；API 等值按 $0.20/M 参考价估算。",
+        "app_only": false,
+        "quota_estimate": true,
+        "in_calculator": true,
+        "source_table": "official-new"
+      },
+      "lane": {
+        "model_key": "glm-5.3",
+        "model_name": "GLM-5.3",
+        "monthly_tokens": 350000000,
+        "monthly_api_usd": 70,
+        "token_basis": "official_credits_to_tokens_estimate",
+        "dollar_basis": "reference_token_price_0_20_per_m",
+        "quota_estimate": true
+      }
+    },
+    {
+      "id": 27,
+      "product_family": "国家超算scnet Token plan",
+      "provider": "国家超算互联网",
+      "plan_name": "国家超算scnet Token plan · 旗舰版",
+      "region": "CN",
+      "price": 821,
+      "currency": "CNY",
+      "billing_period": "month",
+      "price_note": "旗舰版 限时活动价 ¥821/月；原价与续费以超算互联网结算页为准。",
+      "models": [
+        "GLM-5.3",
+        "DeepSeek-V4.1-Flash-1017",
+        "Kimi-K3",
+        "Qwen3.8-Max",
+        "MiniMax-M3 等（以 Token Plan 页面为准）"
+      ],
+      "quota_note": "1,800,000 Credits/月；Token 按平台规则折算为 Credits 抵扣；官方示例：60,000 Credits 约合 3,500 万 Tokens（Kimi-K2.6，仅供参考）。",
+      "features": [
+        "兼容 OpenAI/Anthropic",
+        "OpenClaw/Claude Code/Cursor 等工具",
+        "Token Plan 专属 API Key（sk-tp-）"
+      ],
+      "status": "current",
+      "source_url": "https://www.scnet.cn/ui/mall/mobile/service/llm",
+      "source_type": "official",
+      "verified_at": "2026-12-18",
+      "confidence": "medium",
+      "catalog": {
+        "plan_key": "scnet-token-flagship",
+        "group_name": "国家超算互联网 SCNet",
+        "provider_code": "scnet",
+        "plan_name": "旗舰版",
+        "region": "CN",
+        "tier": "official",
+        "monthly_price": 821,
+        "currency": "CNY",
+        "billing": [
+          {
+            "months": 1,
+            "period": "month",
+            "price": 821
+          }
+        ],
+        "promo_flag": "has",
+        "promo_note": "限时活动价；原价、续费价及活动期限以结算页为准。",
+        "quota_note": "1,800,000 Credits/月；Token 按平台规则折算为 Credits 抵扣；官方示例：60,000 Credits 约合 3,500 万 Tokens（Kimi-K2.6，仅供参考）。",
+        "note": "国家超算互联网 SCNet Token Plan（个人版）。官方按 Credits 计量；Token 估算按官方 Kimi-K2.6 示例 60,000 Credits ≈ 3,500 万 Tokens 折算（约 583.33 Tokens/Credit），不同模型倍率不同，仅作目录比较；API 等值按 $0.20/M 参考价估算。",
+        "app_only": false,
+        "quota_estimate": true,
+        "in_calculator": true,
+        "source_table": "official-new"
+      },
+      "lane": {
+        "model_key": "glm-5.3",
+        "model_name": "GLM-5.3",
+        "monthly_tokens": 1050000000,
+        "monthly_api_usd": 210,
+        "token_basis": "official_credits_to_tokens_estimate",
+        "dollar_basis": "reference_token_price_0_20_per_m",
+        "quota_estimate": true
+      }
+    }
+  ],
+  "catalog_count": 27
+}

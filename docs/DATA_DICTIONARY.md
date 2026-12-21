@@ -131,7 +131,7 @@
 
 ## 4. 套餐 / 额度
 
-### `plans` (184; PK = `plan_key`)
+### `plans` (211; PK = `plan_key`)
 | 列 | 说明 |
 | --- | --- |
 | `plan_key` | 稳定短键；目录用（如 `openai-plus`、`claude-ultra`、`xsub-plus`、`aliyun-token-pro`），历史用 `hist-*` |
@@ -142,27 +142,29 @@
 | `note`, `price_note` | 口径/官方变更备注 |
 | `recommended` | ModelDial 页面“推荐”标记（1/0） |
 | `catalog_order` | 目录顺序；扩展套餐从 100 起 |
-| `is_catalog` | 是否 95 个目录套餐之一（72 实测 + 23 官方目录）；历史/旧额度为 0 |
-| `tier` | `core`（41 主力）/ `extended`（31 多模型扩展）/ `official`（23 官方目录，未量化） |
+| `is_catalog` | 是否 122 个目录套餐之一（72 实测 + 23 已量化官方目录 + 27 新收录官方档位）；历史/旧额度为 0 |
+| `tier` | `core`（41 主力）/ `extended`（31 多模型扩展）/ `official`（50 = 23 已量化官方目录 + 27 新收录） |
 | `legacy` | 1 = 旧订阅（旧 SuperGrok 三档 + 旧版 Cursor 三档，共 6 个） |
 | `legacy_note` | 旧订阅说明（如有） |
-| `in_calculator` | 是否允许参与优化（Ollama Team 与 23 个官方目录为 0） |
-| `source_table` | `core-embedded` / `multimodel` / `official-catalog` 等采集来源标识 |
+| `in_calculator` | 是否允许参与优化；122 个目录套餐现全部为 1（应用内 42 条由 `app_only` 开关控制；Ollama Team 已纳入但标团队共享） |
+| `app_only` | 1 = 仅应用内使用（原 23 个官方目录 + 新收录 19 档，共 42 档）；推荐时需勾选应用内套餐开关 |
+| `quota_estimate` | 1 = 额度为归一化/推算估算（当前 182 条 lane：42 个应用内 + 4 条 SCNet 原有 + 多模型覆盖补齐 128 + 相关计划估算；MaaS 官方 Tokens） |
+| `source_table` | `core` / `multimodel` / `official-catalog` / `official-new` |
 | `monthly_price`, `currency` | 币种原价（USD 或 CNY）；WorkBuddy CN/阿里云/火山为原生 CNY |
 | `monthly_subscription_usd` | 美元等值月费（CN 套餐用 ModelDial 的换算率；Aliyun Pro 按官方 ¥312 折算） |
 | `cny_monthly_price` | 人民币月费（CN 原生套餐为官方价，USD 套餐按构建时 7.10 换算；页面 USD 套餐在 CNY 模式下按实时汇率重算） |
 | `promo_flag` | `has` 有优惠 / `none` 未见新订阅优惠 / `unknown` 待核实 |
 | `promo_note` | 优惠说明（首月、季/年付折扣、活动期限等） |
 | `billing_options_json` | 周期选项数组：`[{months, period, native_price, native_currency, price_usd, cny_price, label}]`；计算器据此取订阅期最低总价 |
-| `official_only` | 1 = 官方目录套餐（无 Token 量化，仅展示） |
+| `official_only` | 1 = 官方目录无 Token 量化、仅展示；当前为 0（原 23 个官方目录已全部补量化并纳入计算） |
 | `quota_note` | 官方目录的额度口径说明（Credits / 免费版倍数 / Dollar Usage） |
 | `status` | 目录套餐 `current`；历史为 `historical` 或 `reference` |
 | `latest_source_date` | 该套餐行最新来源日期（通常 2026-12-12） |
 | `source_urls_json` | 来源 URL 数组（官方页优先，含 ModelDial 订阅页） |
 | `raw_plan_keys_json` | 原始 `group|plan` 列表（历史聚合用，可空 `[]`） |
 
-### `subscription_rows` (305; PK = `record_id`)
-全部套餐×模型额度行：主力 251 + 扩展 39 + DeepSeek 1214 镜像 15 = 305；其中目录套餐 170 行、历史/其他 135 行。
+### `subscription_rows` (484; PK = `record_id`)
+全部套餐×模型额度行：主力 251 + 扩展 39 + DeepSeek 1214 镜像 15 + 新收录 27 + 官方目录补量化 23 + 团队/镜像 1 + 多模型覆盖补齐 128 = 484；其中目录套餐 349 行、历史/其他 135 行。
 
 | 分组 | 列 |
 | --- | --- |
@@ -178,14 +180,15 @@
 - 1214 镜像行（`record_id = mm1214-*`、`evidence_type = mirrored_quota_estimate`）由同套餐 1017 实测 Token 额度复制，仅模型名/评分/API 等值换成 1214；官方并未单独承诺 1214 额度。
 - Kimi K3 / K3-256K 的目录行 `retiring = 1`（2026-12-18 20:00 下线）。
 
-### `calculator_lanes` (170; PK = `lane_id`)
+### `calculator_lanes` (349; PK = `lane_id`)
 为搜索器准备的可计算 lane（来自目录行，含未评分/仅 Token/旧订阅/下线/团队标记）。
 
 | 列 | 说明 |
 | --- | --- |
 | `lane_id` | `<plan_key>__<model_slug>`；如 `claude-pro__opus-5-5` |
 | `plan_key`, `plan_name`, `group_name`, `provider_code`, `region`, `plan_order` | 套餐信息快照 |
-| `tier`, `legacy`, `retiring`, `in_calculator` | 过滤标记；默认排除 `legacy=1`, `retiring=1`, `in_calculator=0` |
+| `tier`, `legacy`, `retiring`, `in_calculator` | 过滤标记；默认排除 `legacy=1`, `retiring=1`, `in_calculator=0`, `app_only=1` |
+| `app_only`, `quota_estimate`, `quota_basis`, `quota_note` | 应用内套餐标记 / 额度估算标记 / 估算依据 / 官方额度说明 |
 | `api_derived` | 1 = API 等值为推导值（同模型核心混合或 DeepSeek 参考负载） |
 | `api_basis` | 推导依据：`derived_same_model_core_blend` / `derived_deepseek_reference_mix` / `token_only` |
 | `plan_promo_flag`, `plan_promo_note` | 套餐优惠标记与说明快照 |
@@ -198,12 +201,13 @@
 | `evidence_json`, `evidence_record_id`, `plan_note` | 证据链：token_note_zh、source_note_zh、来源 URL、记录 ID |
 
 **重要过滤语义（页面实际使用）**：
-- 默认候选 = `in_calculator = 1 AND legacy = 0 AND retiring = 0`（158 条：154 条有评分 + 4 条 Composer 未评分）。
-- API 口径只保留 `monthly_api_usd IS NOT NULL`（默认在役 154 条）；Token 口径只要求 `monthly_tokens > 0`（158 条）。
-- 170 条总 lane = 158 默认在役 + 8 条 retiring（Kimi K3/K3-256K）+ 3 条旧 Grok + 1 条 Ollama Team（in_calculator=0）。
-- 目录中的 23 个官方目录套餐没有 lane（无 Token 量化）。
+- 默认候选 = `in_calculator = 1 AND legacy = 0 AND retiring = 0 AND app_only = 0`（296 条：292 条有评分 + 4 条 Composer 未评分）；打开应用内套餐开关后为 335 条（多 39 条在役应用内；另有 3 条 Cursor 旧版与应用内/旧订阅重叠）。
+- API 口径只保留 `monthly_api_usd IS NOT NULL`（默认在役 292 条）；Token 口径只要求 `monthly_tokens > 0`（296 条）。
+- 349 条总 lane = 296 默认在役 + 42 应用内（含 3 条旧 Cursor）+ 8 条 retiring（Kimi K3/K3-256K）+ 6 条旧订阅（旧 SuperGrok 3 + Cursor 3，与应用内重叠 3）+ Ollama Team（2 条，已纳入）等；多模型覆盖补齐 128 条（`evidence.record_id = mc-*`）。
+- 原 23 个 official-only 官方目录套餐已全部补成 lane（`official_only=0`、`in_calculator=1`、`app_only=1`、`quota_estimate=1`）；Ollama Team 也补入 2 条 lane（1017/1214，897 亿 Token/月，团队共享）。
 - **单套餐内多模型**不新增数据库表：前端/核心按当前工作类型、所选模型与权重在运行时合成 lane（`buildMixLanes`），`mix.models` 只出现在计算结果与 `calculator_data` 的使用上下文；数据库仍保存单模型 lane。单模型用量 = 份额 × 单模型全量额度，共享池不重复相加。
-- **只按 Token 计算**也不新增表：核心在搜索时对每个组合计算 `token_api_price = total_api_usd / total_tokens`、`api_adjustment = (tokenRequired×1e8 − total_tokens) × token_api_price`、`effective_cost = total_cost + api_adjustment`；结果附加 `token_only / api_included / token_required / token_shortfall_tokens / effective_cost`。未勾选“使用 API”时 `api_included=false`、`best_token_cost` 为空，API 调整只作预览，不进入预算与排序；勾选后生成 `best_token_cost` Top-10 并要求净成本 ≤ 预算。数据库的 `calculator_lanes` 不变。
+- **套餐组合 + API 补足 Token 额度**也不新增表：核心计算 `token_api_price = total_api_usd / total_tokens`、`api_gap_cost = max(0, tokenRequired×1e8 − total_tokens) × token_api_price`；`apiBudgetAll=false` 时 `api_adjustment = api_gap_cost`、`effective_cost = total_cost + api_adjustment`（非负，不折算超出部分）；`apiBudgetAll=true` 时 `api_adjustment = budget − total_cost`、`effective_cost = budget`（仍要求缺口可在剩余预算内补足）。结果附加 `api_topup / api_budget_all / token_only / api_included / token_required / token_shortfall_tokens / api_gap_cost / api_adjustment / effective_cost`。`apiTopup=false`（默认）沿用原套餐组合口径；`apiTopup=true` 时 Token 需求不先作为可行性筛选，订阅费与净成本都 ≤ 预算才可行，`best_cost` 按净成本排序；`best_token_cost` 为兼容镜像。
+- 新增 `data/supplement/official_plans_new.json`（27 条，10 个产品族；19 条 `app_only`，8 条 MaaS/SCNet）作为构建输入；`build_dataset.mjs` 生成 `official-new` 目录与对应 lane。
 
 ### `supplement_plans` (233; PK = `supplement_id`)
 官方定价核验明细（79 海外 + 131 中国 + 23 官方目录；含月/季/年付、legacy、低置信度变体）：

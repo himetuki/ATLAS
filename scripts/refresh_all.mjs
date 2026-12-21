@@ -38,6 +38,7 @@ const steps = [
   { name: 'decode ModelDial embedded subscriptions', cmd: process.execPath, args: ['scripts/extract_embedded.mjs'] },
   { name: 'parse ModelDial multi-model sections', cmd: PYTHON, args: ['scripts/extract_multimodel.py'] },
   { name: 'author official extra catalogue', cmd: process.execPath, args: ['scripts/build_extra_plans.mjs'] },
+  { name: 'refresh multi-model coverage', cmd: process.execPath, args: ['scripts/build_model_coverage.mjs', ...(noFetch ? ['--offline'] : [])] },
   { name: 'merge official supplement', cmd: process.execPath, args: ['scripts/merge_supplement.mjs'] },
   { name: 'build normalized dataset', cmd: process.execPath, args: ['scripts/build_dataset.mjs'] },
   { name: 'build SQLite database', cmd: process.execPath, args: ['scripts/build_db.mjs'] },
