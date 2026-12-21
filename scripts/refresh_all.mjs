@@ -25,12 +25,13 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = new Set(process.argv.slice(2));
 if (args.has('--help') || args.has('-h')) {
-  console.log(`Usage: node scripts/refresh_all.mjs [--no-fetch] [--skip-verify]
+  console.log(`Usage: node scripts/refresh_all.mjs [--no-fetch] [--skip-verify] [--live]
 Environment: PYTHON (default: python)`);
   process.exit(0);
 }
 const noFetch = args.has('--no-fetch');
 const skipVerify = args.has('--skip-verify');
+const live = args.has('--live');
 const PYTHON = process.env.PYTHON || 'python';
 
 const steps = [
@@ -43,7 +44,7 @@ const steps = [
   { name: 'build normalized dataset', cmd: process.execPath, args: ['scripts/build_dataset.mjs'] },
   { name: 'build SQLite database', cmd: process.execPath, args: ['scripts/build_db.mjs'] },
   { name: 'build single-file HTML', cmd: process.execPath, args: ['scripts/build_site.mjs'] },
-  { name: 'verify data / DB / HTML / calculator', cmd: process.execPath, args: ['scripts/verify.mjs'], skip: skipVerify },
+  { name: 'verify data / DB / HTML / calculator', cmd: process.execPath, args: ['scripts/verify.mjs', ...(live ? ['--live'] : [])], skip: skipVerify },
 ];
 
 const started = Date.now();

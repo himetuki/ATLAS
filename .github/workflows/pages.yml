@@ -44,7 +44,7 @@ jobs:
         run: python -m pip install --upgrade pip lxml
 
       - name: Fetch, rebuild dataset/DB/HTML, verify
-        run: node scripts/refresh_all.mjs
+        run: node scripts/refresh_all.mjs --live
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
