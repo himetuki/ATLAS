@@ -124,7 +124,14 @@ check('every scored lane references a benchmark model', badLaneModel === 0, Stri
 check('all lane scores are in [0,100]', badScore === 0, String(badScore));
 const activeLanes = calc.lanes.filter((l) => l.in_calculator && !(l.legacy || l.retiring) && !l.app_only);
 check('default active lanes = 296 (292 scored + 4 unscored Composer lanes)', activeLanes.length === 296 && activeLanes.filter((l) => l.scores && l.scores.coding_overall != null).length === 292, String(activeLanes.length));
-check('all default active lanes that have a model score are scored for coding', activeLanes.filter((l) => l.model_key !== 'composer-2.5').every((l) => l.scores && l.scores.coding_overall != null));
+const benchByModel = new Map(calc.benchmark_models.map((m) => [m.model_key, m]));
+const activeLanesMissingCoding = activeLanes.filter((l) => {
+  if (l.model_key === 'composer-2.5') return false;
+  const m = benchByModel.get(l.model_key);
+  const modelHasCoding = !!(m && m.best_scores && m.best_scores.coding_overall != null);
+  return modelHasCoding && !(l.scores && l.scores.coding_overall != null);
+});
+check('all default active lanes whose model has a coding score are scored for coding', activeLanesMissingCoding.length === 0, String(activeLanesMissingCoding.length));
 check('API-metric active lanes = 292 (Token-only active lanes = 4; Ollama Team included)', activeLanes.filter((l) => l.monthly_api_usd != null).length === 292, String(activeLanes.filter((l) => l.monthly_api_usd != null).length));
 const scoredModelsWithApi = calc.benchmark_models.filter((m) => m.best_scores?.coding_overall != null).length;
 check('benchmark models with coding score > 50', scoredModelsWithApi > 50, String(scoredModelsWithApi));
