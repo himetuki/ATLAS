@@ -11,6 +11,18 @@
 - 0 价 API 不进入付费卡，免费来源单独在「免费渠道」tab；
 - 同 `channel::model` 多个 `model_id` 变体只保留有效混合价最低的一条，保留 `offer_count`。
 
+当前国区原生人民币价格簿覆盖 21 个 `渠道 × 模型` 组合（2026-12-26 核对）：
+
+- DeepSeek 官方：DeepSeek-V4.1-Flash-1214（空闲价 1/4/0.02 元/百万 tokens）；
+- 智谱 AI / 阿里云百炼 / 硅基流动：GLM-5.3、GLM-5.3-Flash、GLM-5.4；
+- 阿里云百炼 / 月之暗面：Kimi-K3、Kimi-K3.1-Pro；
+- 阿里云百炼 / MiniMax 中国区：MiniMax-M3.1-Flash、MiniMax-M4；
+- 阿里云百炼 / 阶跃星辰：StepFun Step-5；
+- 阿里云百炼：Qwen4-Max、DeepSeek-V4.1-Flash-1214；
+- 火山方舟：DeepSeek-V4.1-Flash-1214。
+
+每条均带 `source_url` 与 `source_note`；高峰/空闲双价模型默认取**空闲时段**原生价（高峰价在备注中保留），不在两种币种间换算。
+
 ### 1.1 计算用混合价
 
 `P_mix` 使用当前代码口径：87.1% 缓存输入 + 12.1% 未缓存输入 + 0.8% 输出：

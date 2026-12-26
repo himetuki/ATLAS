@@ -867,7 +867,7 @@
     function speedOf(key) { return Number(speeds[key] != null ? speeds[key] : vRef) || vRef; }
     function eSpeedOf(key) { return clamp(speedOf(key) / vRef, 0.70, 1.30); }
     function channelName(providerId, fallback) { return channelAliases[providerId] || fallback || providerId; }
-    var providerAliasToOwn = { zhipuai: 'zhipu', alibaba: 'aliyun', alibaba_cn: 'aliyun', moonshotai: 'moonshot', 'minimax-cn': 'minimax' };
+    var providerAliasToOwn = { zhipuai: 'zhipu', alibaba: 'aliyun', 'alibaba-cn': 'aliyun', alibaba_cn: 'aliyun', moonshotai: 'moonshot', 'moonshotai-cn': 'moonshot', 'minimax-cn': 'minimax' };
     function metricsFor(providerId, custom) {
       var m = custom || (channelMetrics && channelMetrics[providerId]) || providerMetrics[providerId] || providerMetrics[providerAliasToOwn[providerId]] || {};
       return {
