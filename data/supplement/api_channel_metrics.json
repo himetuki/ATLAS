@@ -1,0 +1,35 @@
+{
+  "schema": "api-channel-metrics-v1",
+  "updated_at": "2026-12-26",
+  "aliases": {
+    "deepseek": "深度求索",
+    "zhipuai": "智谱AI",
+    "minimax-cn": "MiniMax 中国区",
+    "alibaba-cn": "阿里云百炼",
+    "openrouter": "OpenRouter"
+  },
+  "channels": {
+    "deepseek": {
+      "throttle_freq": 0.2,
+      "throttle_sev": 0.3,
+      "degrade_freq": 0.1,
+      "degrade_sev": 0.25,
+      "availability_risk": 0.02,
+      "concurrency": 2500,
+      "transparency": 0.85,
+      "source": "DeepSeek API 官方并发限制与公开价格页",
+      "confidence": "official"
+    },
+    "zhipuai": {
+      "throttle_freq": 0.25,
+      "throttle_sev": 0.3,
+      "degrade_freq": 0.15,
+      "degrade_sev": 0.25,
+      "availability_risk": 0.02,
+      "concurrency": 20,
+      "transparency": 0.85,
+      "source": "智谱公开 API 价格页；并发为保守估算",
+      "confidence": "estimate"
+    }
+  }
+}

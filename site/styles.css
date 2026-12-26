@@ -1327,3 +1327,55 @@ body.modal-open { overflow: hidden; }
   pointer-events: none;
 }
 .hover-tip[hidden] { display: none !important; }
+
+/* Chat-oriented API cards and the isolated free-channel tree. */
+.results-grid.free-tree-mode { display: block; }
+.free-tree { display: flex; flex-direction: column; gap: 14px; }
+.free-model-group {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  overflow: hidden;
+}
+.free-model-group > summary,
+.free-channel-group > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  cursor: pointer;
+  list-style: none;
+  font-weight: 700;
+  color: var(--ink);
+}
+.free-model-group > summary::-webkit-details-marker,
+.free-channel-group > summary::-webkit-details-marker { display: none; }
+.free-model-group > summary::before,
+.free-channel-group > summary::before {
+  content: "▸";
+  color: var(--accent);
+  margin-right: 4px;
+  flex-shrink: 0;
+}
+.free-model-group[open] > summary::before,
+.free-channel-group[open] > summary::before { content: "▾"; }
+.free-model-group > summary > span:first-of-type { margin-right: auto; }
+.free-model-group > summary > span:last-child,
+.free-channel-group > summary > span:last-child {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.free-channel-group {
+  margin: 0 12px 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(243, 238, 226, 0.55);
+}
+.free-channel-group > summary { padding: 9px 12px; font-size: 12px; }
+.free-channel-group > .result-card { margin: 0 10px 10px; }
+.free-card .rc-cost { font-size: 24px; }
+.api-card .rc-items .txt b { white-space: normal; }

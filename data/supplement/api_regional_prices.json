@@ -1,0 +1,32 @@
+{
+  "schema": "api-regional-prices-v1",
+  "updated_at": "2026-12-26",
+  "entries": [
+    {
+      "provider_id": "deepseek",
+      "canonical_model_id": "deepseek/deepseek-v4.1-flash-1214",
+      "market": "cn",
+      "currency": "CNY",
+      "tier": "off_peak",
+      "cost_input": 1,
+      "cost_output": 4,
+      "cost_cache_read": 0.02,
+      "cost_cache_write": null,
+      "source_url": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/",
+      "source_note": "DeepSeek 官方人民币价（空闲时段）：输入 1、输出 4、缓存命中 0.02 元/百万 tokens；高峰价 2/8/0.04。"
+    },
+    {
+      "provider_id": "zhipuai",
+      "canonical_model_id": "zhipuai/glm-5.3",
+      "market": "cn",
+      "currency": "CNY",
+      "tier": "standard",
+      "cost_input": 8,
+      "cost_output": 28,
+      "cost_cache_read": 2,
+      "cost_cache_write": null,
+      "source_url": "https://docs.bigmodel.cn/cn/guide/start/pricing",
+      "source_note": "智谱官方人民币价：输入 8、输出 28、缓存命中 2 元/百万 tokens。"
+    }
+  ]
+}

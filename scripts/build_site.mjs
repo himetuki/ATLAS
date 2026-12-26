@@ -13,6 +13,7 @@ const RAW = path.join(ROOT, 'data', 'raw');
 
 const read = (p) => fs.readFileSync(p, 'utf8');
 const readJson = (p) => JSON.parse(read(p));
+const readOptionalJson = (p) => fs.existsSync(p) ? readJson(p) : null;
 
 const template = read(path.join(SITE, 'index.template.html'));
 const styles = read(path.join(SITE, 'styles.css'));
@@ -57,6 +58,9 @@ const siteData = {
   db_summary: dbSummary,
   sources: dataset.sources,
   supplement,
+  api_regional_prices: readOptionalJson(path.join(ROOT, 'data', 'supplement', 'api_regional_prices.json')),
+  api_channel_metrics: readOptionalJson(path.join(ROOT, 'data', 'supplement', 'api_channel_metrics.json')),
+  free_channels: readOptionalJson(path.join(ROOT, 'data', 'supplement', 'free_channels.json')),
 };
 
 const safeJson = JSON.stringify(siteData).replace(/</g, '\\u003c');

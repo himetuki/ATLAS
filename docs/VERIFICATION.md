@@ -4,7 +4,7 @@
 
 ## 1. 自动校验 `node scripts/verify.mjs`
 
-**结果：197 项通过 / 0 失败**（退出码 0）。重新运行：
+**结果：204 项通过 / 0 失败**（退出码 0）。重新运行：
 
 ```powershell
 cd ai-subscription-lab
@@ -142,6 +142,9 @@ node scripts/verify.mjs
 - **live 上游漂移校验**：`--live` 模式跳过快照精确计数/场景断言，保留结构、引用、DB、HTML、预算/额度不变量；lane coding 分校验按模型能力判定——仅当 `benchmark_models` 中该模型确有 `coding_overall` 分时才要求对应 lane 有 coding 分，允许上游新增仅有写作/抗幻觉分或无评分的模型（如 HY4 Dev / HY4 Flash Dev）。
 - **字体**：`--sans` 与 `--mono` 统一改为中文快速阅读字体栈：`HarmonyOS Sans SC → MiSans → Noto Sans SC → PingFang SC → Microsoft YaHei UI → Microsoft YaHei → Segoe UI → sans-serif`；覆盖正文中文、英文、数字、表头、指标、按钮与输入控件；不改字号、布局或功能。浏览器实测 `body`/`.rc-cost`/输入控件均解析到 HarmonyOS Sans SC，页面无横向溢出，结果卡片四项指标仍为 2×2 且无文本截断。
 - **浮动筛选窗拖拽**：浮窗挂载到 `document.body`（不再位于 `#view-calc` / `.calc-layout` 内，避免 `.view.active` 的 `viewIn` 动画 `transform` 或结果卡片滚动层成为 fixed 包含块）；`body:not(.calc-view-active)` 时隐藏、回到计算视图恢复；浮窗保持 `position: fixed`；按住标题栏或浮窗非控件区域左键拖拽可移动，位置通过 `--control-left/--control-top` 固定在视口内并限制在视口范围；拖拽结束后滚动背景页面（实测 `scrollY 0 → 900 → 2200 → 2800`），浮窗坐标保持不变；位置与宽度/收起状态一并保存到 `CONTROL_UI_KEY`；输入、按钮、标签、收起按钮、宽度拖拽边缘与内部滚动区交互保持原样。收起/展开（220px 标题条）、右边缘宽度拖拽（280–720px）、内部独立滚动与隐藏滚动条、结果区位置宽度均保持原行为。
+- **API 直购卡片**：`CALC.apiCards` 从现有 `api_offers` + `providers` + `benchmark_models` 生成单渠道·单模型付费 API 卡（默认 1738 张候选，去重键 `provider::model_key`）；不进入 `CALC.search` 套餐组合，使用全预算与 87.1% 缓存混合价。USD 模式读取原生 USD 报价，CNY 模式读取 `api_regional_prices.json` 的国区 CNY 原生价（DeepSeek 1214、GLM-5.3），不以 fxRate 互算；0 价路由不进付费卡。付费 API 卡作为 `kind='api'` 与现有组合卡同列排序：保留前 10 个套餐候选 + 前 5 个 API 候选，排序后展示（默认显示 15 条）；`feasible_count` 仍只计套餐组合。标题为 `渠道名 · 模型名`，套餐组合内模型名保持原样。
+- **API/免费公式**：`S_i_api` 使用 `T_api=budget×1e6/P_mix`、`E=(T_api/50亿)×(DS_mix/P_mix)^0.65×speed^0.35`、`P=1` 中性，以及 A/I/C/R/T 与原有硬门槛；`S_i_free` 使用有效免费额度 `Q_free`、`E=(Q_free/50亿)×speed^0.35`、`P=1`，免费零价不会得到最高价格分。缺少 `q_free_yi` 的免费项返回 `S=null` 并标记“限额未量化”，不伪造排序分数。
+- **免费渠道 tab**：独立排序 tab，仅收录 `free_channels.json`（DevEco Code CLI、AtomCode、WorkBuddy/Trae/豆包签到、Tabbit 试用、OpenCode Console/Go 免费模型、OpenRouter 免费路由等 11 项）；免费项不进入其他 tab，其他模型不进入免费 tab。模型一级分类、渠道二级分类默认折叠（`free-channel-group` 无 `open`）；一级模型组默认展开。模型范围 `selectedModels` 同时限制付费 API 与免费项。
 - **控件提示浮窗**：所有常驻提示（`.hint`、`.help`、`.check-row small`、`.mode-card small`、`.picker-note`、`.auto-note`）默认 `display:none`；鼠标悬停在对应控件/字段上时，`#hoverTip` 在鼠标旁显示原提示文案，移出后隐藏；文本来自原 DOM 节点，不新增/改写；动态提示（工作类型说明、额度/预算帮助、汇率状态等）悬停时读取当前文案。自动校验增加 `initHoverHints` / `data-hint-scope` / `hover-tip` 检查。
 - **单平台·多账号**：组合方式新增第 5 个单选项；浏览器点击后默认参数 14 种可行、首选 `$40/月`，首选 kicker 显示「单平台·多账号」；预算 $150 时 26 种可行；OpenAI-only 结果包含 Plus×1 + Pro 100×1（$120）与 Plus×2 + Pro 100×1（$140）；同一平台重复套餐（Claude Pro 两 lane）也可行；无跨平台组合。
 - **LocalStorage 参数持久化**：设置写作、门槛 70、预算 180 USD、CNY、应用内套餐、API 补足、包含API预算用完，刷新后恢复为 `writing / 70 / ¥1,278 / CNY / 应用内开 / API 补足开 / 预算用完开`，结果摘要一致（28,198 种可行，¥1,278 净成本）。保存键 `atlas_params_v1`；恢复默认参数会覆盖保存值。

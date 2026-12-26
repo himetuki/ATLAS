@@ -120,7 +120,7 @@
     }
     if (p.apiTopup) p.quotaMetric = 'tokens';
     p.quotaRequired = state.quotaByMetric[p.quotaMetric];
-    if (['cost', 'quota', 'score', 'effQuota', 'effScore', 'own'].indexOf(saved.sortTab) >= 0) state.sortTab = saved.sortTab;
+    if (['cost', 'quota', 'score', 'effQuota', 'effScore', 'own', 'free'].indexOf(saved.sortTab) >= 0) state.sortTab = saved.sortTab;
   }
   var liveState = { busy: false, lastAt: null, sources: {}, error: null };
   // Optional live proxy base: ?liveBase=http://127.0.0.1:8793 (also window.__ATLAS_LIVE_ENDPOINTS__).
@@ -295,6 +295,46 @@
     return base;
   }
   function currentMonths() { return Math.max(1, Math.round(Number(state.params.durationMonths) || 1)); }
+
+  /** Build paid API-only cards and free-channel cards from the additive data books. */
+  function getApiCards() {
+    if (!CALC || typeof CALC.apiCards !== 'function') return { paid: [], free: [], freeGroups: [] };
+    return CALC.apiCards(DATA, {
+      selectedModels: state.params.selectedModels,
+      workType: state.params.workType,
+      budget: state.params.budget,
+      currency: state.params.currency,
+      fxRate: state.params.fxRate,
+      durationMonths: currentMonths(),
+      quotaMetric: state.params.apiTopup ? 'tokens' : state.params.quotaMetric
+    });
+  }
+
+  function apiSortCompare(key) {
+    function num(v) { return v == null || !isFinite(v) ? -Infinity : Number(v); }
+    return function (a, b) {
+      var d = 0;
+      if (key === 'cost') d = num(a.effective_cost != null ? a.effective_cost : a.total_cost) - num(b.effective_cost != null ? b.effective_cost : b.total_cost);
+      else if (key === 'quota') d = num(b.quota) - num(a.quota);
+      else if (key === 'score') d = num(b.max_score) - num(a.max_score);
+      else if (key === 'effQuota') d = num(b.quota_per_cny) - num(a.quota_per_cny);
+      else if (key === 'effScore') d = num(b.score_per_cny) - num(a.score_per_cny);
+      else if (key === 'own') d = num(b.own_score) - num(a.own_score);
+      if (Math.abs(d) > 1e-12) return d;
+      var ac = num(a.effective_cost != null ? a.effective_cost : a.total_cost), bc = num(b.effective_cost != null ? b.effective_cost : b.total_cost);
+      return (ac - bc) || String(a.signature || '').localeCompare(String(b.signature || ''));
+    };
+  }
+  function mergeApiList(list, apiCards, key) {
+    // Keep the existing top-10 combo candidates and add the top-5 API-only
+    // candidates for this sort key, then sort the mixed list together. This
+    // makes API cards visible alongside combos without creating a new group.
+    var comboTop = (list || []).slice(0, 10);
+    var apiTop = (apiCards || []).slice().sort(apiSortCompare(key)).slice(0, 5);
+    var merged = comboTop.concat(apiTop);
+    merged.sort(apiSortCompare(key));
+    return merged;
+  }
 
   function totalQuotaSub(res) {
     var months = currentMonths();
@@ -823,11 +863,28 @@
       return (b.own_score - a.own_score) || (a.total_cost - b.total_cost) || (b.quota - a.quota) || String(a.signature).localeCompare(String(b.signature));
     });
     var ownTop = ownCombos.slice(0, 10);
+    var apiRes = getApiCards();
+    state.apiResult = apiRes;
+    var paidApi = apiRes.paid || [];
+    var freeCards = apiRes.free || [];
+    state.freeCards = freeCards;
+    state.freeGroups = apiRes.freeGroups || [];
+    var lists = {
+      cost: mergeApiList(res.best_cost, paidApi, 'cost'),
+      quota: mergeApiList(res.most_quota, paidApi, 'quota'),
+      score: mergeApiList(res.strongest, paidApi, 'score'),
+      effQuota: mergeApiList(res.best_quota_efficiency, paidApi, 'effQuota'),
+      effScore: mergeApiList(res.best_score_efficiency, paidApi, 'effScore'),
+      own: mergeApiList(ownTop, paidApi, 'own')
+    };
+    state.resultLists = lists;
     $('resultSummary').textContent = res.feasible_count > 0
-      ? ('共 ' + res.feasible_count + ' 种可行组合 · 去支配后 ' + res.diagnostics.pareto_lanes + ' 条候选 · ' + state.lastCalcMs.toFixed(0) + ' ms' + (p.apiTopup ? (' · API 补足 Token 额度' + (p.apiBudgetAll ? ' · 包含API时预算用完' : '')) : '') + (state.sortTab === 'own' ? ' · 按自有标准排序' : ''))
-      : ('未找到可行组合 · 去支配后 ' + res.diagnostics.pareto_lanes + ' 条候选 · ' + state.lastCalcMs.toFixed(0) + ' ms');
+      ? ('共 ' + res.feasible_count + ' 种可行组合 · 去支配后 ' + res.diagnostics.pareto_lanes + ' 条候选 · ' + (paidApi.length ? paidApi.length + ' 张付费 API 卡 · ' : '') + (freeCards.length ? freeCards.length + ' 项免费渠道 · ' : '') + state.lastCalcMs.toFixed(0) + ' ms' + (p.apiTopup ? (' · API 补足 Token 额度' + (p.apiBudgetAll ? ' · 包含API时预算用完' : '')) : '') + (state.sortTab === 'own' ? ' · 按自有标准排序' : ''))
+      : ((paidApi.length || freeCards.length)
+        ? ('未找到可行套餐组合 · ' + (paidApi.length ? paidApi.length + ' 张付费 API 卡 · ' : '') + (freeCards.length ? freeCards.length + ' 项免费渠道 · ' : '') + state.lastCalcMs.toFixed(0) + ' ms')
+        : ('未找到可行组合 · 去支配后 ' + res.diagnostics.pareto_lanes + ' 条候选 · ' + state.lastCalcMs.toFixed(0) + ' ms'));
 
-    if (!res.feasible_count) {
+    if (!res.feasible_count && !paidApi.length && !freeCards.length) {
       $('bestSlot').innerHTML = '';
       $('insightSlot').innerHTML = '';
       $('tabsSlot').innerHTML = '';
@@ -836,23 +893,22 @@
       return;
     }
     $('emptySlot').innerHTML = '';
-    renderTabs(res, ownTop);
-    if (state.sortTab === 'own') {
-      if (ownTop.length) {
-        $('bestSlot').innerHTML = renderBest(ownTop[0], res, wt);
-        $('insightSlot').innerHTML = renderInsight(ownTop[0], res, wt);
-        $('resultList').innerHTML = ownTop.map(function (b, idx) { return renderCard(b, idx, res, wt); }).join('');
-      } else {
-        $('bestSlot').innerHTML = '';
-        $('insightSlot').innerHTML = '<div class="insight"><span class="ins-mark">自有标准</span><div><b>当前没有可排序的套餐组合。</b>请调整预算、额度、门槛或组合方式后重试。</div></div>';
-        $('resultList').innerHTML = '<div class="empty-card"><h3>自有标准暂无可排序组合</h3><p>自有标准只对已通过预算、额度、智能门槛等组合条件的方案进行排序。</p></div>';
-      }
+    renderTabs(res, ownTop, freeCards);
+    if (state.sortTab === 'free') {
+      renderFreeResults(res, wt);
       return;
     }
-    var primaryList = state.sortTab === 'token' ? res.best_token_cost
-      : state.sortTab === 'quota' ? res.most_quota : state.sortTab === 'score' ? res.strongest
-      : state.sortTab === 'effQuota' ? res.best_quota_efficiency : state.sortTab === 'effScore' ? res.best_score_efficiency : res.best_cost;
-    var best = primaryList[0] || res.best_cost[0];
+    var primaryList = state.resultLists[state.sortTab] || state.resultLists.cost || [];
+    if (!primaryList.length && state.sortTab === 'own') {
+      primaryList = state.resultLists.cost || [];
+    }
+    var best = primaryList[0];
+    if (!best) {
+      $('bestSlot').innerHTML = '';
+      $('insightSlot').innerHTML = '<div class="insight"><span class="ins-mark">结果</span><div><b>当前没有可排序的付费候选。</b>可查看「免费渠道」或调整筛选条件。</div></div>';
+      $('resultList').innerHTML = '<div class="empty-card"><h3>暂无可排序候选</h3><p>请调整模型范围或筛选条件，或切换到「免费渠道」。</p></div>';
+      return;
+    }
     $('bestSlot').innerHTML = renderBest(best, res, wt);
     $('insightSlot').innerHTML = renderInsight(best, res, wt);
     renderList();
@@ -983,6 +1039,8 @@
   }
 
   function renderBest(b, res, wt) {
+    if (b && b.kind === 'api') return renderApiBest(b, res, wt);
+    if (b && b.kind === 'free') return renderFreeBest(b, res, wt);
     var p = res.params;
     var M = p.durationMonths || 1;
     var tags = [];
@@ -1029,6 +1087,8 @@
   }
 
   function renderInsight(b, res, wt) {
+    if (b && b.kind === 'api') return renderApiInsight(b);
+    if (b && b.kind === 'free') return renderFreeInsight(b);
     var p = res.params;
     var byScore = b.items.slice().sort(function (a, c) { return c.score - a.score; });
     var top = byScore[0];
@@ -1069,18 +1129,20 @@
     return '<div class="insight"><span class="ins-mark">读法</span><div>' + text + '</div></div>';
   }
 
-  function renderTabs(res, ownPlans) {
+  function renderTabs(res, ownPlans, freeCards) {
+    var lists = state.resultLists || {};
     var tabs = [
-      { key: 'cost', label: '最省钱', list: res.best_cost },
-      { key: 'quota', label: '额度最大', list: res.most_quota },
-      { key: 'score', label: '智能最强', list: res.strongest },
-      { key: 'effQuota', label: '每¥1额度最大', list: res.best_quota_efficiency },
-      { key: 'effScore', label: '每¥1智能最强', list: res.best_score_efficiency },
-      { key: 'own', label: '按照自有计算标准', list: ownPlans || [] },
+      { key: 'cost', label: '最省钱', list: lists.cost || res.best_cost || [] },
+      { key: 'quota', label: '额度最大', list: lists.quota || res.most_quota || [] },
+      { key: 'score', label: '智能最强', list: lists.score || res.strongest || [] },
+      { key: 'effQuota', label: '每¥1额度最大', list: lists.effQuota || res.best_quota_efficiency || [] },
+      { key: 'effScore', label: '每¥1智能最强', list: lists.effScore || res.best_score_efficiency || [] },
+      { key: 'own', label: '按照自有计算标准', list: lists.own || ownPlans || [] },
+      { key: 'free', label: '免费渠道', list: freeCards || state.freeCards || [] },
     ];
     // If the selected sort tab has no rows fall back to the first non-empty list.
     var selected = tabs.find(function (t) { return t.key === state.sortTab; });
-    if (!selected || (!selected.list.length && selected.key !== 'own')) {
+    if (!selected || (!selected.list.length && selected.key !== 'own' && selected.key !== 'free')) {
       var fallback = tabs.find(function (t) { return t.list.length; });
       state.sortTab = fallback ? fallback.key : 'cost';
     }
@@ -1090,14 +1152,18 @@
       }).join('') +
       '<span class="result-note">' + (res.params.apiTopup
         ? (res.params.apiBudgetAll ? '最省钱按净成本排序（API 用剩余预算 → 净成本=预算）' : '最省钱按净成本排序（API 仅补 Token 缺口，不为负）')
-        : (state.sortTab === 'own' ? '按自有标准 S_i 排序（组合分 = Σ 套餐 S_i × 账号数；仅排序，不影响额度/预算）' : '更多可行组合 · 按所选口径排序')) + '</span></div>';
+        : (state.sortTab === 'free' ? '免费渠道仅在此 tab；使用 S_i_free / 有效免费 Token 排序，不进入付费列表'
+          : (state.sortTab === 'own' ? '按自有标准 S_i / S_i_api 排序（仅排序，不影响额度/预算）' : '套餐组合 + 付费 API 卡片 · 按所选口径排序'))) + '</span></div>';
   }
 
   function renderList() {
     var res = state.calc;
-    if (!res || !res.feasible_count) return;
-    var list = state.sortTab === 'quota' ? res.most_quota : state.sortTab === 'score' ? res.strongest
-      : state.sortTab === 'effQuota' ? res.best_quota_efficiency : state.sortTab === 'effScore' ? res.best_score_efficiency : res.best_cost;
+    if (!res) return;
+    if (state.sortTab === 'free') { renderFreeTree(); return; }
+    var el = $('resultList');
+    if (el) el.classList.remove('free-tree-mode');
+    var list = (state.resultLists && state.resultLists[state.sortTab]) || [];
+    if (!list.length) { $('resultList').innerHTML = ''; return; }
     var wt = workById.get(res.params.workType);
     $('resultList').innerHTML = list.map(function (b, idx) {
       return renderCard(b, idx, res, wt);
@@ -1105,10 +1171,140 @@
   }
 
   function sortLabel(key) {
-    return key === 'own' ? '自有计算标准' : key === 'quota' ? '额度最大' : key === 'score' ? '智能最强' : key === 'effQuota' ? '每¥1额度最大' : key === 'effScore' ? '每¥1智能最强' : '最省钱';
+    return key === 'own' ? '自有计算标准' : key === 'free' ? '免费渠道' : key === 'quota' ? '额度最大' : key === 'score' ? '智能最强' : key === 'effQuota' ? '每¥1额度最大' : key === 'effScore' ? '每¥1智能最强' : '最省钱';
+  }
+
+  function renderFreeResults(res, wt) {
+    var free = state.freeCards || [];
+    if (!free.length) {
+      $('bestSlot').innerHTML = '';
+      $('insightSlot').innerHTML = '<div class="insight"><span class="ins-mark">免费渠道</span><div><b>当前模型范围内没有免费渠道。</b>调整模型范围或检查免费来源数据。</div></div>';
+      $('resultList').innerHTML = '<div class="empty-card"><h3>免费渠道暂无条目</h3><p>免费项只在此 tab 展示；当前模型范围没有已登记的免费来源。</p></div>';
+      return;
+    }
+    $('bestSlot').innerHTML = renderBest(free[0], res, wt);
+    $('insightSlot').innerHTML = renderInsight(free[0], res, wt);
+    renderFreeTree();
+  }
+
+  function renderFreeTree() {
+    var groups = state.freeGroups || [];
+    var el = $('resultList');
+    if (!groups.length) {
+      el.classList.remove('free-tree-mode');
+      el.innerHTML = '<div class="empty-card"><h3>免费渠道暂无条目</h3><p>当前模型范围内没有已登记的免费来源。</p></div>';
+      return;
+    }
+    el.classList.add('free-tree-mode');
+    el.innerHTML = '<div class="free-tree">' + groups.map(function (g) {
+      return '<details class="free-model-group" open>' +
+        '<summary><span>' + esc(g.model_name) + '</span><span>' + g.channels.length + ' 渠道 · 最优 ' + (g.best_q >= 0 ? fn(g.best_q, 2) + ' 亿/月' : '限额未量化') + '</span></summary>' +
+        g.channels.map(function (ch) {
+          var card = ch.cards[0];
+          return '<details class="free-channel-group"><summary><span>' + esc(g.model_name) + ' · ' + esc(ch.channel_name) + '</span><span>' + ch.cards.length + ' 张' + (card.q_free_yi != null ? ' · ' + fn(card.q_free_yi, 2) + ' 亿/月' : ' · 未量化') + '</span></summary>' +
+            ch.cards.map(function (b, idx) { return renderFreeCard(b, idx, state.calc, workById.get(state.calc.params.workType)); }).join('') +
+          '</details>';
+        }).join('') +
+      '</details>';
+    }).join('') + '</div>';
+  }
+
+  function apiEvidenceHtml(b) {
+    var bits = [];
+    bits.push('全预算 ' + fx(b.budget_total) + ' / ' + (b.months || currentMonths()) + ' 个月；按 ' + (b.currency === 'CNY' ? '国区 CNY 原生价' : 'USD 区原生价') + '计算');
+    bits.push('混合单价 ' + (b.currency === 'CNY' ? '¥' : '$') + fn(b.p_mix, 6) + ' / 1M；87.1% 缓存读 + 12.1% 输入 + 0.8% 输出');
+    if (b.price_note) bits.push(esc(b.price_note));
+    if (b.channel_source) bits.push('渠道指标：' + esc(b.channel_source) + '（' + esc(b.channel_confidence || 'estimate') + '）');
+    bits.push('S_i_api = 100 × E^0.44 × I^0.14 × A^0.22 × C^0.05 × (1−R) × T；P=1 中性');
+    var urls = [];
+    if (b.price_source_url) urls.push('<a href="' + esc(b.price_source_url) + '" target="_blank" rel="noopener">价格来源</a>');
+    return '<p><b>' + esc(b.channel_name + ' · ' + b.model_name) + '</b>：' + bits.join('；') + (urls.length ? ' · ' + urls.join(' / ') : '') + '</p>';
+  }
+
+  function renderApiBest(b, res, wt) {
+    var p = res.params;
+    var M = p.durationMonths || 1;
+    return '<div class="best-card">' +
+      '<div class="best-kicker"><span class="bullet"></span>首选方案 · API 直购 · ' + esc(b.currency === 'CNY' ? '国区 CNY' : 'USD 区') + ' · ' + M + ' 个月全预算</div>' +
+      '<div class="best-grid"><div class="best-main">' +
+        '<div class="best-price-row"><span class="best-price">' + fx(b.total_cost) + '<small>/ ' + M + ' 个月 全预算</small></span></div>' +
+        '<p class="best-sub"><b>' + esc(b.channel_name + ' · ' + b.model_name) + '</b> · 单渠道单模型 API，不与其他套餐组合。全预算可购 <b>' + fn(b.budget_tokens_period_yi, 2) + ' 亿 Token</b>（月均 ' + fn(b.budget_tokens_yi, 2) + ' 亿）；混合单价 ' + (b.currency === 'CNY' ? '¥' : '$') + fn(b.p_mix, 6) + ' / 1M。</p>' +
+        '<div class="combo-lines"><div class="combo-line"><span class="qty-badge">API</span><div class="cl-main"><span class="cl-plan">' + esc(b.channel_name) + ' · ' + esc(b.model_name) + '</span><br><span class="cl-model">' + esc(b.model_id || '') + '</span></div><span class="cl-meta">' + esc(b.market === 'cn' ? '国区' : 'USD 区') + '<br>' + (b.context_limit ? compactNum(b.context_limit) + ' ctx' : '') + '</span></div></div>' +
+      '</div><div class="best-metrics">' +
+        '<div class="metric-tile"><span class="k">全预算可购 · TOKENS</span><span class="v">' + fn(b.budget_tokens_period_yi, 2) + ' 亿</span><span class="s">月均 ' + fn(b.budget_tokens_yi, 2) + ' 亿 · ' + (b.currency === 'CNY' ? '国区价' : 'USD 价') + '</span></div>' +
+        '<div class="metric-tile"><span class="k">智能 · ' + esc(wt ? wt.name_zh : '') + '</span><span class="v">' + (b.model_score != null ? b.model_score.toFixed(1) : '—') + '</span><span class="s">' + esc(b.model_name) + '</span></div>' +
+        '<div class="metric-tile"><span class="k">每 ¥1 效率</span><span class="v">' + fmtQuotaEff(b) + '</span><span class="s">智效 ' + fmtScoreEff(b) + '</span></div>' +
+        '<div class="metric-tile"><span class="k">S_i_api · 自有标准</span><span class="v">' + (b.S != null ? b.S.toFixed(2) : '—') + '</span><span class="s">单渠道单模型 · 仅排序</span></div>' +
+      '</div></div></div>';
+  }
+
+  function renderFreeBest(b, res, wt) {
+    var p = res.params;
+    var M = p.durationMonths || 1;
+    return '<div class="best-card">' +
+      '<div class="best-kicker"><span class="bullet"></span>免费渠道 · 仅限免费 tab · ' + esc(b.source_name) + '</div>' +
+      '<div class="best-grid"><div class="best-main">' +
+        '<div class="best-price-row"><span class="best-price">免费<small> · 有额度/速率限制</small></span></div>' +
+        '<p class="best-sub"><b>' + esc(b.channel_name + ' · ' + b.model_name) + '</b> · ' + (b.q_free_yi != null ? '有效月额度约 <b>' + fn(b.q_free_yi, 2) + ' 亿 Token</b>' : '<b>限额未量化</b>（不伪造 Token 量）') + '。' + esc(b.source_note || '') + '</p>' +
+        '<div class="combo-lines"><div class="combo-line"><span class="qty-badge">FREE</span><div class="cl-main"><span class="cl-plan">' + esc(b.channel_name) + ' · ' + esc(b.model_name) + '</span><br><span class="cl-model">' + esc(b.free_type) + '</span></div><span class="cl-meta">' + esc(b.evidence || 'estimate') + '</span></div></div>' +
+      '</div><div class="best-metrics">' +
+        '<div class="metric-tile"><span class="k">有效月额度 · TOKENS</span><span class="v">' + (b.q_free_yi != null ? fn(b.q_free_yi, 2) + ' 亿' : '—') + '</span><span class="s">' + (b.q_free_yi != null ? '按免费额度/积分折算' : '限额未量化') + '</span></div>' +
+        '<div class="metric-tile"><span class="k">智能 · ' + esc(wt ? wt.name_zh : '') + '</span><span class="v">' + (b.model_score != null ? b.model_score.toFixed(1) : '—') + '</span><span class="s">' + esc(b.model_name) + '</span></div>' +
+        '<div class="metric-tile"><span class="k">S_i_free · 自有标准</span><span class="v">' + (b.S != null ? b.S.toFixed(2) : '—') + '</span><span class="s">P=1 中性 · 含限速/并发/透明度</span></div>' +
+        '<div class="metric-tile"><span class="k">来源 / 证据</span><span class="v">' + esc(b.free_type) + '</span><span class="s">' + esc(b.source_name) + ' · ' + esc(b.evidence || 'estimate') + '</span></div>' +
+      '</div></div></div>';
+  }
+
+  function renderApiInsight(b) {
+    return '<div class="insight"><span class="ins-mark">API 直购</span><div><b>' + esc(b.channel_name + ' · ' + b.model_name) + '</b> 独立 API 卡，不参与套餐组合。按 ' + (b.currency === 'CNY' ? '国区 CNY 原生价' : 'USD 区原生价') + '、87.1% 缓存混合价，用全部预算换算 Token 量；与套餐卡按当前排序口径一起排序。现有「API 补足 Token」逻辑不变。</div></div>';
+  }
+
+  function renderFreeInsight(b) {
+    return '<div class="insight"><span class="ins-mark">免费渠道</span><div><b>' + esc(b.channel_name + ' · ' + b.model_name) + '</b> 只进入「免费渠道」tab，不进入其他排序。S_i_free 使用有效免费额度/积分、限制、并发与透明度；免费不代表无限量，限额未量化项不伪造分数。</div></div>';
+  }
+
+  function renderApiCard(b, idx, res, wt) {
+    var p = res.params;
+    var M = p.durationMonths || 1;
+    var tags = [];
+    if (idx === 0) tags.push('<span class="tag hot">' + esc(sortLabel(state.sortTab)) + '</span>');
+    tags.push('<span class="tag green">API 直购</span>');
+    tags.push('<span class="tag">' + (b.currency === 'CNY' ? '国区 · CNY 原生价' : 'USD 区 · USD 原生价') + '</span>');
+    if (b.S != null) tags.push('<span class="tag">S_i_api ' + b.S.toFixed(2) + '</span>');
+    var context = b.context_limit ? compactNum(b.context_limit) + ' ctx' : '—';
+    return '<article class="result-card api-card" data-card-kind="api">' +
+      '<div class="rc-head"><div><span class="rc-rank">API OPTION ' + String(idx + 1).padStart(2, '0') + '</span><div class="rc-cost">' + fx(b.total_cost) + '<small>/ ' + M + ' 个月 全预算</small></div>' +
+        '<div class="rc-monthly">混合单价 ' + (b.currency === 'CNY' ? '¥' : '$') + fn(b.p_mix, 6) + ' / 1M · 单一渠道单模型</div></div><div class="rc-tags">' + tags.join('') + '</div></div>' +
+      '<div class="rc-items"><div class="rc-item">' + mark(b.channel_id) + '<div class="txt"><b>' + esc(b.channel_name) + ' · ' + esc(b.model_name) + '</b><small>' + esc(b.model_id || '') + ' · ' + esc(b.market === 'cn' ? '国区' : 'USD 区') + ' · ' + context + '</small></div><div class="num">' + fmtQuota(b.quota, p.quotaMetric) + '<em>' + (b.model_score != null ? '智能 ' + b.model_score.toFixed(1) : '—') + '</em></div></div></div>' +
+      '<div class="rc-metrics">' +
+        '<div class="rc-metric"><span>全预算可购 Token</span><b>' + fn(b.budget_tokens_period_yi, 2) + ' 亿</b><small>月均 ' + fn(b.budget_tokens_yi, 2) + ' 亿 · 全预算</small></div>' +
+        '<div class="rc-metric"><span>智能 · ' + esc(wt ? wt.name_zh : '') + '</span><b>' + (b.model_score != null ? b.model_score.toFixed(1) : '—') + '</b><small>' + esc(b.model_name) + '</small></div>' +
+        '<div class="rc-metric"><span>每 ¥1 效率</span><b>' + fmtQuotaEff(b) + '</b><small>' + fmtScoreEff(b) + '</small></div>' +
+        '<div class="rc-metric"><span>S_i_api · 渠道</span><b>' + (b.S != null ? b.S.toFixed(2) : '—') + '</b><small>' + esc(b.channel_name) + '</small></div>' +
+      '</div>' +
+      '<details class="evidence-details"><summary>口径与来源</summary><div class="evidence-body">' + apiEvidenceHtml(b) + '</div></details>' +
+    '</article>';
+  }
+
+  function renderFreeCard(b, idx, res, wt) {
+    var p = res.params;
+    return '<article class="result-card free-card" data-card-kind="free">' +
+      '<div class="rc-head"><div><span class="rc-rank">FREE OPTION ' + String(idx + 1).padStart(2, '0') + '</span><div class="rc-cost">免费<small> · 有额度/速率限制</small></div>' +
+        '<div class="rc-monthly">' + esc(b.channel_name) + ' · ' + esc(b.model_name) + '</div></div><div class="rc-tags"><span class="tag green">免费渠道</span><span class="tag gold">' + esc(b.free_type) + '</span>' + (b.app_only ? '<span class="tag">仅应用内</span>' : '') + '</div></div>' +
+      '<div class="rc-items"><div class="rc-item">' + mark(b.channel_id) + '<div class="txt"><b>' + esc(b.channel_name) + ' · ' + esc(b.model_name) + '</b><small>' + esc(b.source_name) + ' · ' + esc(b.evidence || 'estimate') + '</small></div><div class="num">' + (b.q_free_yi != null ? fn(b.q_free_yi, 2) + ' 亿/月' : '未量化') + '<em>' + (b.S != null ? 'S ' + b.S.toFixed(2) : '不排序') + '</em></div></div></div>' +
+      '<div class="rc-metrics">' +
+        '<div class="rc-metric"><span>有效月额度</span><b>' + (b.q_free_yi != null ? fn(b.q_free_yi, 2) + ' 亿' : '—') + '</b><small>' + (b.q_free_yi != null ? '免费额度/积分折算' : '限额未量化') + '</small></div>' +
+        '<div class="rc-metric"><span>智能 · ' + esc(wt ? wt.name_zh : '') + '</span><b>' + (b.model_score != null ? b.model_score.toFixed(1) : '—') + '</b><small>' + esc(b.model_name) + '</small></div>' +
+        '<div class="rc-metric"><span>S_i_free</span><b>' + (b.S != null ? b.S.toFixed(2) : '—') + '</b><small>P=1 · 限制已计入</small></div>' +
+        '<div class="rc-metric"><span>来源 / 证据</span><b>' + esc(b.free_type) + '</b><small>' + esc(b.source_name) + ' · ' + esc(b.evidence || 'estimate') + '</small></div>' +
+      '</div>' +
+      '<details class="evidence-details"><summary>口径与来源</summary><div class="evidence-body"><p><b>' + esc(b.source_name) + '</b>：' + esc(b.source_note || '') + (b.source_url ? ' · <a href="' + esc(b.source_url) + '" target="_blank" rel="noopener">来源</a>' : '') + '</p><p>S_i_free = 100 × E^0.44 × I^0.14 × A^0.22 × C^0.05 × (1−R) × T；P=1 中性；E 使用有效月额度；限速/排队/并发/透明度进入 A/C/R/T。</p></div></details>' +
+    '</article>';
   }
 
   function renderCard(b, idx, res, wt) {
+    if (b && b.kind === 'api') return renderApiCard(b, idx, res, wt);
+    if (b && b.kind === 'free') return renderFreeCard(b, idx, res, wt);
     var p = res.params;
     var M = p.durationMonths || 1;
     var tags = [];

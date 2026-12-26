@@ -28,6 +28,7 @@
 | [`docs/GITHUB_PAGES.md`](docs/GITHUB_PAGES.md) | GitHub Pages + Actions 部署/定时更新说明、首次启用步骤与边界。 |
 | [`docs/supplement-new.md`](docs/supplement-new.md) | 新收录 10 个产品族 / 27 档：价格、额度、应用内开关、估算口径与来源。 |
 | [`docs/own_standard.md`](docs/own_standard.md) | 自有计算标准 S_i：公式操作化、额度/速度/限速/降智/并发/透明度参数与来源、限制。 |
+| [`docs/chat-api-free.md`](docs/chat-api-free.md) | 聊天向付费 API 直购卡、`S_i_api`、`S_i_free`、双币种原生价格与免费渠道数据口径。 |
 | [`docs/supplement-quant.md`](docs/supplement-quant.md) | 原 23 个官方目录套餐的量化结果、积分/Credits/Dollar Usage/算力点→Token 依据与来源。 |
 | [`docs/supplement-coverage.md`](docs/supplement-coverage.md) | 多模型套餐模型覆盖补齐：OpenCode Go、Cline Pass、Command Code GOAT、OpenDesign Go、SCNet 的模型表、额度折算与来源。 |
 | [`data/supplement/own_standard.json`](data/supplement/own_standard.json) | 自有标准参数：参考常量、模型速度、provider 风险/并发/透明度、plan 覆写；可调整后重建。 |
@@ -113,6 +114,7 @@ ModelDial 公开数据许可为 **CC BY 4.0**（见 `/data-license`），使用�
 16. **新增「按照自有计算标准」排序（仅排序）**：按 `S_i = 100 × E^0.44 × I^0.14 × A^0.22 × P^0.15 × C^0.05 × (1−R) × T` 评估单套餐。e_cost 按**模型 API 价 + 87.1% 缓存输入 / 12.1% 未缓存输入 / 0.8% 输出**计算；等效 DeepSeek 用 **95% 缓存命中**（4.2% 输入 + 0.8% 输出），DS 混合参考价约 $0.01395/M。速度、限速、降智、并发、透明度采用公开报告 + provider 级保守估算（可调整 `data/supplement/own_standard.json`）；来源见 [own_standard.md](docs/own_standard.md)。**该标签只作为组合排序方式**：套餐组合仍按预算、额度要求、智能门槛、模型/套餐选择、应用内/旧订阅、API 补足等原有组合逻辑生成，S_i 不参与额度、预算、门槛或可行性计算；组合排序键为 `Σ(各账号套餐 S_i)`（同套餐多账号按账号数累加），结果卡片仍展示正常组合信息。默认参数下仍为 1,010 种可行组合，按自有标准排序取前 10。
 17. **新增「智能均等化」「额度等效化」复选框**：勾选「智能均等化」后，多套餐组合的智能分、每¥1智能最强、每¥1效率按各模型档位的额度加权平均（不再由单一强模型拉高）；勾选「额度等效化」后，组合额度按组合内最低智能分作基准，各模型额度 ×（模型智能分 / 最低分）后求和（Token 口径按 Token 额度；API 口径同理按 API 等值额度），并用于额度/每¥1额度效率排序与额度门槛。均不勾选时保持既有最高分/原始额度相加算法。
 18. **多模型套餐模型覆盖补齐**：OpenCode Go、Cline Pass、Command Code GOAT、OpenDesign Go、SCNet 国家超算 5 个产品共 8 个套餐块新增 128 条模型 lane，覆盖 Claude Haiku/Sonnet、GPT-6/5.6 Luna、Gemini、Grok、DeepSeek、GLM、Kimi、Qwen、MiniMax、MiMo 等；不覆盖原有 ModelDial 实测 DeepSeek/GLM lane。OpenCode Go 使用官方模型目录与 per-model monthly usage；Cline/Command/OpenDesign 按实测 DeepSeek 共享额度与模型参考价估算；SCNet 按官方 Credits 示例估算。详见 [supplement-coverage.md](docs/supplement-coverage.md)。
+19. **聊天向 API 直购卡片 + 免费渠道**：付费 API 以「渠道 · 模型」单卡加入现有主列表排序（不进入套餐组合），USD/CNY 分别使用原生价格簿；新增 `S_i_api`；新增独立「免费渠道」tab，使用 `S_i_free`、模型→渠道默认折叠树，仅收录免费来源。详见 [chat-api-free.md](docs/chat-api-free.md)。
 
 > 注意：ModelDial 主表里的 Kimi 四档是**中国站人民币价折美元**；国际站 $19/$39/$99/$199 作为官方补充记录，不与主表混用。GLM、MiMo、MiniMax、StepFun 的国内/国际分档均按原地区保留。全人民币模式下，CN 原生套餐使用官方人民币价，USD 套餐按可调汇率换算。
 
@@ -204,7 +206,7 @@ node scripts/refresh_all.mjs --no-fetch # 仅用当前 data/raw 重建
 
 ## 验证摘要
 
-- `node scripts/verify.mjs`：**197 项通过 / 0 失败**（详见 [VERIFICATION.md](docs/VERIFICATION.md)）。
+- `node scripts/verify.mjs`：**204 项通过 / 0 失败**（详见 [VERIFICATION.md](docs/VERIFICATION.md)）。
 - 浏览器端到端：已用本地静态服务 + 真实浏览器验证 5 个页签、计算器参数联动（工作类型、模型多选与权重、智能门槛、额度、预算、组合方式、账号数、严格口径、旧订阅开关、应用内套餐开关、API 补足 Token 额度开关、订阅时长、USD/CNY 切换、汇率输入）、套餐多选器、单套餐内多模型模式与套餐内模型用量明细、套餐全景“套餐内模型用量与比较”、API 补足 Token 额度的净成本/缺口余量/排序、按照自有计算标准（正常组合按 Σ S_i 排序）、空结果诊断、API 搜索/分页与币种表头、榜单“用于计算”跳转、套餐优惠筛选、新收录官方档位与应用内/额度估算标签、桌面与移动端布局。
 - 自动检查包含：SQLite `integrity_check = ok`、外键无孤儿、行数对账、lane 唯一性/引用完整性、DeepSeek 1214 镜像 lane、原 23 项官方目录已补量化（app_only + quota_estimate + lane）、新收录 10 产品族/27 档（19 应用内 + 8 MaaS/SCNet）、促销/周期字段、HTML 完全离线（无外部 script/link）、内嵌数据解析、关键数值断言、9 个工作类型 smoke test，以及订阅时长（GLM/X/Claude）、全人民币、效率排序、套餐多选过滤、单套餐内多模型、模型多选过滤、API 补足 Token 额度（补差/折算、净成本、预算约束、混合模式）、应用内套餐开关（601→831 / 3,113→4,690）、自有标准（122 套餐/42 应用内/公式锚点）的单元断言。
 

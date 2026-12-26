@@ -819,10 +819,246 @@
     return { reference: ref, ds_score: dsScore, plans: rows, notes: own.notes || [], sources: own.sources || [] };
   }
 
+  /* ------------------------------------------------------------------ */
+  /* Chat-oriented API-only cards and free-channel cards.
+     These are additive: CALC.search and plan combinations remain untouched.
+     Prices are native to the selected currency mode; no FX is applied to API prices. */
+  var API_CACHE_MIX = { cached: 0.871, input: 0.121, output: 0.008 };
+  function apiIsNum(v) { return v != null && isFinite(Number(v)); }
+  function apiBlendPrice(input, output, cacheRead) {
+    var inP = apiIsNum(input) ? Number(input) : null;
+    var outP = apiIsNum(output) ? Number(output) : null;
+    if (inP == null || outP == null || inP < 0 || outP < 0) return null;
+    var cr = apiIsNum(cacheRead) ? Number(cacheRead) : inP;
+    if (cr < 0) return null;
+    return API_CACHE_MIX.cached * cr + API_CACHE_MIX.input * inP + API_CACHE_MIX.output * outP;
+  }
+  function apiCards(data, params) {
+    var calc = (data && data.calculator) || data || {};
+    var p = params || {};
+    var offers = (data && data.api_offers) || [];
+    var providers = (data && data.providers) || [];
+    var own = calc.own_standard || {};
+    var ref = own.reference || {};
+    var baseline = Number(ref.ds_baseline_tokens_yi) * 1e8 || 5e9;
+    var vRef = Number(ref.v_ref) || 50;
+    var cRef = Number(ref.concurrency_ref) || 4;
+    var workType = p.workType || 'coding_overall';
+    var currency = p.currency === 'CNY' ? 'CNY' : 'USD';
+    var budget = Math.max(0, Number(p.budget) || 0);
+    var months = Math.max(1, Math.round(Number(p.durationMonths) || 1));
+    var fx = Number(p.fxRate) > 0 ? Number(p.fxRate) : 7.10;
+    var quotaMetric = p.quotaMetric === 'tokens' ? 'tokens' : 'api_usd';
+    var selected = Array.isArray(p.selectedModels) ? p.selectedModels : null;
+    var models = calc.benchmark_models || [];
+    var modelByKey = new Map(models.map(function (m) { return [m.model_key, m]; }));
+    var canonicalToModel = new Map();
+    models.forEach(function (m) { if (m.models_dev_canonical_id) canonicalToModel.set(m.models_dev_canonical_id, m); });
+    var dsModel = modelByKey.get(ref.ds_model_key || 'deepseek-v4.1-flash-1214') || modelByKey.get('deepseek-v4.1-flash-1214');
+    var dsScore = dsModel && dsModel.best_scores && dsModel.best_scores[workType] != null ? Number(dsModel.best_scores[workType]) : null;
+    var speeds = own.model_speeds || {};
+    var providerMetrics = own.provider_metrics || {};
+    var channelMeta = data && data.api_channel_metrics || {};
+    var channelAliases = channelMeta.aliases || {};
+    var channelMetrics = channelMeta.channels || {};
+    function isAllowed(key) { return !selected || selected.indexOf(key) >= 0; }
+    function modelName(m) { return m ? (m.display_name || m.model_key) : '—'; }
+    function modelScoreOf(m) { return m && m.best_scores && m.best_scores[workType] != null ? Number(m.best_scores[workType]) : null; }
+    function speedOf(key) { return Number(speeds[key] != null ? speeds[key] : vRef) || vRef; }
+    function eSpeedOf(key) { return clamp(speedOf(key) / vRef, 0.70, 1.30); }
+    function channelName(providerId, fallback) { return channelAliases[providerId] || fallback || providerId; }
+    var providerAliasToOwn = { zhipuai: 'zhipu', alibaba: 'aliyun', alibaba_cn: 'aliyun', moonshotai: 'moonshot', 'minimax-cn': 'minimax' };
+    function metricsFor(providerId, custom) {
+      var m = custom || (channelMetrics && channelMetrics[providerId]) || providerMetrics[providerId] || providerMetrics[providerAliasToOwn[providerId]] || {};
+      return {
+        throttle_freq: apiIsNum(m.throttle_freq) ? Number(m.throttle_freq) : 0.15,
+        throttle_sev: apiIsNum(m.throttle_sev) ? Number(m.throttle_sev) : 0.25,
+        degrade_freq: apiIsNum(m.degrade_freq) ? Number(m.degrade_freq) : 0.10,
+        degrade_sev: apiIsNum(m.degrade_sev) ? Number(m.degrade_sev) : 0.20,
+        availability_risk: apiIsNum(m.availability_risk) ? Number(m.availability_risk) : (apiIsNum(m.ban_rate) ? Number(m.ban_rate) : 0.02),
+        concurrency: apiIsNum(m.concurrency) ? Number(m.concurrency) : 1,
+        transparency: apiIsNum(m.transparency) ? Number(m.transparency) : 0.60,
+        source: m.source || '',
+        confidence: m.confidence || 'estimate'
+      };
+    }
+    var regionalEntries = (data && data.api_regional_prices && data.api_regional_prices.entries) || [];
+    var regionalMap = {};
+    regionalEntries.forEach(function (e) { regionalMap[e.provider_id + '|' + e.canonical_model_id + '|' + (e.currency || 'CNY')] = e; });
+    function regionalEntry(providerId, canonical) { return regionalMap[providerId + '|' + canonical + '|' + currency] || null; }
+    var dsMixUsd = Number(ref.ds_api_price_per_m) || null;
+    var dsMixCny = null;
+    var dsCny = regionalEntry('deepseek', 'deepseek/deepseek-v4.1-flash-1214');
+    if (dsCny) dsMixCny = apiBlendPrice(dsCny.cost_input, dsCny.cost_output, dsCny.cost_cache_read);
+    var dsMixMode = currency === 'CNY' ? dsMixCny : dsMixUsd;
+    function scoreCommon(opts) {
+      var m = metricsFor(opts.providerId, opts.metrics);
+      var throttleProduct = m.throttle_freq * m.throttle_sev;
+      var degradeProduct = m.degrade_freq * m.degrade_sev;
+      var A = clamp(1 - throttleProduct, 0, 1);
+      var R = Math.max(degradeProduct, m.availability_risk);
+      var C = clamp(m.concurrency / cRef, 0.5, 3);
+      var T = m.transparency;
+      var hard = 1;
+      var flags = [];
+      if (m.availability_risk > 0.10) { hard = 0; flags.push('可用性/封禁风险 > 10% → S=0'); }
+      if (degradeProduct > 0.20) { hard *= 0.5; flags.push('降智频率×严重度 > 0.20 → ×0.5'); }
+      if (throttleProduct > 0.35) { hard *= 0.5; flags.push('限速频率×严重度 > 0.35 → ×0.5'); }
+      if (dsScore > 0 && opts.score != null && opts.score < 0.85 * dsScore) { hard *= 0.3; flags.push('智能分 < 0.85×DS → ×0.3'); }
+      return { m: m, throttleProduct: throttleProduct, degradeProduct: degradeProduct, A: A, R: R, C: C, T: T, hard: hard, flags: flags };
+    }
+    function apiS(opts) {
+      var x = scoreCommon(opts);
+      var eCost = (opts.pMix > 0 && dsMixMode > 0) ? dsMixMode / opts.pMix : 1;
+      var E = opts.tokens > 0 ? (opts.tokens / baseline) * Math.pow(Math.max(0, eCost), 0.65) * Math.pow(opts.eSpeed, 0.35) : 0;
+      var I = (opts.score != null && dsScore > 0) ? Math.min(1.08, opts.score / dsScore) : 1;
+      var S = 0;
+      if (x.hard > 0 && E > 0 && I > 0 && x.A > 0 && x.C > 0 && x.T > 0 && x.R < 1) {
+        S = 100 * Math.pow(E, 0.44) * Math.pow(I, 0.14) * Math.pow(x.A, 0.22) * Math.pow(1, 0.15) * Math.pow(x.C, 0.05) * (1 - x.R) * x.T * x.hard;
+      }
+      return { E: E, I: I, A: x.A, P: 1, C: x.C, R: x.R, T: x.T, S: S, eCost: eCost, eSpeed: opts.eSpeed, hard: x.hard, flags: x.flags, m: x.m, throttleProduct: x.throttleProduct, degradeProduct: x.degradeProduct, dsMix: dsMixMode };
+    }
+    function freeS(opts) {
+      var x = scoreCommon(opts);
+      var E = (opts.qTokens != null && opts.qTokens > 0) ? (opts.qTokens / baseline) * Math.pow(opts.eSpeed, 0.35) : null;
+      var I = (opts.score != null && dsScore > 0) ? Math.min(1.08, opts.score / dsScore) : null;
+      var S = null;
+      if (E != null && I != null && x.hard > 0 && I > 0 && x.A > 0 && x.C > 0 && x.T > 0 && x.R < 1) {
+        S = 100 * Math.pow(E, 0.44) * Math.pow(I, 0.14) * Math.pow(x.A, 0.22) * Math.pow(1, 0.15) * Math.pow(x.C, 0.05) * (1 - x.R) * x.T * x.hard;
+      }
+      return { E: E, I: I, A: x.A, P: 1, C: x.C, R: x.R, T: x.T, S: S, eSpeed: opts.eSpeed, hard: x.hard, flags: x.flags, m: x.m, throttleProduct: x.throttleProduct, degradeProduct: x.degradeProduct };
+    }
+
+    // ----- Paid API-only cards: exactly one channel x one model per card. -----
+    var paidByKey = {};
+    offers.forEach(function (row) {
+      if (!Array.isArray(row)) return;
+      var providerId = (providers[row[0]] || [null, null])[0];
+      var providerName = (providers[row[0]] || [null, null])[1];
+      if (!providerId) return;
+      var canonical = row[3];
+      var m = canonicalToModel.get(canonical);
+      if (!m || !isAllowed(m.model_key)) return;
+      var inP = row[4], outP = row[5], cacheRead = row[6];
+      var market = 'global';
+      var priceNote = '';
+      var sourceUrl = '';
+      var tier = '';
+      if (currency === 'CNY') {
+        var re = regionalEntry(providerId, canonical);
+        if (!re) return;
+        inP = re.cost_input; outP = re.cost_output; cacheRead = re.cost_cache_read;
+        market = re.market || 'cn';
+        priceNote = re.source_note || '';
+        sourceUrl = re.source_url || '';
+        tier = re.tier || '';
+      }
+      var pMix = apiBlendPrice(inP, outP, cacheRead);
+      if (!(pMix > 0)) return;
+      var key = providerId + '::' + m.model_key;
+      var score = modelScoreOf(m);
+      var eSpeed = eSpeedOf(m.model_key);
+      var speedCommon = scoreCommon({ providerId: providerId, score: score, metrics: channelMetrics[providerId] });
+      var card = paidByKey[key];
+      if (card && (card.p_mix < pMix - 1e-12 || (Math.abs(card.p_mix - pMix) < 1e-12 && (row[8] || 0) <= card.context_limit))) {
+        card.offer_count++;
+        return;
+      }
+      var tokens = budget > 0 ? budget * 1e6 / pMix : 0;
+      var budgetTotal = budget * months;
+      var budgetCny = currency === 'CNY' ? budget : budget * fx;
+      var budgetCnyTotal = budgetCny * months;
+      var quota = quotaMetric === 'tokens' ? tokens * months / 1e8 : budgetTotal;
+      var quotaPerCny = quotaMetric === 'tokens' ? (budget > 0 ? (tokens * months / 1e8) / budgetCnyTotal : null) : (budget > 0 ? 1 : null);
+      var scorePerCny = (score != null && budgetCnyTotal > 0) ? score / budgetCnyTotal : null;
+      var s = apiS({ providerId: providerId, metrics: channelMetrics[providerId], pMix: pMix, tokens: tokens, eSpeed: eSpeed, score: score });
+      var prevCount = card ? card.offer_count : 0;
+      paidByKey[key] = {
+        kind: 'api', card_key: 'api::' + key, channel_id: providerId,
+        channel_name: channelName(providerId, providerName), channel_provider_name: providerName,
+        model_key: m.model_key, model_name: modelName(m), canonical_model_id: canonical,
+        model_id: row[2] || '', offer_count: prevCount + 1, context_limit: row[8] || null, output_limit: row[9] || null,
+        status: row[10] || null, currency: currency, market: market, price_tier: tier,
+        p_mix: pMix, prices: { input: Number(inP), output: Number(outP), cache_read: apiIsNum(cacheRead) ? Number(cacheRead) : Number(inP), cache_write: row[7] != null ? Number(row[7]) : null },
+        price_note: priceNote, price_source_url: sourceUrl || 'https://models.dev/api.json',
+        budget: budget, budget_total: budgetTotal, budget_cny: budgetCny, budget_cny_total: budgetCnyTotal, budget_tokens: tokens, budget_tokens_yi: tokens / 1e8,
+        budget_tokens_period: tokens * months, budget_tokens_period_yi: tokens * months / 1e8,
+        model_score: score, ds_score: dsScore, S: s.S, E: s.E, I: s.I, A: s.A, P: s.P, C: s.C, R: s.R, T: s.T, e_cost: s.eCost, e_speed: s.eSpeed,
+        hard_multiplier: s.hard, risk_flags: s.flags, throttle_product: s.throttleProduct, degrade_product: s.degradeProduct,
+        throttle_freq: s.m.throttle_freq, throttle_sev: s.m.throttle_sev, degrade_freq: s.m.degrade_freq, degrade_sev: s.m.degrade_sev,
+        availability_risk: s.m.availability_risk, concurrency: s.m.concurrency, transparency: s.T,
+        channel_source: s.m.source, channel_confidence: s.m.confidence, formula: 'S_i_api', cache_mix: API_CACHE_MIX,
+        total_cost: budgetTotal, effective_cost: budgetTotal, quota: quota, quota_per_cny: quotaPerCny, score_per_cny: scorePerCny,
+        max_score: score, ranking_score: score, top_model: modelName(m), accounts: 1, plan_types: 1,
+        own_score: s.S, signature: 'api::' + key, quota_metric: quotaMetric
+      };
+      if (card) paidByKey[key].offer_count = prevCount + 1;
+    });
+    var paid = Object.keys(paidByKey).map(function (k) { return paidByKey[k]; });
+    paid.sort(function (a, b) { return (b.budget_tokens - a.budget_tokens) || (a.p_mix - b.p_mix) || a.channel_name.localeCompare(b.channel_name) || a.model_name.localeCompare(b.model_name); });
+
+    // ----- Free channels: separate from paid offers/plans and only for the free tab. -----
+    var freeEntries = (data && data.free_channels && data.free_channels.entries) || [];
+    var freeCards = [];
+    freeEntries.forEach(function (entry) {
+      var m = entry.model_key ? modelByKey.get(entry.model_key) : null;
+      if (entry.model_key && !isAllowed(entry.model_key)) return;
+      if (!entry.model_key && selected) return;
+      var score = modelScoreOf(m);
+      var eSpeed = eSpeedOf(entry.model_key || (m && m.model_key) || '');
+      var qYi = apiIsNum(entry.q_free_yi) && Number(entry.q_free_yi) > 0 ? Number(entry.q_free_yi) : null;
+      var s = freeS({ providerId: entry.channel_id || entry.channel_name, metrics: entry.metrics, qTokens: qYi != null ? qYi * 1e8 : null, eSpeed: eSpeed, score: score });
+      var modelLabel = entry.model_label || (m ? modelName(m) : entry.model_key || '—');
+      freeCards.push({
+        kind: 'free', card_key: 'free::' + entry.free_id, free_id: entry.free_id,
+        source_name: entry.source_name || entry.channel_name || '免费渠道',
+        channel_id: entry.channel_id || entry.channel_name || entry.free_id, channel_name: entry.channel_name || entry.source_name || '免费渠道',
+        model_key: entry.model_key || null, model_name: modelLabel, model_label: modelLabel,
+        free_type: entry.free_type || 'free', app_only: !!entry.app_only,
+        q_free_yi: qYi, q_tokens: qYi != null ? qYi * 1e8 : null,
+        limits: entry.limits || {}, evidence: entry.evidence || 'estimate',
+        source_url: entry.source_url || '', source_note: entry.source_note || '',
+        metrics: s.m, S: s.S, E: s.E, I: s.I, A: s.A, P: 1, C: s.C, R: s.R, T: s.T, hard_multiplier: s.hard,
+        risk_flags: s.flags, e_speed: s.eSpeed, formula: 'S_i_free', cache_mix: API_CACHE_MIX,
+        model_score: score, ds_score: dsScore, unrankable: s.S == null,
+        total_cost: 0, effective_cost: 0, quota: qYi, quota_per_cny: null, score_per_cny: null,
+        max_score: score, ranking_score: score, top_model: modelLabel, accounts: 1, plan_types: 1,
+        own_score: s.S, signature: 'free::' + entry.free_id, quota_metric: quotaMetric
+      });
+    });
+    freeCards.sort(function (a, b) {
+      var aq = a.q_free_yi != null ? a.q_free_yi : -1, bq = b.q_free_yi != null ? b.q_free_yi : -1;
+      return (bq - aq) || ((b.S != null ? b.S : -1) - (a.S != null ? a.S : -1)) || a.channel_name.localeCompare(b.channel_name) || a.model_name.localeCompare(b.model_name);
+    });
+    // Level 1 model -> level 2 channel -> card. Channel groups default collapsed in the UI.
+    var groupMap = new Map();
+    freeCards.forEach(function (card) {
+      var gkey = card.model_key || '__other__';
+      if (!groupMap.has(gkey)) groupMap.set(gkey, { key: gkey, model_key: card.model_key, model_name: card.model_key ? card.model_name : '未映射模型', channels: [] });
+      var group = groupMap.get(gkey);
+      var ch = group.channels.find(function (x) { return x.channel_name === card.channel_name; });
+      if (!ch) { ch = { channel_name: card.channel_name, cards: [] }; group.channels.push(ch); }
+      ch.cards.push(card);
+    });
+    var freeGroups = Array.from(groupMap.values());
+    freeGroups.forEach(function (g) {
+      g.channels.sort(function (a, b) {
+        var aq = a.cards[0].q_free_yi != null ? a.cards[0].q_free_yi : -1;
+        var bq = b.cards[0].q_free_yi != null ? b.cards[0].q_free_yi : -1;
+        return (bq - aq) || a.channel_name.localeCompare(b.channel_name);
+      });
+      g.best_q = g.channels.reduce(function (mx, ch) { return Math.max(mx, ch.cards[0].q_free_yi != null ? ch.cards[0].q_free_yi : -1); }, -1);
+      g.best_s = g.channels.reduce(function (mx, ch) { return Math.max(mx, ch.cards[0].S != null ? ch.cards[0].S : -1); }, -1);
+    });
+    freeGroups.sort(function (a, b) { return (b.best_q - a.best_q) || (b.best_s - a.best_s) || a.model_name.localeCompare(b.model_name); });
+    return { paid: paid, free: freeCards, freeGroups: freeGroups, cache_mix: API_CACHE_MIX, mode: currency, budget: budget, months: months };
+  }
+
   var api = {
     search: search, paretoFilter: paretoFilter, quotaOf: quotaOf,
     planCostForMonths: planCostForMonths, preparePeriodData: preparePeriodData,
     buildMixLanes: buildMixLanes, ownStandards: ownStandards,
+    apiCards: apiCards, apiBlendPrice: apiBlendPrice,
     formatUsd: formatUsd, formatNum: formatNum,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

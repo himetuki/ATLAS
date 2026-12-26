@@ -198,6 +198,23 @@ if (siteData) {
   check('fetch_raw dynamically discovers subscription chunks', /modeldial_chunk_/.test(fs.readFileSync(path.join(ROOT, 'scripts', 'fetch_raw.mjs'), 'utf8')) && /modeldial_chunk_/.test(fs.readFileSync(path.join(ROOT, 'scripts', 'extract_embedded.mjs'), 'utf8')));
   check('embedded supplement items = 107', siteData.supplement.items.length === 107, String(siteData.supplement.items.length));
   check('embedded harnesses = 25', siteData.harnesses.length === 25);
+  const apiBase = { workType: 'coding_overall', selectedModels: null, budget: 100, fxRate: 7.1, durationMonths: 1, quotaMetric: 'tokens' };
+  const apiUsd = core.apiCards(siteData, Object.assign({}, apiBase, { currency: 'USD' }));
+  const apiCny = core.apiCards(siteData, Object.assign({}, apiBase, { currency: 'CNY', budget: 710 }));
+  check('chat API cards are additive and mode-priced', apiUsd.paid.length > 0 && apiCny.paid.length > 0 && apiUsd.paid.some((c) => c.kind === 'api') && apiCny.paid.every((c) => c.currency === 'CNY'));
+  check('chat API card is single channel x model with unique key', apiUsd.paid.length === new Set(apiUsd.paid.map((c) => c.channel_id + '::' + c.model_key)).size && apiUsd.paid.every((c) => c.channel_name && c.model_name && c.kind === 'api' && !c.items));
+  const dsApiUsd = apiUsd.paid.find((c) => c.channel_id === 'deepseek' && c.model_key === 'deepseek-v4.1-flash-1214');
+  const dsApiCny = apiCny.paid.find((c) => c.channel_id === 'deepseek' && c.model_key === 'deepseek-v4.1-flash-1214');
+  if (!LIVE) {
+    check('API 87.1% cache mix + full-budget tokens (USD/CNY native, no FX)', !!dsApiUsd && !!dsApiCny && Math.abs(dsApiUsd.p_mix - 0.025563) < 1e-6 && Math.abs(dsApiCny.p_mix - 0.17042) < 1e-6 && Math.abs(dsApiUsd.budget_tokens_yi - 39.119039) < 1e-3 && Math.abs(dsApiCny.budget_tokens_yi - 41.661777) < 1e-3 && Math.abs(dsApiUsd.p_mix * 7.1 - dsApiCny.p_mix) > 1e-3);
+  }
+  const apiFiltered = core.apiCards(siteData, Object.assign({}, apiBase, { currency: 'USD', selectedModels: ['deepseek-v4.1-flash-1214'] }));
+  check('API cards respect model range', apiFiltered.paid.length > 0 && apiFiltered.paid.every((c) => c.model_key === 'deepseek-v4.1-flash-1214') && apiFiltered.free.every((c) => c.model_key === 'deepseek-v4.1-flash-1214'));
+  const freeAll = core.apiCards(siteData, Object.assign({}, apiBase, { currency: 'USD' })).free;
+  const freeQuant = freeAll.filter((c) => c.q_free_yi != null);
+  check('free channel cards are isolated and include S_i_free for quantified quota', freeAll.length >= 9 && freeAll.every((c) => c.kind === 'free') && freeQuant.length >= 5 && freeQuant.every((c) => c.S != null && isFinite(c.S) && c.P === 1) && freeAll.some((c) => c.q_free_yi == null && c.S == null && c.unrankable));
+  check('free channel tree has model -> channel hierarchy', core.apiCards(siteData, Object.assign({}, apiBase, { currency: 'USD' })).freeGroups.some((g) => g.channels.some((ch) => ch.cards.every((c) => c.kind === 'free'))) && /free-model-group/.test(html) && /free-channel-group/.test(html));
+  check('embedded app exposes paid API merge and free-channel tab', /function mergeApiList/.test(html) && /function renderFreeTree/.test(html) && /免费渠道/.test(html) && /S_i_api/.test(html) && /S_i_free/.test(html) && /free-tree-mode/.test(html));
 }
 check('site template/styles/app/core all present', ['index.template.html', 'styles.css', 'app.js', 'calc-core.js'].every((f) => fs.existsSync(path.join(ROOT, 'site', f))));
 check('required docs present (README, DATA_DICTIONARY, METHODOLOGY, VERIFICATION)',
