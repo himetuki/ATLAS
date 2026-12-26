@@ -202,7 +202,7 @@ if (siteData) {
   const apiUsd = core.apiCards(siteData, Object.assign({}, apiBase, { currency: 'USD' }));
   const apiCny = core.apiCards(siteData, Object.assign({}, apiBase, { currency: 'CNY', budget: 710 }));
   check('chat API cards are additive and mode-priced', apiUsd.paid.length > 0 && apiCny.paid.length > 0 && apiUsd.paid.some((c) => c.kind === 'api') && apiCny.paid.every((c) => c.currency === 'CNY'));
-  check('chat API card is single channel x model with unique key', apiUsd.paid.length === new Set(apiUsd.paid.map((c) => c.channel_id + '::' + c.model_key)).size && apiUsd.paid.every((c) => c.channel_name && c.model_name && c.kind === 'api' && !c.items));
+  check('chat API card is single channel x model with unique key', apiUsd.paid.length === new Set(apiUsd.paid.map((c) => c.channel_id + '::' + c.model_key)).size && apiUsd.paid.every((c) => c.channel_name && c.model_name && c.kind === 'api' && !c.items) && apiUsd.paid.some((c) => c.channel_id === 'deepseek' && c.model_id === 'deepseek-flash'));
   const dsApiUsd = apiUsd.paid.find((c) => c.channel_id === 'deepseek' && c.model_key === 'deepseek-v4.1-flash-1214');
   const dsApiCny = apiCny.paid.find((c) => c.channel_id === 'deepseek' && c.model_key === 'deepseek-v4.1-flash-1214');
   if (!LIVE) {

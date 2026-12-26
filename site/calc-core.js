@@ -960,10 +960,6 @@
       var eSpeed = eSpeedOf(m.model_key);
       var speedCommon = scoreCommon({ providerId: providerId, score: score, metrics: channelMetrics[providerId] });
       var card = paidByKey[key];
-      if (card && (card.p_mix < pMix - 1e-12 || (Math.abs(card.p_mix - pMix) < 1e-12 && (row[8] || 0) <= card.context_limit))) {
-        card.offer_count++;
-        return;
-      }
       var tokens = budget > 0 ? budget * 1e6 / pMix : 0;
       var budgetTotal = budget * months;
       var budgetCny = currency === 'CNY' ? budget : budget * fx;
@@ -972,6 +968,25 @@
       var quotaPerCny = quotaMetric === 'tokens' ? (budget > 0 ? (tokens * months / 1e8) / budgetCnyTotal : null) : (budget > 0 ? 1 : null);
       var scorePerCny = (score != null && budgetCnyTotal > 0) ? score / budgetCnyTotal : null;
       var s = apiS({ providerId: providerId, metrics: channelMetrics[providerId], pMix: pMix, tokens: tokens, eSpeed: eSpeed, score: score });
+      var better = !card;
+      if (card) {
+        if (pMix < card.p_mix - 1e-12) better = true;
+        else if (Math.abs(pMix - card.p_mix) <= 1e-12) {
+          var newCtx = Number(row[8]) || 0;
+          var oldCtx = Number(card.context_limit) || 0;
+          var newDeprecated = row[10] === 'deprecated';
+          var oldDeprecated = card.status === 'deprecated';
+          if (newCtx > oldCtx) better = true;
+          else if (newCtx === oldCtx) {
+            if (oldDeprecated && !newDeprecated) better = true;
+            else if (oldDeprecated === newDeprecated && String(row[2] || '').length < String(card.model_id || '').length) better = true;
+          }
+        }
+      }
+      if (!better) {
+        if (card) card.offer_count++;
+        return;
+      }
       var prevCount = card ? card.offer_count : 0;
       paidByKey[key] = {
         kind: 'api', card_key: 'api::' + key, channel_id: providerId,
